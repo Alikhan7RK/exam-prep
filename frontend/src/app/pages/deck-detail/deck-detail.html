@@ -1,0 +1,37 @@
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+  <a routerLink="/">Back to decks</a>
+} @else if (deck(); as deck) {
+  <div class="header">
+    <div>
+      <h1>{{ deck.title }}</h1>
+      @if (deck.description) {
+        <p class="description">{{ deck.description }}</p>
+      }
+    </div>
+    <button type="button" class="danger" (click)="deleteDeck(deck)">Delete deck</button>
+  </div>
+
+  @if (warning()) {
+    <p class="warning">{{ warning() }}</p>
+  }
+
+  <h2>{{ cards().length }} {{ cards().length === 1 ? 'card' : 'cards' }}</h2>
+  <ol class="cards">
+    @for (card of cards(); track card.id) {
+      <li>
+        <div>
+          <strong>{{ card.question }}</strong>
+          <p>{{ card.answer }}</p>
+        </div>
+        <button type="button" class="link" (click)="deleteCard(card)" aria-label="Delete card">
+          ✕
+        </button>
+      </li>
+    } @empty {
+      <li class="empty">This deck has no cards yet.</li>
+    }
+  </ol>
+} @else {
+  <p>Loading…</p>
+}

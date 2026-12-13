@@ -1,0 +1,45 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.description {
+  color: #666;
+  margin-top: -0.5rem;
+}
+
+.cards {
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.cards li {
+  padding: 0.75rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.cards li:not(.empty) {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cards p {
+  margin: 0.25rem 0 0;
+  color: #444;
+}
+
+.warning {
+  padding: 0.75rem 1rem;
+  background: #fff8e1;
+  border: 1px solid #f0d58c;
+  border-radius: 8px;
+}
+
+.error {
+  color: #b00020;
+}
