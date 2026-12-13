@@ -11,3 +11,15 @@ class Deck(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Card(models.Model):
+    deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name='cards')
+    question = models.TextField()
+    answer = models.TextField()
+
+    class Meta:
+        ordering = ['id']
+
+    def __str__(self):
+        return self.question[:50]
