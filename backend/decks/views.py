@@ -5,7 +5,12 @@ from rest_framework.response import Response
 
 from .models import Card, Deck
 from .parser import parse_notes
+from .quiz import build_quiz
 from .serializers import CardSerializer, DeckSerializer
+
+
+DEFAULT_QUIZ_SIZE = 10
+MAX_QUIZ_SIZE = 50
 
 
 class DeckViewSet(viewsets.ModelViewSet):
@@ -47,6 +52,27 @@ class DeckViewSet(viewsets.ModelViewSet):
             {'created': len(cards), 'cards': CardSerializer(cards, many=True).data},
             status=status.HTTP_201_CREATED,
         )
+
+    @action(detail=True, methods=['get'])
+    def quiz(self, request, pk=None):
+        """Return ?n= random cards as multiple-choice questions."""
+        deck = self.get_object()
+        try:
+            n = int(request.query_params.get('n', DEFAULT_QUIZ_SIZE))
+        except ValueError:
+            return Response(
+                {'n': ['Must be a whole number.']},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        n = max(1, min(n, MAX_QUIZ_SIZE))
+
+        cards = deck.cards.all()
+        if cards.count() < 2:
+            return Response(
+                {'detail': 'A quiz needs at least 2 cards in the deck.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response({'deck': deck.pk, 'questions': build_quiz(cards, n)})
 
 
 class CardViewSet(viewsets.ModelViewSet):
