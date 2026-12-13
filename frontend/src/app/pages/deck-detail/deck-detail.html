@@ -14,6 +14,7 @@
 
   <div class="actions">
     <a class="button" [routerLink]="['/decks', deck.id, 'study']">Study</a>
+    <a class="button" [routerLink]="['/decks', deck.id, 'quiz']">Take quiz</a>
   </div>
 
   @if (warning()) {

@@ -1,0 +1,61 @@
+.progress {
+  color: #666;
+}
+
+.question {
+  white-space: pre-wrap;
+}
+
+.options {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.option {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  color: inherit;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.option.correct {
+  background: #e6f6ea;
+  border-color: #3a9b52;
+}
+
+.option.wrong {
+  background: #fdecec;
+  border-color: #c94040;
+}
+
+.feedback {
+  font-weight: 600;
+}
+
+.result {
+  text-align: center;
+}
+
+.score {
+  font-size: 3rem;
+  font-weight: 700;
+  margin: 1rem 0 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.error {
+  color: #b00020;
+}

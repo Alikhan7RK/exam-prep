@@ -1,0 +1,47 @@
+<a [routerLink]="['/decks', id()]">← Back to deck</a>
+<h1>Quiz</h1>
+
+@if (loading()) {
+  <p>Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (finished()) {
+  <div class="result">
+    <p class="score">{{ score() }} / {{ questions().length }}</p>
+    <p>
+      You got {{ Math.round((score() / questions().length) * 100) }}% right.
+      @if (score() === questions().length) {
+        Perfect score! 🎉
+      }
+    </p>
+    <div class="controls">
+      <button type="button" (click)="start()">Try again</button>
+      <a class="button secondary" [routerLink]="['/decks', id(), 'study']">Study cards</a>
+    </div>
+  </div>
+} @else if (current(); as q) {
+  <p class="progress">
+    Question {{ index() + 1 }} of {{ questions().length }} · Score {{ score() }}
+  </p>
+  <h2 class="question">{{ q.question }}</h2>
+
+  <div class="options">
+    @for (option of q.options; track option) {
+      <button
+        type="button"
+        class="option {{ optionClass(option) }}"
+        [disabled]="selected() !== null"
+        (click)="choose(option)"
+      >
+        {{ option }}
+      </button>
+    }
+  </div>
+
+  @if (selected() !== null) {
+    <p class="feedback">
+      {{ selected() === q.answer ? 'Correct!' : 'Not quite. The answer is: ' + q.answer }}
+    </p>
+    <button type="button" (click)="next()">{{ isLast() ? 'See score' : 'Next question →' }}</button>
+  }
+}
