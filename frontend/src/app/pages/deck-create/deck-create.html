@@ -1,0 +1,30 @@
+<h1>New deck</h1>
+
+<form (ngSubmit)="submit()" class="form">
+  <label>
+    Title
+    <input name="title" [(ngModel)]="title" required placeholder="e.g. Biology – Lecture 3" />
+  </label>
+
+  <label>
+    Description <small>(optional)</small>
+    <input name="description" [(ngModel)]="description" />
+  </label>
+
+  <label>
+    Paste your notes
+    <textarea name="notes" [(ngModel)]="notes" rows="12" [placeholder]="placeholder"></textarea>
+  </label>
+  <p class="hint">
+    One card per line: <code>Term - definition</code>, <code>Term: definition</code>, or a
+    <code>Q: …</code> line followed by an <code>A: …</code> line.
+  </p>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <button type="submit" [disabled]="saving()">
+    {{ saving() ? 'Creating…' : 'Create deck & generate cards' }}
+  </button>
+</form>

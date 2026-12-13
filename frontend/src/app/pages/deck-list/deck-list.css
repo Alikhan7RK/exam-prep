@@ -25,3 +25,9 @@
 .error {
   color: #b00020;
 }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
