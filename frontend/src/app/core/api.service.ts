@@ -1,0 +1,44 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { Card, Deck, GenerateResult, NewDeck, Quiz } from './models';
+
+export const API_URL = 'http://localhost:8000/api';
+
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+  private readonly http = inject(HttpClient);
+
+  getDecks(): Observable<Deck[]> {
+    return this.http.get<Deck[]>(`${API_URL}/decks/`);
+  }
+
+  getDeck(id: number): Observable<Deck> {
+    return this.http.get<Deck>(`${API_URL}/decks/${id}/`);
+  }
+
+  createDeck(deck: NewDeck): Observable<Deck> {
+    return this.http.post<Deck>(`${API_URL}/decks/`, deck);
+  }
+
+  deleteDeck(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/decks/${id}/`);
+  }
+
+  getDeckCards(deckId: number): Observable<Card[]> {
+    return this.http.get<Card[]>(`${API_URL}/decks/${deckId}/cards/`);
+  }
+
+  deleteCard(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/cards/${id}/`);
+  }
+
+  generateCards(deckId: number, notes: string): Observable<GenerateResult> {
+    return this.http.post<GenerateResult>(`${API_URL}/decks/${deckId}/generate/`, { notes });
+  }
+
+  getQuiz(deckId: number, n = 10): Observable<Quiz> {
+    return this.http.get<Quiz>(`${API_URL}/decks/${deckId}/quiz/`, { params: { n } });
+  }
+}
