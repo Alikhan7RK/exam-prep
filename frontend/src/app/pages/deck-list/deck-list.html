@@ -1,0 +1,26 @@
+<h1>Your decks</h1>
+
+@if (loading()) {
+  <p>Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <ul class="deck-list">
+    @for (deck of decks(); track deck.id) {
+      <li>
+        <a [routerLink]="['/decks', deck.id]">
+          <strong>{{ deck.title }}</strong>
+          @if (deck.description) {
+            <span class="description">{{ deck.description }}</span>
+          }
+          <span class="meta">
+            {{ deck.card_count }} {{ deck.card_count === 1 ? 'card' : 'cards' }} ·
+            {{ deck.created_at | date: 'mediumDate' }}
+          </span>
+        </a>
+      </li>
+    } @empty {
+      <li class="empty">No decks yet. Create one from your lecture notes!</li>
+    }
+  </ul>
+}
