@@ -1,1 +1,112 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --primary: #3b5bdb;
+  --primary-dark: #2f4ac0;
+  --text: #1f2328;
+  --muted: #667085;
+  --border: #e3e6ea;
+  --bg: #f6f7f9;
+  --danger: #c92a2a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.navbar-host {
+  display: block;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+h1 {
+  margin: 1rem 0;
+  font-size: 1.75rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+a {
+  color: var(--primary);
+}
+
+button,
+.button {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+  background: var(--primary-dark);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary,
+.button.secondary {
+  color: var(--primary);
+  background: #fff;
+}
+
+button.secondary:hover:not(:disabled),
+.button.secondary:hover {
+  background: #eef2ff;
+}
+
+button.danger {
+  color: var(--danger);
+  background: #fff;
+  border-color: var(--danger);
+}
+
+button.danger:hover:not(:disabled) {
+  color: #fff;
+  background: var(--danger);
+}
+
+button.link {
+  padding: 0.25rem 0.5rem;
+  color: var(--muted);
+  background: none;
+  border: none;
+}
+
+button.link:hover:not(:disabled) {
+  color: var(--danger);
+  background: none;
+}
+
+code {
+  padding: 0.1rem 0.3rem;
+  background: #eef0f3;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
