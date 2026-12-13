@@ -1,0 +1,30 @@
+<a [routerLink]="['/decks', id()]">← Back to deck</a>
+<h1>Study</h1>
+
+@if (loading()) {
+  <p>Loading…</p>
+} @else if (current(); as card) {
+  <p class="progress">Card {{ index() + 1 }} of {{ cards().length }}</p>
+
+  <button
+    type="button"
+    class="flashcard"
+    [class.flipped]="flipped()"
+    (click)="flip()"
+    [attr.aria-label]="flipped() ? 'Show question' : 'Show answer'"
+  >
+    <span class="side-label">{{ flipped() ? 'Answer' : 'Question' }}</span>
+    <span class="text">{{ flipped() ? card.answer : card.question }}</span>
+    <span class="hint">Click or press Space to flip</span>
+  </button>
+
+  <div class="controls">
+    <button type="button" (click)="previous()" [disabled]="index() === 0">← Previous</button>
+    <button type="button" class="secondary" (click)="shuffle()">Shuffle</button>
+    <button type="button" (click)="next()" [disabled]="index() === cards().length - 1">
+      Next →
+    </button>
+  </div>
+} @else {
+  <p>This deck has no cards to study yet.</p>
+}

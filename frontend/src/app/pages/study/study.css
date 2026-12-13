@@ -1,0 +1,49 @@
+.progress {
+  color: #666;
+}
+
+.flashcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 260px;
+  padding: 2rem;
+  font: inherit;
+  background: #fff;
+  color: inherit;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.flashcard.flipped {
+  background: #eef4ff;
+}
+
+.side-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.text {
+  font-size: 1.4rem;
+  white-space: pre-wrap;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: #999;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+}

@@ -43,3 +43,8 @@
 .error {
   color: #b00020;
 }
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}

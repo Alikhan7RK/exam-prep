@@ -12,6 +12,10 @@
     <button type="button" class="danger" (click)="deleteDeck(deck)">Delete deck</button>
   </div>
 
+  <div class="actions">
+    <a class="button" [routerLink]="['/decks', deck.id, 'study']">Study</a>
+  </div>
+
   @if (warning()) {
     <p class="warning">{{ warning() }}</p>
   }
