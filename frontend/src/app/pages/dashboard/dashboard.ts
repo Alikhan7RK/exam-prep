@@ -3,12 +3,15 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { Stats } from '../../core/models';
+import { ErrorMessage } from '../../shared/error-message';
+import { httpErrorMessage } from '../../shared/http-error';
+import { Loading } from '../../shared/loading';
 
 const INTERVAL_DAYS: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14 };
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, Loading, ErrorMessage],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -43,8 +46,8 @@ export class Dashboard implements OnInit {
         this.stats.set(stats);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('Could not load your stats.');
+      error: (err) => {
+        this.error.set(httpErrorMessage(err, 'Could not load your stats.'));
         this.loading.set(false);
       },
     });

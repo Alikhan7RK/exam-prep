@@ -1,5 +1,7 @@
-@if (error()) {
-  <p class="error">{{ error() }}</p>
+@if (loading()) {
+  <app-loading label="Loading deck…" />
+} @else if (error()) {
+  <app-error-message [message]="error()" (retry)="load()" />
   <a routerLink="/">Back to decks</a>
 } @else if (deck(); as deck) {
   <div class="header">
@@ -9,7 +11,9 @@
         <p class="description">{{ deck.description }}</p>
       }
     </div>
-    <button type="button" class="danger" (click)="deleteDeck(deck)">Delete deck</button>
+    <button type="button" class="danger" [disabled]="deleting()" (click)="deleteDeck(deck)">
+      {{ deleting() ? 'Deleting…' : 'Delete deck' }}
+    </button>
   </div>
 
   <div class="actions">
@@ -23,7 +27,7 @@
   }
 
   @if (cardError() && editingId() === null) {
-    <p class="error">{{ cardError() }}</p>
+    <app-error-message [message]="cardError()" [retryable]="false" />
   }
 
   <h2>{{ cards().length }} {{ cards().length === 1 ? 'card' : 'cards' }}</h2>
@@ -71,6 +75,4 @@
       <li class="empty">This deck has no cards yet.</li>
     }
   </ol>
-} @else {
-  <p>Loading…</p>
 }

@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
+import { httpErrorMessage } from '../../shared/http-error';
 
 const MAX_FILE_SIZE = 1024 * 1024;
 const ALLOWED_EXTENSIONS = ['.txt', '.md'];
@@ -98,9 +99,9 @@ export class DeckCreate {
             state: { warning: this.error() || null },
           });
         },
-        error: () => {
+        error: (err) => {
           this.saving.set(false);
-          this.error.set('Could not create the deck. Is the backend running?');
+          this.error.set(httpErrorMessage(err, 'Could not create the deck.'));
         },
       });
   }

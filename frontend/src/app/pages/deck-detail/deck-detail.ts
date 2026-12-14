@@ -5,10 +5,13 @@ import { forkJoin } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
 import { Card, Deck } from '../../core/models';
+import { ErrorMessage } from '../../shared/error-message';
+import { httpErrorMessage } from '../../shared/http-error';
+import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-deck-detail',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, Loading, ErrorMessage],
   templateUrl: './deck-detail.html',
   styleUrl: './deck-detail.css',
 })
@@ -22,6 +25,8 @@ export class DeckDetail implements OnInit {
   protected readonly deck = signal<Deck | null>(null);
   protected readonly cards = signal<Card[]>([]);
   protected readonly error = signal('');
+  protected readonly loading = signal(true);
+  protected readonly deleting = signal(false);
   protected readonly warning = signal<string>(history.state?.warning ?? '');
 
   /** The card being edited, with its draft text. */
@@ -32,13 +37,23 @@ export class DeckDetail implements OnInit {
   protected readonly cardError = signal('');
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
     const deckId = Number(this.id());
+    this.loading.set(true);
+    this.error.set('');
     forkJoin({ deck: this.api.getDeck(deckId), cards: this.api.getDeckCards(deckId) }).subscribe({
       next: ({ deck, cards }) => {
         this.deck.set(deck);
         this.cards.set(cards);
+        this.loading.set(false);
       },
-      error: () => this.error.set('Deck not found.'),
+      error: (err) => {
+        this.error.set(httpErrorMessage(err, 'Could not load this deck.'));
+        this.loading.set(false);
+      },
     });
   }
 
@@ -68,9 +83,9 @@ export class DeckDetail implements OnInit {
         this.saving.set(false);
         this.editingId.set(null);
       },
-      error: () => {
+      error: (err) => {
         this.saving.set(false);
-        this.cardError.set('Could not save the card.');
+        this.cardError.set(httpErrorMessage(err, 'Could not save the card.'));
       },
     });
   }
@@ -81,13 +96,20 @@ export class DeckDetail implements OnInit {
     }
     this.api.deleteCard(card.id).subscribe({
       next: () => this.cards.update((cards) => cards.filter((c) => c.id !== card.id)),
-      error: () => this.cardError.set('Could not delete the card.'),
+      error: (err) => this.cardError.set(httpErrorMessage(err, 'Could not delete the card.')),
     });
   }
 
   protected deleteDeck(deck: Deck): void {
     if (confirm(`Delete "${deck.title}" and all its cards?`)) {
-      this.api.deleteDeck(deck.id).subscribe(() => this.router.navigate(['/']));
+      this.deleting.set(true);
+      this.api.deleteDeck(deck.id).subscribe({
+        next: () => this.router.navigate(['/']),
+        error: (err) => {
+          this.deleting.set(false);
+          this.cardError.set(httpErrorMessage(err, 'Could not delete the deck.'));
+        },
+      });
     }
   }
 }

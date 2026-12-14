@@ -2,9 +2,9 @@
 <h1>Quiz</h1>
 
 @if (loading()) {
-  <p>Loading…</p>
+  <app-loading label="Building your quiz…" />
 } @else if (error()) {
-  <p class="error">{{ error() }}</p>
+  <app-error-message [message]="error()" (retry)="start()" />
 } @else if (finished()) {
   <div class="result">
     <p class="score">{{ score() }} / {{ questions().length }}</p>

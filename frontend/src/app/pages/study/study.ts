@@ -3,10 +3,13 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { Card } from '../../core/models';
+import { ErrorMessage } from '../../shared/error-message';
+import { httpErrorMessage } from '../../shared/http-error';
+import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-study',
-  imports: [RouterLink],
+  imports: [RouterLink, Loading, ErrorMessage],
   templateUrl: './study.html',
   styleUrl: './study.css',
   host: { '(window:keydown)': 'onKey($event)' },
@@ -21,15 +24,25 @@ export class Study implements OnInit {
   protected readonly index = signal(0);
   protected readonly flipped = signal(false);
   protected readonly loading = signal(true);
+  protected readonly error = signal('');
   protected readonly current = computed(() => this.cards()[this.index()]);
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.error.set('');
     this.api.getDeckCards(Number(this.id())).subscribe({
       next: (cards) => {
         this.cards.set(cards);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: (err) => {
+        this.error.set(httpErrorMessage(err, 'Could not load the cards.'));
+        this.loading.set(false);
+      },
     });
   }
 

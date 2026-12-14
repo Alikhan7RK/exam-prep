@@ -2,10 +2,9 @@
 <h1>Review</h1>
 
 @if (loading()) {
-  <p>Loading…</p>
+  <app-loading label="Loading due cards…" />
 } @else if (cards().length === 0 && error()) {
-  <p class="error">{{ error() }}</p>
-  <button type="button" (click)="load()">Try again</button>
+  <app-error-message [message]="error()" (retry)="load()" />
 } @else if (cards().length === 0) {
   <div class="done">
     <p class="big">🎉</p>
@@ -58,5 +57,5 @@
 }
 
 @if (error() && cards().length > 0) {
-  <p class="error">{{ error() }}</p>
+  <app-error-message [message]="error()" [retryable]="false" />
 }

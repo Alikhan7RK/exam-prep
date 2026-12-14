@@ -2,7 +2,9 @@
 <h1>Study</h1>
 
 @if (loading()) {
-  <p>Loading…</p>
+  <app-loading label="Loading cards…" />
+} @else if (error()) {
+  <app-error-message [message]="error()" (retry)="load()" />
 } @else if (current(); as card) {
   <p class="progress">Card {{ index() + 1 }} of {{ cards().length }}</p>
 

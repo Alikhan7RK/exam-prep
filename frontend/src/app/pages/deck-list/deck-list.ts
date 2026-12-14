@@ -4,10 +4,13 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { Deck } from '../../core/models';
+import { ErrorMessage } from '../../shared/error-message';
+import { httpErrorMessage } from '../../shared/http-error';
+import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-deck-list',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, Loading, ErrorMessage],
   templateUrl: './deck-list.html',
   styleUrl: './deck-list.css',
 })
@@ -37,13 +40,19 @@ export class DeckList implements OnInit {
   });
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.error.set('');
     this.api.getDecks().subscribe({
       next: (decks) => {
         this.decks.set(decks);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('Could not load decks. Is the backend running on port 8000?');
+      error: (err) => {
+        this.error.set(httpErrorMessage(err, 'Could not load your decks.'));
         this.loading.set(false);
       },
     });

@@ -4,9 +4,9 @@
 </div>
 
 @if (loading()) {
-  <p>Loading…</p>
+  <app-loading label="Loading decks…" />
 } @else if (error()) {
-  <p class="error">{{ error() }}</p>
+  <app-error-message [message]="error()" (retry)="load()" />
 } @else {
   @if (decks().length > 0) {
     <div class="filters">

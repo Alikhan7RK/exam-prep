@@ -4,10 +4,13 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { CardProgress, ReviewCard } from '../../core/models';
+import { ErrorMessage } from '../../shared/error-message';
+import { httpErrorMessage } from '../../shared/http-error';
+import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-review',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, Loading, ErrorMessage],
   templateUrl: './review.html',
   styleUrl: './review.css',
 })
@@ -49,8 +52,8 @@ export class Review implements OnInit {
         this.lastResult.set(null);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('Could not load the cards due for review.');
+      error: (err) => {
+        this.error.set(httpErrorMessage(err, 'Could not load the cards due for review.'));
         this.loading.set(false);
       },
     });
@@ -73,9 +76,9 @@ export class Review implements OnInit {
         this.revealed.set(false);
         this.index.update((i) => i + 1);
       },
-      error: () => {
+      error: (err) => {
         this.sending.set(false);
-        this.error.set('Could not save your answer. Try again.');
+        this.error.set(httpErrorMessage(err, 'Could not save your answer. Try again.'));
       },
     });
   }

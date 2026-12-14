@@ -4,10 +4,13 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { QuizQuestion } from '../../core/models';
+import { ErrorMessage } from '../../shared/error-message';
+import { httpErrorMessage } from '../../shared/http-error';
+import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-quiz',
-  imports: [RouterLink],
+  imports: [RouterLink, Loading, ErrorMessage],
   templateUrl: './quiz.html',
   styleUrl: './quiz.css',
 })
@@ -45,7 +48,7 @@ export class Quiz implements OnInit {
         this.loading.set(false);
       },
       error: (err: HttpErrorResponse) => {
-        this.error.set(err.error?.detail ?? 'Could not load the quiz.');
+        this.error.set(httpErrorMessage(err, 'Could not load the quiz.'));
         this.loading.set(false);
       },
     });

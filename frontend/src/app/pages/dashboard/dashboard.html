@@ -1,10 +1,9 @@
 <h1>Dashboard</h1>
 
 @if (loading()) {
-  <p>Loading…</p>
+  <app-loading label="Loading stats…" />
 } @else if (error()) {
-  <p class="error">{{ error() }}</p>
-  <button type="button" (click)="load()">Try again</button>
+  <app-error-message [message]="error()" (retry)="load()" />
 } @else if (stats(); as s) {
   <div class="tiles">
     <div class="tile highlight">
