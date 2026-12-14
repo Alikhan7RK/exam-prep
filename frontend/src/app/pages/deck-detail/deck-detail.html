@@ -21,18 +21,51 @@
     <p class="warning">{{ warning() }}</p>
   }
 
+  @if (cardError() && editingId() === null) {
+    <p class="error">{{ cardError() }}</p>
+  }
+
   <h2>{{ cards().length }} {{ cards().length === 1 ? 'card' : 'cards' }}</h2>
   <ol class="cards">
     @for (card of cards(); track card.id) {
-      <li>
-        <div>
-          <strong>{{ card.question }}</strong>
-          <p>{{ card.answer }}</p>
-        </div>
-        <button type="button" class="link" (click)="deleteCard(card)" aria-label="Delete card">
-          ✕
-        </button>
-      </li>
+      @if (editingId() === card.id) {
+        <li class="editing">
+          <form class="edit-form" (ngSubmit)="saveEdit(card)">
+            <label>
+              Question
+              <textarea name="question" rows="2" [(ngModel)]="draftQuestion"></textarea>
+            </label>
+            <label>
+              Answer
+              <textarea name="answer" rows="3" [(ngModel)]="draftAnswer"></textarea>
+            </label>
+            @if (cardError()) {
+              <p class="error">{{ cardError() }}</p>
+            }
+            <div class="edit-actions">
+              <button type="submit" [disabled]="saving()">
+                {{ saving() ? 'Saving…' : 'Save' }}
+              </button>
+              <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+            </div>
+          </form>
+        </li>
+      } @else {
+        <li>
+          <div>
+            <strong>{{ card.question }}</strong>
+            <p>{{ card.answer }}</p>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="link" (click)="startEdit(card)" aria-label="Edit card">
+              ✎
+            </button>
+            <button type="button" class="link" (click)="deleteCard(card)" aria-label="Delete card">
+              ✕
+            </button>
+          </div>
+        </li>
+      }
     } @empty {
       <li class="empty">This deck has no cards yet.</li>
     }

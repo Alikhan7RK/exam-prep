@@ -30,6 +30,10 @@ export class ApiService {
     return this.http.get<Card[]>(`${API_URL}/decks/${deckId}/cards/`);
   }
 
+  updateCard(id: number, changes: Partial<Pick<Card, 'question' | 'answer'>>): Observable<Card> {
+    return this.http.patch<Card>(`${API_URL}/cards/${id}/`, changes);
+  }
+
   deleteCard(id: number): Observable<void> {
     return this.http.delete<void>(`${API_URL}/cards/${id}/`);
   }

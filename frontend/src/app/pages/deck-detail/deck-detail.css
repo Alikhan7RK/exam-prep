@@ -49,3 +49,43 @@
   display: flex;
   gap: 0.5rem;
 }
+
+.cards p,
+.cards strong {
+  white-space: pre-wrap;
+}
+
+.card-actions {
+  display: flex;
+  align-items: flex-start;
+}
+
+.cards li.editing {
+  display: block;
+}
+
+.edit-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.edit-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.edit-form textarea {
+  font: inherit;
+  font-weight: normal;
+  padding: 0.4rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
