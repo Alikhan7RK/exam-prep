@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 
 from .models import Card, CardProgress, Deck
 from .leitner import due_cards, progress_by_card, record_answer
-from .parser import parse_notes
+from .parser import parse_notes, read_notes_file
 from .quiz import build_quiz
 from .serializers import (
     AnswerSerializer,
@@ -39,12 +39,19 @@ class DeckViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def generate(self, request, pk=None):
-        """Create cards in this deck from pasted notes."""
+        """Create cards in this deck from pasted notes or an uploaded .txt/.md file."""
         deck = self.get_object()
-        notes = request.data.get('notes', '')
+        upload = request.FILES.get('file')
+        if upload is not None:
+            try:
+                notes = read_notes_file(upload)
+            except ValueError as exc:
+                return Response({'file': [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
+        else:
+            notes = request.data.get('notes', '')
         if not isinstance(notes, str) or not notes.strip():
             return Response(
-                {'notes': ['Paste some notes to generate cards from.']},
+                {'notes': ['Paste some notes or upload a .txt/.md file to generate cards from.']},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
