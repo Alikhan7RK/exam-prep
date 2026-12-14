@@ -1,0 +1,71 @@
+from django.contrib.auth import get_user_model
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+User = get_user_model()
+PASSWORD = 'Correct-Horse-42'
+
+
+class RegisterTests(APITestCase):
+    def test_register_creates_user_with_hashed_password(self):
+        response = self.client.post(
+            '/api/auth/register/',
+            {'username': 'bob', 'email': 'bob@example.com', 'password': PASSWORD},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertNotIn('password', response.json())
+        user = User.objects.get(username='bob')
+        self.assertTrue(user.check_password(PASSWORD))
+
+    def test_register_rejects_weak_password(self):
+        response = self.client.post(
+            '/api/auth/register/', {'username': 'bob', 'password': '123'}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('password', response.json())
+        self.assertFalse(User.objects.filter(username='bob').exists())
+
+    def test_register_rejects_duplicate_username(self):
+        User.objects.create_user('bob')
+        response = self.client.post(
+            '/api/auth/register/', {'username': 'bob', 'password': PASSWORD}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('username', response.json())
+
+
+class TokenTests(APITestCase):
+    def setUp(self):
+        User.objects.create_user('bob', password=PASSWORD)
+
+    def login(self, password=PASSWORD):
+        return self.client.post(
+            '/api/auth/login/', {'username': 'bob', 'password': password}, format='json'
+        )
+
+    def test_login_returns_access_and_refresh_tokens(self):
+        response = self.login()
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('access', response.json())
+        self.assertIn('refresh', response.json())
+
+    def test_login_with_wrong_password_fails(self):
+        self.assertEqual(self.login('nope').status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_refresh_returns_new_access_token(self):
+        refresh = self.login().json()['refresh']
+        response = self.client.post('/api/auth/refresh/', {'refresh': refresh}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('access', response.json())
+
+    def test_access_token_authenticates_requests(self):
+        access = self.login().json()['access']
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access}')
+        response = self.client.get('/api/auth/me/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json()['username'], 'bob')
+
+    def test_invalid_token_is_rejected(self):
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer not-a-token')
+        self.assertEqual(self.client.get('/api/auth/me/').status_code, status.HTTP_401_UNAUTHORIZED)
