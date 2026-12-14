@@ -32,16 +32,16 @@ def record_answer(user, card, correct, today=None):
     return progress
 
 
-def due_cards(user, deck, today=None):
-    """Cards in ``deck`` that ``user`` should review today, oldest due first."""
+def due_cards(user, deck=None, today=None):
+    """Cards the user should review today (in ``deck``, or in all their decks)."""
     today = today or timezone.localdate()
-    reviewed = CardProgress.objects.filter(user=user, card__deck=deck)
-    not_due = reviewed.filter(next_review__gt=today).values('card_id')
-    return (
-        Card.objects.filter(deck=deck)
-        .exclude(pk__in=not_due)
-        .order_by('id')
-    )
+    cards = Card.objects.filter(deck__owner=user)
+    if deck is not None:
+        cards = cards.filter(deck=deck)
+    not_due = CardProgress.objects.filter(
+        user=user, next_review__gt=today
+    ).values('card_id')
+    return cards.exclude(pk__in=not_due).order_by('id')
 
 
 def progress_by_card(user, cards):

@@ -1,9 +1,11 @@
 from django.db import transaction
+from django.db.models import Count
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .models import Card, Deck
+from .models import Card, CardProgress, Deck
 from .leitner import due_cards, progress_by_card, record_answer
 from .parser import parse_notes
 from .quiz import build_quiz
@@ -111,3 +113,27 @@ class CardViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         progress = record_answer(request.user, card, serializer.validated_data['correct'])
         return Response(CardProgressSerializer(progress).data)
+
+
+class StatsView(APIView):
+    """Totals for the current user's dashboard."""
+
+    def get(self, request):
+        user = request.user
+        cards = Card.objects.filter(deck__owner=user)
+        boxes = {str(box): 0 for box in range(CardProgress.MIN_BOX, CardProgress.MAX_BOX + 1)}
+        per_box = (
+            CardProgress.objects.filter(user=user, card__in=cards)
+            .values('box')
+            .annotate(count=Count('id'))
+        )
+        for row in per_box:
+            boxes[str(row['box'])] = row['count']
+        total_cards = cards.count()
+        return Response({
+            'total_decks': Deck.objects.filter(owner=user).count(),
+            'total_cards': total_cards,
+            'due_today': due_cards(user).count(),
+            'new_cards': total_cards - sum(boxes.values()),
+            'cards_per_box': boxes,
+        })
