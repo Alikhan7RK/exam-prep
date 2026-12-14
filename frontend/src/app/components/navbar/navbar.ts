@@ -14,6 +14,7 @@ import { AuthService } from '../../core/auth.service';
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
             >Decks</a
           >
+          <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
           <a routerLink="/decks/new" routerLinkActive="active">New deck</a>
           <span class="user">{{ auth.username() }}</span>
           <button type="button" class="link" (click)="auth.logout()">Log out</button>

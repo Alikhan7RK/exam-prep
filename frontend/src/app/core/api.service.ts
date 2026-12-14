@@ -10,6 +10,7 @@ import {
   NewDeck,
   Quiz,
   ReviewSession,
+  Stats,
 } from './models';
 
 export const API_URL = 'http://localhost:8000/api';
@@ -60,5 +61,9 @@ export class ApiService {
 
   answerCard(cardId: number, correct: boolean): Observable<CardProgress> {
     return this.http.post<CardProgress>(`${API_URL}/cards/${cardId}/answer/`, { correct });
+  }
+
+  getStats(): Observable<Stats> {
+    return this.http.get<Stats>(`${API_URL}/stats/`);
   }
 }

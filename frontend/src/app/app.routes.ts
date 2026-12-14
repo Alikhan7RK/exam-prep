@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard } from './core/auth.guard';
+import { Dashboard } from './pages/dashboard/dashboard';
 import { DeckCreate } from './pages/deck-create/deck-create';
 import { DeckDetail } from './pages/deck-detail/deck-detail';
 import { DeckList } from './pages/deck-list/deck-list';
@@ -23,6 +24,7 @@ export const routes: Routes = [
     canActivateChild: [authGuard],
     children: [
       { path: '', component: DeckList, title: 'Decks · exam-prep' },
+      { path: 'dashboard', component: Dashboard, title: 'Dashboard · exam-prep' },
       { path: 'decks/new', component: DeckCreate, title: 'New deck · exam-prep' },
       { path: 'decks/:id', component: DeckDetail, title: 'Deck · exam-prep' },
       { path: 'decks/:id/study', component: Study, title: 'Study · exam-prep' },

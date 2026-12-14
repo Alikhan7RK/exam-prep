@@ -1,0 +1,54 @@
+<h1>Dashboard</h1>
+
+@if (loading()) {
+  <p>Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+  <button type="button" (click)="load()">Try again</button>
+} @else if (stats(); as s) {
+  <div class="tiles">
+    <div class="tile highlight">
+      <span class="value">{{ s.due_today }}</span>
+      <span class="label">Cards due today</span>
+    </div>
+    <div class="tile">
+      <span class="value">{{ s.new_cards }}</span>
+      <span class="label">New cards</span>
+    </div>
+    <div class="tile">
+      <span class="value">{{ s.total_cards }}</span>
+      <span class="label">Cards</span>
+    </div>
+    <div class="tile">
+      <span class="value">{{ s.total_decks }}</span>
+      <span class="label">Decks</span>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>Reviewed cards per Leitner box</h2>
+    <p class="caption">
+      A correct answer moves a card up one box; a miss sends it back to box 1. New cards
+      ({{ s.new_cards }}) are not in a box yet.
+    </p>
+    <ul class="bars">
+      @for (row of boxes(); track row.box) {
+        <li [title]="'Box ' + row.box + ': ' + row.count + ' cards, reviewed every ' + row.days + ' days'">
+          <span class="bar-label">Box {{ row.box }} <small>every {{ row.days }}d</small></span>
+          <span class="track">
+            @if (row.count > 0) {
+              <span class="bar" [style.width.%]="row.width"></span>
+            }
+          </span>
+          <span class="bar-value">{{ row.count }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  @if (s.total_decks === 0) {
+    <p>You have no decks yet. <a routerLink="/decks/new">Create one from your notes</a>.</p>
+  } @else {
+    <p><a routerLink="/">Go to your decks</a> to start a review.</p>
+  }
+}

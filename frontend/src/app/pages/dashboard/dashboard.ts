@@ -1,0 +1,52 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { ApiService } from '../../core/api.service';
+import { Stats } from '../../core/models';
+
+const INTERVAL_DAYS: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14 };
+
+@Component({
+  selector: 'app-dashboard',
+  imports: [RouterLink],
+  templateUrl: './dashboard.html',
+  styleUrl: './dashboard.css',
+})
+export class Dashboard implements OnInit {
+  private readonly api = inject(ApiService);
+
+  protected readonly stats = signal<Stats | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly error = signal('');
+
+  /** One row per Leitner box, with the bar width relative to the fullest box. */
+  protected readonly boxes = computed(() => {
+    const perBox = this.stats()?.cards_per_box ?? {};
+    const rows = [1, 2, 3, 4, 5].map((box) => ({
+      box,
+      count: perBox[String(box)] ?? 0,
+      days: INTERVAL_DAYS[box],
+    }));
+    const max = Math.max(1, ...rows.map((r) => r.count));
+    return rows.map((r) => ({ ...r, width: (r.count / max) * 100 }));
+  });
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.getStats().subscribe({
+      next: (stats) => {
+        this.stats.set(stats);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Could not load your stats.');
+        this.loading.set(false);
+      },
+    });
+  }
+}

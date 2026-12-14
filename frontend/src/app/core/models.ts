@@ -52,3 +52,12 @@ export interface CardProgress {
   box: number;
   next_review: string;
 }
+
+export interface Stats {
+  total_decks: number;
+  total_cards: number;
+  due_today: number;
+  new_cards: number;
+  /** Cards per Leitner box, keyed "1".."5". */
+  cards_per_box: Record<string, number>;
+}
