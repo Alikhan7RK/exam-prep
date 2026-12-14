@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Card, Deck
+from .models import Card, CardProgress, Deck
 
 
 class CardInline(admin.TabularInline):
@@ -21,3 +21,9 @@ class CardAdmin(admin.ModelAdmin):
     list_display = ('question', 'deck')
     list_filter = ('deck',)
     search_fields = ('question', 'answer')
+
+
+@admin.register(CardProgress)
+class CardProgressAdmin(admin.ModelAdmin):
+    list_display = ('card', 'user', 'box', 'next_review')
+    list_filter = ('box', 'user')

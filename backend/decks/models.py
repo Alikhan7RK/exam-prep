@@ -1,5 +1,7 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Deck(models.Model):
@@ -27,3 +29,33 @@ class Card(models.Model):
 
     def __str__(self):
         return self.question[:50]
+
+
+class CardProgress(models.Model):
+    """Leitner-box progress of one user on one card."""
+
+    MIN_BOX = 1
+    MAX_BOX = 5
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='card_progress'
+    )
+    card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name='progress')
+    box = models.PositiveSmallIntegerField(
+        default=MIN_BOX,
+        validators=[MinValueValidator(MIN_BOX), MaxValueValidator(MAX_BOX)],
+    )
+    next_review = models.DateField(default=timezone.localdate)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = 'card progress'
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'card'], name='unique_progress_per_user_card'),
+            models.CheckConstraint(
+                condition=models.Q(box__gte=1, box__lte=5), name='progress_box_1_to_5'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.user} · {self.card} · box {self.box}'
