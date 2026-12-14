@@ -6,6 +6,9 @@ import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
 
+const MAX_FILE_SIZE = 1024 * 1024;
+const ALLOWED_EXTENSIONS = ['.txt', '.md'];
+
 const EXAMPLE_NOTES = `Photosynthesis - process plants use to turn light into energy
 Mitochondria: powerhouse of the cell
 Q: What molecule carries genetic information?
@@ -24,13 +27,43 @@ export class DeckCreate {
   protected title = '';
   protected description = '';
   protected notes = '';
+  protected readonly source = signal<'paste' | 'file'>('paste');
+  protected readonly file = signal<File | null>(null);
   protected readonly placeholder = EXAMPLE_NOTES;
   protected readonly saving = signal(false);
   protected readonly error = signal('');
 
+  protected onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.error.set('');
+    if (file) {
+      const name = file.name.toLowerCase();
+      if (!ALLOWED_EXTENSIONS.some((ext) => name.endsWith(ext))) {
+        this.error.set('Only .txt and .md files are supported.');
+        input.value = '';
+        this.file.set(null);
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        this.error.set('File is too large (max 1 MB).');
+        input.value = '';
+        this.file.set(null);
+        return;
+      }
+    }
+    this.file.set(file);
+  }
+
   protected submit(): void {
     if (!this.title.trim()) {
       this.error.set('Give your deck a title.');
+      return;
+    }
+    const useFile = this.source() === 'file';
+    const file = this.file();
+    if (useFile && !file) {
+      this.error.set('Choose a .txt or .md file to upload.');
       return;
     }
     this.saving.set(true);
@@ -40,14 +73,19 @@ export class DeckCreate {
       .createDeck({ title: this.title.trim(), description: this.description.trim() })
       .pipe(
         switchMap((deck) => {
-          if (!this.notes.trim()) {
+          if (!useFile && !this.notes.trim()) {
             return of(deck);
           }
-          return this.api.generateCards(deck.id, this.notes).pipe(
+          const generate = useFile
+            ? this.api.generateCardsFromFile(deck.id, file!)
+            : this.api.generateCards(deck.id, this.notes);
+          return generate.pipe(
             map(() => deck),
             // Keep the deck even if no cards could be parsed; pass the message along.
             catchError((err: HttpErrorResponse) => {
-              this.error.set(err.error?.notes?.[0] ?? 'Could not generate cards.');
+              this.error.set(
+                err.error?.file?.[0] ?? err.error?.notes?.[0] ?? 'Could not generate cards.',
+              );
               return of(deck);
             }),
           );

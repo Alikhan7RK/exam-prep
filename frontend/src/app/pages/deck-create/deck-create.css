@@ -33,3 +33,35 @@ textarea {
 .error {
   color: #b00020;
 }
+
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.source legend {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+
+label.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+input[type='file'] {
+  background: #fff;
+}
+
+.file-info {
+  font-weight: normal;
+  color: #666;
+}

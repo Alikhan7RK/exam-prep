@@ -11,10 +11,44 @@
     <input name="description" [(ngModel)]="description" />
   </label>
 
-  <label>
-    Paste your notes
-    <textarea name="notes" [(ngModel)]="notes" rows="12" [placeholder]="placeholder"></textarea>
-  </label>
+  <fieldset class="source">
+    <legend>Cards from</legend>
+    <label class="choice">
+      <input
+        type="radio"
+        name="source"
+        value="paste"
+        [checked]="source() === 'paste'"
+        (change)="source.set('paste')"
+      />
+      Paste notes
+    </label>
+    <label class="choice">
+      <input
+        type="radio"
+        name="source"
+        value="file"
+        [checked]="source() === 'file'"
+        (change)="source.set('file')"
+      />
+      Upload a .txt / .md file
+    </label>
+  </fieldset>
+
+  @if (source() === 'paste') {
+    <label>
+      Paste your notes
+      <textarea name="notes" [(ngModel)]="notes" rows="12" [placeholder]="placeholder"></textarea>
+    </label>
+  } @else {
+    <label>
+      Notes file
+      <input type="file" accept=".txt,.md,text/plain,text/markdown" (change)="onFileSelected($event)" />
+      @if (file(); as f) {
+        <small class="file-info">{{ f.name }} · {{ (f.size / 1024).toFixed(1) }} KB</small>
+      }
+    </label>
+  }
   <p class="hint">
     One card per line: <code>Term - definition</code>, <code>Term: definition</code>, or a
     <code>Q: …</code> line followed by an <code>A: …</code> line.

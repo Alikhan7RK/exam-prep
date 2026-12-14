@@ -51,6 +51,12 @@ export class ApiService {
     return this.http.post<GenerateResult>(`${API_URL}/decks/${deckId}/generate/`, { notes });
   }
 
+  generateCardsFromFile(deckId: number, file: File): Observable<GenerateResult> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<GenerateResult>(`${API_URL}/decks/${deckId}/generate/`, body);
+  }
+
   getQuiz(deckId: number, n = 10): Observable<Quiz> {
     return this.http.get<Quiz>(`${API_URL}/decks/${deckId}/quiz/`, { params: { n } });
   }
