@@ -8,8 +8,25 @@
 } @else if (error()) {
   <p class="error">{{ error() }}</p>
 } @else {
+  @if (decks().length > 0) {
+    <div class="filters">
+      <input
+        type="search"
+        placeholder="Search decks…"
+        aria-label="Search decks"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+      <select aria-label="Sort decks" [value]="sort()" (change)="sort.set($any($event.target).value)">
+        <option value="newest">Newest first</option>
+        <option value="title">Title A–Z</option>
+        <option value="cards">Most cards</option>
+      </select>
+    </div>
+  }
+
   <ul class="deck-list">
-    @for (deck of decks(); track deck.id) {
+    @for (deck of visibleDecks(); track deck.id) {
       <li>
         <a [routerLink]="['/decks', deck.id]">
           <strong>{{ deck.title }}</strong>
@@ -23,7 +40,14 @@
         </a>
       </li>
     } @empty {
-      <li class="empty">No decks yet. Create one from your lecture notes!</li>
+      @if (decks().length === 0) {
+        <li class="empty">No decks yet. Create one from your lecture notes!</li>
+      } @else {
+        <li class="empty">
+          No decks match “{{ query() }}”.
+          <button type="button" class="link" (click)="query.set('')">Clear search</button>
+        </li>
+      }
     }
   </ul>
 }

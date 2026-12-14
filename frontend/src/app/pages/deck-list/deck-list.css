@@ -38,3 +38,25 @@
   align-items: center;
   justify-content: space-between;
 }
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filters input {
+  flex: 1;
+}
+
+.filters input,
+.filters select {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.empty {
+  color: var(--muted);
+}
