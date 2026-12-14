@@ -1,0 +1,53 @@
+<div class="auth-card">
+  <h1>Create an account</h1>
+
+  <form (ngSubmit)="submit()" class="form">
+    <label>
+      Username
+      <input name="username" [(ngModel)]="username" autocomplete="username" required />
+      @for (msg of fieldErrors().username; track msg) {
+        <span class="field-error">{{ msg }}</span>
+      }
+    </label>
+    <label>
+      Email <small>(optional)</small>
+      <input name="email" type="email" [(ngModel)]="email" autocomplete="email" />
+      @for (msg of fieldErrors().email; track msg) {
+        <span class="field-error">{{ msg }}</span>
+      }
+    </label>
+    <label>
+      Password
+      <input
+        name="password"
+        type="password"
+        [(ngModel)]="password"
+        autocomplete="new-password"
+        required
+      />
+    </label>
+    <label>
+      Confirm password
+      <input
+        name="confirm"
+        type="password"
+        [(ngModel)]="confirm"
+        autocomplete="new-password"
+        required
+      />
+      @for (msg of fieldErrors().password; track msg) {
+        <span class="field-error">{{ msg }}</span>
+      }
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? 'Creating account…' : 'Create account' }}
+    </button>
+  </form>
+
+  <p class="switch">Already have an account? <a routerLink="/login">Log in</a></p>
+</div>
