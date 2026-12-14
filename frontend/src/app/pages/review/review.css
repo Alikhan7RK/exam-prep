@@ -1,0 +1,91 @@
+.progress {
+  color: var(--muted);
+}
+
+.box {
+  display: inline-block;
+  padding: 0 0.5rem;
+  background: #eef2ff;
+  color: var(--primary);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.flashcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 220px;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+  text-align: center;
+}
+
+.flashcard hr {
+  width: 100%;
+  border: none;
+  border-top: 1px dashed var(--border);
+}
+
+.side-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.text {
+  font-size: 1.3rem;
+  white-space: pre-wrap;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+button.hit {
+  background: #2b8a3e;
+  border-color: #2b8a3e;
+}
+
+button.hit:hover:not(:disabled) {
+  background: #237032;
+}
+
+button.miss {
+  background: #fff;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+button.miss:hover:not(:disabled) {
+  background: #fff5f5;
+}
+
+.last {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.done {
+  text-align: center;
+}
+
+.big {
+  font-size: 3rem;
+  font-weight: 700;
+  margin: 1rem 0 0;
+}
+
+.error {
+  color: var(--danger);
+}

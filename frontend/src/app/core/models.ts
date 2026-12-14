@@ -34,3 +34,21 @@ export interface Quiz {
   deck: number;
   questions: QuizQuestion[];
 }
+
+export interface ReviewCard extends Card {
+  /** Current Leitner box (1–5), or null for a card never reviewed. */
+  box: number | null;
+  next_review: string | null;
+}
+
+export interface ReviewSession {
+  deck: number;
+  due_count: number;
+  cards: ReviewCard[];
+}
+
+export interface CardProgress {
+  card: number;
+  box: number;
+  next_review: string;
+}

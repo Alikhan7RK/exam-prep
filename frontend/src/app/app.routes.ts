@@ -7,6 +7,7 @@ import { DeckList } from './pages/deck-list/deck-list';
 import { Login } from './pages/login/login';
 import { Quiz } from './pages/quiz/quiz';
 import { Register } from './pages/register/register';
+import { Review } from './pages/review/review';
 import { Study } from './pages/study/study';
 
 export const routes: Routes = [
@@ -25,6 +26,7 @@ export const routes: Routes = [
       { path: 'decks/new', component: DeckCreate, title: 'New deck · exam-prep' },
       { path: 'decks/:id', component: DeckDetail, title: 'Deck · exam-prep' },
       { path: 'decks/:id/study', component: Study, title: 'Study · exam-prep' },
+      { path: 'decks/:id/review', component: Review, title: 'Review · exam-prep' },
       { path: 'decks/:id/quiz', component: Quiz, title: 'Quiz · exam-prep' },
     ],
   },

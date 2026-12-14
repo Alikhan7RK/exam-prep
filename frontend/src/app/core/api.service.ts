@@ -2,7 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Card, Deck, GenerateResult, NewDeck, Quiz } from './models';
+import {
+  Card,
+  CardProgress,
+  Deck,
+  GenerateResult,
+  NewDeck,
+  Quiz,
+  ReviewSession,
+} from './models';
 
 export const API_URL = 'http://localhost:8000/api';
 
@@ -44,5 +52,13 @@ export class ApiService {
 
   getQuiz(deckId: number, n = 10): Observable<Quiz> {
     return this.http.get<Quiz>(`${API_URL}/decks/${deckId}/quiz/`, { params: { n } });
+  }
+
+  getReview(deckId: number): Observable<ReviewSession> {
+    return this.http.get<ReviewSession>(`${API_URL}/decks/${deckId}/review/`);
+  }
+
+  answerCard(cardId: number, correct: boolean): Observable<CardProgress> {
+    return this.http.post<CardProgress>(`${API_URL}/cards/${cardId}/answer/`, { correct });
   }
 }
