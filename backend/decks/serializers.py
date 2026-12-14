@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Card, Deck
+from .models import Card, CardProgress, Deck
 
 
 class CardSerializer(serializers.ModelSerializer):
@@ -31,3 +31,35 @@ class DeckSerializer(serializers.ModelSerializer):
         model = Deck
         fields = ['id', 'title', 'description', 'owner', 'created_at', 'card_count']
         read_only_fields = ['created_at']
+
+
+class ReviewCardSerializer(serializers.ModelSerializer):
+    """A due card together with the user's current Leitner box (None if new)."""
+
+    box = serializers.SerializerMethodField()
+    next_review = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Card
+        fields = ['id', 'deck', 'question', 'answer', 'box', 'next_review']
+
+    def _progress(self, card):
+        return self.context.get('progress', {}).get(card.pk)
+
+    def get_box(self, card):
+        progress = self._progress(card)
+        return progress.box if progress else None
+
+    def get_next_review(self, card):
+        progress = self._progress(card)
+        return progress.next_review.isoformat() if progress else None
+
+
+class AnswerSerializer(serializers.Serializer):
+    correct = serializers.BooleanField()
+
+
+class CardProgressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CardProgress
+        fields = ['card', 'box', 'next_review']

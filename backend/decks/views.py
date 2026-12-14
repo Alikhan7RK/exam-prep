@@ -4,9 +4,16 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from .models import Card, Deck
+from .leitner import due_cards, progress_by_card, record_answer
 from .parser import parse_notes
 from .quiz import build_quiz
-from .serializers import CardSerializer, DeckSerializer
+from .serializers import (
+    AnswerSerializer,
+    CardProgressSerializer,
+    CardSerializer,
+    DeckSerializer,
+    ReviewCardSerializer,
+)
 
 
 DEFAULT_QUIZ_SIZE = 10
@@ -79,9 +86,28 @@ class DeckViewSet(viewsets.ModelViewSet):
             )
         return Response({'deck': deck.pk, 'questions': build_quiz(cards, n)})
 
+    @action(detail=True, methods=['get'])
+    def review(self, request, pk=None):
+        """Cards in this deck that are due for Leitner review today."""
+        deck = self.get_object()
+        cards = list(due_cards(request.user, deck))
+        serializer = ReviewCardSerializer(
+            cards, many=True, context={'progress': progress_by_card(request.user, cards)}
+        )
+        return Response({'deck': deck.pk, 'due_count': len(cards), 'cards': serializer.data})
+
 
 class CardViewSet(viewsets.ModelViewSet):
     serializer_class = CardSerializer
 
     def get_queryset(self):
         return Card.objects.filter(deck__owner=self.request.user).select_related('deck')
+
+    @action(detail=True, methods=['post'])
+    def answer(self, request, pk=None):
+        """Record a review answer: {"correct": true|false}."""
+        card = self.get_object()
+        serializer = AnswerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        progress = record_answer(request.user, card, serializer.validated_data['correct'])
+        return Response(CardProgressSerializer(progress).data)

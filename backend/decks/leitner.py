@@ -1,0 +1,52 @@
+"""Leitner-box spaced repetition.
+
+A correct answer moves a card up one box (up to box 5); a wrong answer sends
+it back to box 1. The box decides how many days until the next review.
+Cards the user has never reviewed are due straight away.
+"""
+from datetime import timedelta
+
+from django.utils import timezone
+
+from .models import Card, CardProgress
+
+REVIEW_INTERVAL_DAYS = {1: 1, 2: 2, 3: 4, 4: 7, 5: 14}
+
+
+def next_box(box, correct):
+    if not correct:
+        return CardProgress.MIN_BOX
+    return min(box + 1, CardProgress.MAX_BOX)
+
+
+def record_answer(user, card, correct, today=None):
+    """Update (or start) the user's progress on ``card`` and return it."""
+    today = today or timezone.localdate()
+    progress, _ = CardProgress.objects.get_or_create(
+        user=user, card=card, defaults={'next_review': today}
+    )
+    # A brand-new card counts as sitting in box 1 before this first answer.
+    progress.box = next_box(progress.box, correct)
+    progress.next_review = today + timedelta(days=REVIEW_INTERVAL_DAYS[progress.box])
+    progress.save()
+    return progress
+
+
+def due_cards(user, deck, today=None):
+    """Cards in ``deck`` that ``user`` should review today, oldest due first."""
+    today = today or timezone.localdate()
+    reviewed = CardProgress.objects.filter(user=user, card__deck=deck)
+    not_due = reviewed.filter(next_review__gt=today).values('card_id')
+    return (
+        Card.objects.filter(deck=deck)
+        .exclude(pk__in=not_due)
+        .order_by('id')
+    )
+
+
+def progress_by_card(user, cards):
+    """Map card id -> CardProgress for the given cards (missing = never reviewed)."""
+    return {
+        p.card_id: p
+        for p in CardProgress.objects.filter(user=user, card__in=cards)
+    }
