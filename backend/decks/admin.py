@@ -10,7 +10,8 @@ class CardInline(admin.TabularInline):
 
 @admin.register(Deck)
 class DeckAdmin(admin.ModelAdmin):
-    list_display = ('title', 'created_at')
+    list_display = ('title', 'owner', 'created_at')
+    list_filter = ('owner',)
     search_fields = ('title', 'description')
     inlines = [CardInline]
 

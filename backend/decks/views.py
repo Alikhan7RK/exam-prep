@@ -14,8 +14,13 @@ MAX_QUIZ_SIZE = 50
 
 
 class DeckViewSet(viewsets.ModelViewSet):
-    queryset = Deck.objects.all()
     serializer_class = DeckSerializer
+
+    def get_queryset(self):
+        return Deck.objects.filter(owner=self.request.user).select_related('owner')
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
     @action(detail=True, methods=['get'])
     def cards(self, request, pk=None):
@@ -76,5 +81,7 @@ class DeckViewSet(viewsets.ModelViewSet):
 
 
 class CardViewSet(viewsets.ModelViewSet):
-    queryset = Card.objects.select_related('deck')
     serializer_class = CardSerializer
+
+    def get_queryset(self):
+        return Card.objects.filter(deck__owner=self.request.user).select_related('deck')

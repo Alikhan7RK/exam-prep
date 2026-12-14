@@ -1,10 +1,17 @@
+from django.contrib.auth import get_user_model
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from decks.models import Card, Deck
 
 
-class DeckApiTests(APITestCase):
+class AuthenticatedTestCase(APITestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user('alice')
+        self.client.force_authenticate(self.user)
+
+
+class DeckApiTests(AuthenticatedTestCase):
     def test_create_and_list_decks(self):
         response = self.client.post('/api/decks/', {'title': 'Physics'}, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -13,8 +20,8 @@ class DeckApiTests(APITestCase):
         self.assertEqual(response.json()[0]['card_count'], 0)
 
     def test_deck_cards_endpoint(self):
-        deck = Deck.objects.create(title='Physics')
-        other = Deck.objects.create(title='Other')
+        deck = Deck.objects.create(owner=self.user, title='Physics')
+        other = Deck.objects.create(owner=self.user, title='Other')
         Card.objects.create(deck=deck, question='F', answer='ma')
         Card.objects.create(deck=other, question='x', answer='y')
         response = self.client.get(f'/api/decks/{deck.pk}/cards/')
@@ -22,7 +29,7 @@ class DeckApiTests(APITestCase):
         self.assertEqual([c['question'] for c in response.json()], ['F'])
 
     def test_generate_creates_cards(self):
-        deck = Deck.objects.create(title='Physics')
+        deck = Deck.objects.create(owner=self.user, title='Physics')
         notes = 'Force - mass times acceleration\nQ: Unit of force?\nA: Newton'
         response = self.client.post(
             f'/api/decks/{deck.pk}/generate/', {'notes': notes}, format='json'
@@ -32,7 +39,7 @@ class DeckApiTests(APITestCase):
         self.assertEqual(deck.cards.count(), 2)
 
     def test_generate_rejects_empty_or_unparseable_notes(self):
-        deck = Deck.objects.create(title='Physics')
+        deck = Deck.objects.create(owner=self.user, title='Physics')
         for notes in ['', 'no structure here']:
             response = self.client.post(
                 f'/api/decks/{deck.pk}/generate/', {'notes': notes}, format='json'
@@ -41,9 +48,10 @@ class DeckApiTests(APITestCase):
         self.assertEqual(deck.cards.count(), 0)
 
 
-class QuizApiTests(APITestCase):
+class QuizApiTests(AuthenticatedTestCase):
     def setUp(self):
-        self.deck = Deck.objects.create(title='Capitals')
+        super().setUp()
+        self.deck = Deck.objects.create(owner=self.user, title='Capitals')
         for country, capital in [
             ('France', 'Paris'), ('Germany', 'Berlin'), ('Italy', 'Rome'),
             ('Spain', 'Madrid'), ('Japan', 'Tokyo'), ('Kazakhstan', 'Astana'),
@@ -76,7 +84,7 @@ class QuizApiTests(APITestCase):
             self.assertEqual(card.answer, question['answer'])
 
     def test_small_deck_has_fewer_options(self):
-        deck = Deck.objects.create(title='Tiny')
+        deck = Deck.objects.create(owner=self.user, title='Tiny')
         Card.objects.create(deck=deck, question='1+1', answer='2')
         Card.objects.create(deck=deck, question='2+2', answer='4')
         questions = self.client.get(f'/api/decks/{deck.pk}/quiz/').json()['questions']
@@ -85,7 +93,7 @@ class QuizApiTests(APITestCase):
             self.assertEqual(sorted(question['options']), ['2', '4'])
 
     def test_quiz_needs_at_least_two_cards(self):
-        deck = Deck.objects.create(title='Empty')
+        deck = Deck.objects.create(owner=self.user, title='Empty')
         response = self.client.get(f'/api/decks/{deck.pk}/quiz/')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
