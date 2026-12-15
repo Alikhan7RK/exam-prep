@@ -6,7 +6,9 @@ import {
   Card,
   CardProgress,
   Deck,
+  ExportFormat,
   GenerateResult,
+  ImportResult,
   NewDeck,
   Quiz,
   ReviewSession,
@@ -33,6 +35,19 @@ export class ApiService {
 
   deleteDeck(id: number): Observable<void> {
     return this.http.delete<void>(`${API_URL}/decks/${id}/`);
+  }
+
+  exportDeck(id: number, format: ExportFormat): Observable<Blob> {
+    return this.http.get(`${API_URL}/decks/${id}/export/`, {
+      params: { format },
+      responseType: 'blob',
+    });
+  }
+
+  importDeck(file: File): Observable<ImportResult> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<ImportResult>(`${API_URL}/decks/import/`, body);
   }
 
   getDeckCards(deckId: number): Observable<Card[]> {

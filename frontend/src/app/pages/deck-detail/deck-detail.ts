@@ -4,7 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
-import { Card, Deck } from '../../core/models';
+import { Card, Deck, ExportFormat } from '../../core/models';
+import { saveBlob, slugify } from '../../shared/download';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { Loading } from '../../shared/loading';
@@ -27,6 +28,7 @@ export class DeckDetail implements OnInit {
   protected readonly error = signal('');
   protected readonly loading = signal(true);
   protected readonly deleting = signal(false);
+  protected readonly exporting = signal<ExportFormat | null>(null);
   /** One-time message from the create-deck page (e.g. no cards could be parsed). */
   protected readonly warning = signal<string>(this.takeWarning());
 
@@ -99,6 +101,21 @@ export class DeckDetail implements OnInit {
     this.api.deleteCard(card.id).subscribe({
       next: () => this.cards.update((cards) => cards.filter((c) => c.id !== card.id)),
       error: (err) => this.cardError.set(httpErrorMessage(err, 'Could not delete the card.')),
+    });
+  }
+
+  protected exportDeck(deck: Deck, format: ExportFormat): void {
+    this.exporting.set(format);
+    this.cardError.set('');
+    this.api.exportDeck(deck.id, format).subscribe({
+      next: (blob) => {
+        saveBlob(blob, `${slugify(deck.title)}.${format}`);
+        this.exporting.set(null);
+      },
+      error: (err) => {
+        this.exporting.set(null);
+        this.cardError.set(httpErrorMessage(err, 'Could not export the deck.'));
+      },
     });
   }
 

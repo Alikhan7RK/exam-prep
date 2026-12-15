@@ -1,7 +1,24 @@
 <div class="header">
   <h1>Your decks</h1>
-  <a routerLink="/decks/new" class="button">+ New deck</a>
+  <div class="header-actions">
+    <label class="button secondary" [class.disabled]="importing()">
+      {{ importing() ? 'Importing…' : 'Import deck' }}
+      <input
+        type="file"
+        accept=".json,.csv"
+        class="visually-hidden"
+        aria-label="Import a deck from a JSON or CSV file"
+        [disabled]="importing()"
+        (change)="importFile($event)"
+      />
+    </label>
+    <a routerLink="/decks/new" class="button">+ New deck</a>
+  </div>
 </div>
+
+@if (importError()) {
+  <app-error-message [message]="importError()" [retryable]="false" />
+}
 
 @if (loading()) {
   <app-loading label="Loading decks…" />

@@ -20,6 +20,23 @@
     <a class="button" [routerLink]="['/decks', deck.id, 'review']">Review due cards</a>
     <a class="button secondary" [routerLink]="['/decks', deck.id, 'study']">Study</a>
     <a class="button secondary" [routerLink]="['/decks', deck.id, 'quiz']">Take quiz</a>
+    <span class="spacer"></span>
+    <button
+      type="button"
+      class="secondary"
+      [disabled]="exporting() !== null"
+      (click)="exportDeck(deck, 'json')"
+    >
+      {{ exporting() === 'json' ? 'Exporting…' : 'Export JSON' }}
+    </button>
+    <button
+      type="button"
+      class="secondary"
+      [disabled]="exporting() !== null"
+      (click)="exportDeck(deck, 'csv')"
+    >
+      {{ exporting() === 'csv' ? 'Exporting…' : 'Export CSV' }}
+    </button>
   </div>
 
   @if (warning()) {

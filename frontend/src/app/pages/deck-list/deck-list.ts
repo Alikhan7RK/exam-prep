@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { Deck } from '../../core/models';
@@ -16,10 +16,13 @@ import { Loading } from '../../shared/loading';
 })
 export class DeckList implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly router = inject(Router);
 
   protected readonly decks = signal<Deck[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+  protected readonly importing = signal(false);
+  protected readonly importError = signal('');
   protected readonly query = signal('');
   protected readonly sort = signal<'newest' | 'title' | 'cards'>('newest');
 
@@ -38,6 +41,24 @@ export class DeckList implements OnInit {
         return matches; // the API already returns newest first
     }
   });
+
+  protected importFile(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.importing.set(true);
+    this.importError.set('');
+    this.api.importDeck(file).subscribe({
+      next: (deck) => this.router.navigate(['/decks', deck.id]),
+      error: (err) => {
+        this.importing.set(false);
+        this.importError.set(
+          err.error?.file?.[0] ?? httpErrorMessage(err, 'Could not import this file.'),
+        );
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.load();

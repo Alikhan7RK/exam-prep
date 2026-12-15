@@ -6,6 +6,12 @@ export interface Deck {
   card_count: number;
 }
 
+export type ExportFormat = 'json' | 'csv';
+
+export interface ImportResult extends Deck {
+  imported: number;
+}
+
 export interface NewDeck {
   title: string;
   description?: string;

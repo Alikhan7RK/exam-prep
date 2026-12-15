@@ -60,3 +60,31 @@
 .empty {
   color: var(--muted);
 }
+
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+label.button {
+  position: relative;
+}
+
+label.button:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+label.button.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
