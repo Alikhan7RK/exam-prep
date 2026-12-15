@@ -34,3 +34,16 @@ test('deck pages require logging in', async ({ page }) => {
   await expect(page).toHaveURL(/\/login\?returnUrl=%2Fdecks%2Fnew/);
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 });
+
+test('a deck with unparseable notes shows the parser hint only once', async ({ page }) => {
+  await register(page);
+  await createDeck(page, 'Prose only', 'This is just a sentence without any card format');
+
+  await expect(page.getByText(/No cards found/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: '0 cards' })).toBeVisible();
+
+  // The hint is a one-time message: it must not come back on reload.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '0 cards' })).toBeVisible();
+  await expect(page.getByText(/No cards found/)).toBeHidden();
+});

@@ -27,7 +27,8 @@ export class DeckDetail implements OnInit {
   protected readonly error = signal('');
   protected readonly loading = signal(true);
   protected readonly deleting = signal(false);
-  protected readonly warning = signal<string>(history.state?.warning ?? '');
+  /** One-time message from the create-deck page (e.g. no cards could be parsed). */
+  protected readonly warning = signal<string>(this.takeWarning());
 
   /** The card being edited, with its draft text. */
   protected readonly editingId = signal<number | null>(null);
@@ -111,5 +112,18 @@ export class DeckDetail implements OnInit {
         },
       });
     }
+  }
+
+  /**
+   * Read the warning passed in the navigation state, then remove it so it does
+   * not come back on reload or when navigating back to this page.
+   */
+  private takeWarning(): string {
+    const state = history.state ?? {};
+    const warning = typeof state.warning === 'string' ? state.warning : '';
+    if (warning) {
+      history.replaceState({ ...state, warning: null }, '');
+    }
+    return warning;
   }
 }
