@@ -13,30 +13,48 @@ multiple-choice quizzes.
 ## Features
 
 - **Accounts**: register and log in with JWT. Each user only sees their own decks.
+  Login, register and token refresh are rate-limited per IP.
 - **Decks**: create, list, search, sort and delete decks of flashcards
-- **Generate from notes**: paste notes, or upload a `.txt` / `.md` file (max 1 MB, UTF-8),
-  and get one card per line:
+- **Generate from notes**: paste notes, or upload a file, and get one card per line:
+  - Supported files: `.txt` and `.md` (UTF-8, max 1 MB) and text-based `.pdf`
+    (max 10 MB, 200 pages; scanned PDFs have no text to read)
   - `Term - definition` (also `–` and `—`)
   - `Term: definition`
   - `Q: question` followed by `A: answer`
   - List markers (`-`, `*`, `•`, `1.`) and Markdown bold (`**`, `__`) are stripped;
     other lines are ignored
 - **Edit cards**: fix or delete any card on the deck page
+- **Export and import**: download a deck as JSON or CSV, and import such a file as
+  a new deck. CSV cells that start with `=`, `+`, `-` or `@` get a `'` prefix so
+  spreadsheets don't run them as formulas. Import removes the prefix again.
 - **Review mode (Leitner boxes)**: see the cards due today, reveal the answer and press
   "I knew it" or "I didn't". See [Leitner review](#leitner-review) below.
-- **Study mode**: flip cards (click, Space or Enter), next/previous (arrow keys), shuffle
+- **Study mode**: flip cards and move between them, with a shuffle option that is
+  remembered between visits
+- **Keyboard shortcuts** (shown on screen):
+
+  | Mode   | Keys                                                         |
+  | ------ | ------------------------------------------------------------ |
+  | Review | `Space` show answer · `1` I didn't · `2` I knew it           |
+  | Study  | `Space` flip · `←` / `→` previous / next · `S` shuffle on/off |
+
 - **Quiz mode**: up to 10 random multiple-choice questions, using other cards'
   answers as wrong options, with a score at the end
 - **Dashboard**: decks, cards, cards due today, new cards and cards per Leitner box
+- **Dark mode**: toggle in the navbar (follows your system setting until you choose)
+- **API docs**: OpenAPI schema and Swagger UI at `/api/docs/`
 - **Django admin** for editing decks, cards and review progress
-- **CI**: GitHub Actions run the backend tests and build the Angular app
+- **Tests and CI**: backend unit tests, Playwright end-to-end tests and an Angular
+  build, all run by GitHub Actions
 
 ## Stack
 
-| Part     | Tech                                         | Folder      |
-| -------- | -------------------------------------------- | ----------- |
-| Backend  | Python 3.12+, Django 6, Django REST Framework | `backend/`  |
-| Frontend | Angular 21 (standalone components), Node 24  | `frontend/` |
+| Part     | Tech                                                                    | Folder           |
+| -------- | ----------------------------------------------------------------------- | ---------------- |
+| Backend  | Python 3.12+, Django 6, Django REST Framework, simplejwt, pypdf, drf-spectacular | `backend/`       |
+| Frontend | Angular 21 (standalone components, zoneless), Node 24                   | `frontend/`      |
+| E2E      | Playwright (Chromium)                                                   | `frontend/e2e/`  |
+| Docker   | Docker Compose: Django dev server + nginx serving the Angular build     | `docker-compose.yml` |
 
 ## Quick start with Docker
 
@@ -71,8 +89,20 @@ python manage.py runserver
 
 Run the tests with `python manage.py test`.
 
-Optional environment variables: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` (`1`/`0`),
-`CORS_ALLOWED_ORIGINS` (comma-separated, defaults to the Angular dev server).
+Optional environment variables:
+
+| Variable                 | Default                    | Purpose                                     |
+| ------------------------ | -------------------------- | ------------------------------------------- |
+| `DJANGO_SECRET_KEY`      | dev-only key               | Django secret key                           |
+| `DJANGO_DEBUG`           | `1`                        | `0` turns debug mode off                    |
+| `DJANGO_DB_NAME`         | `backend/db.sqlite3`       | Path of the SQLite database                 |
+| `CORS_ALLOWED_ORIGINS`   | Angular dev server         | Comma-separated origins allowed to call the API |
+| `DJANGO_AUTH_THROTTLE`   | `1`                        | `0` turns off auth rate limits              |
+| `AUTH_LOGIN_RATE`        | `10/minute`                | Login attempts per IP                       |
+| `AUTH_REGISTER_RATE`     | `20/hour`                  | Registrations per IP                        |
+| `AUTH_REFRESH_RATE`      | `30/minute`                | Token refreshes per IP                      |
+
+Interactive API docs: http://localhost:8000/api/docs/ (schema at `/api/schema/`).
 
 ### Frontend (http://localhost:4200)
 
@@ -89,6 +119,26 @@ The frontend expects the API at `http://localhost:8000/api`
 Open http://localhost:4200, click **Register** to create an account, then
 create a deck from your notes.
 
+### End-to-end tests (Playwright)
+
+The E2E tests in `frontend/e2e/` drive a real browser through registering,
+creating decks, editing cards, reviewing, studying, export/import and dark mode.
+Playwright starts both servers itself. The backend gets a fresh throwaway
+database (`backend/e2e.sqlite3`) with auth throttling off.
+
+```bash
+# once: backend virtualenv as above, then
+cd frontend
+npm install
+npx playwright install chromium
+npm run e2e                     # headless
+npx playwright test --headed    # watch it run
+npx playwright show-report      # after a failure in CI-style runs
+```
+
+Ports 8000 and 4200 must be free. The backend comes from `backend/.venv` if it
+exists, otherwise from `python` on your PATH (set `E2E_PYTHON` to choose).
+
 > Upgrading an older database: decks created before accounts existed are given
 > to the first superuser (or to an inactive `legacy` user if there is none) by
 > migration `0003_deck_owner`.
@@ -96,7 +146,7 @@ create a deck from your notes.
 ## Authentication
 
 The API uses JWT ([djangorestframework-simplejwt](https://github.com/jazzband/djangorestframework-simplejwt)).
-Every endpoint except register, login and refresh needs this header:
+Every endpoint except register, login, refresh and the API docs needs this header:
 
 ```
 Authorization: Bearer <access token>
@@ -106,6 +156,10 @@ Access tokens last 1 hour and refresh tokens 7 days. The Angular app stores both
 in `localStorage`. An HTTP interceptor adds the header and refreshes an expired
 access token once before logging you out. Deck pages are protected by a route
 guard that sends you to `/login`.
+
+Login (10/minute), register (20/hour) and refresh (30/minute) are rate-limited
+per IP. Over the limit, the API answers `429 Too Many Requests` with a
+`Retry-After` header.
 
 ```bash
 curl -X POST localhost:8000/api/auth/register/ -H "Content-Type: application/json" \
@@ -139,7 +193,24 @@ wrong stays in box 1 (due tomorrow). The review page shows only the cards whose
 
 ## API
 
-All endpoints are under `/api/` and use JSON.
+All endpoints are under `/api/` and use JSON. The full, interactive reference
+is at `/api/docs/`.
+
+JSON export format (also accepted by import):
+
+```json
+{
+  "format": "exam-prep-deck",
+  "version": 1,
+  "exported_at": "2026-12-15T10:00:00+00:00",
+  "title": "Biology",
+  "description": "Lecture 3",
+  "cards": [{ "question": "Cell", "answer": "unit of life" }]
+}
+```
+
+CSV export: a `question,answer` header row and one card per row. CSV has no
+title, so importing a CSV uses the file name unless you send `title`.
 
 | Method                  | Endpoint                     | Auth | Description                                                     |
 | ----------------------- | ---------------------------- | ---- | --------------------------------------------------------------- |
@@ -147,10 +218,13 @@ All endpoints are under `/api/` and use JSON.
 | POST                    | `/api/auth/login/`           | –    | Get `access` + `refresh` tokens                                 |
 | POST                    | `/api/auth/refresh/`         | –    | Body `{"refresh": "..."}`: get a new `access` token             |
 | GET                     | `/api/auth/me/`              | ✓    | The current user                                                |
+| GET                     | `/api/docs/`                 | –    | Swagger UI (OpenAPI schema at `/api/schema/`)                   |
 | GET, POST               | `/api/decks/`                | ✓    | List your decks / create one (`title`, `description`)           |
 | GET, PUT, PATCH, DELETE | `/api/decks/<id>/`           | ✓    | Read, update or delete one of your decks                        |
 | GET                     | `/api/decks/<id>/cards/`     | ✓    | List the cards in a deck                                        |
-| POST                    | `/api/decks/<id>/generate/`  | ✓    | JSON `{"notes": "..."}` or multipart `file` (.txt/.md): create cards |
+| POST                    | `/api/decks/<id>/generate/`  | ✓    | JSON `{"notes": "..."}` or multipart `file` (.txt/.md/.pdf): create cards |
+| GET                     | `/api/decks/<id>/export/?format=json\|csv` | ✓ | Download the deck (JSON is the default)              |
+| POST                    | `/api/decks/import/`         | ✓    | Multipart `file` (.json/.csv export, optional `title`) or a JSON body: new deck |
 | GET                     | `/api/decks/<id>/quiz/?n=10` | ✓    | `n` random cards as multiple-choice questions (1–50)            |
 | GET                     | `/api/decks/<id>/review/`    | ✓    | Cards due for review today, with their current box              |
 | GET, POST               | `/api/cards/`                | ✓    | List your cards / create one (`deck`, `question`, `answer`)     |
@@ -171,6 +245,12 @@ curl -X POST localhost:8000/api/decks/1/generate/ -H "$AUTH" \
 # {"created": 2, "cards": [...]}
 
 curl -X POST localhost:8000/api/decks/1/generate/ -H "$AUTH" -F "file=@lecture.md"
+
+curl -X POST localhost:8000/api/decks/1/generate/ -H "$AUTH" -F "file=@lecture.pdf"
+
+curl "localhost:8000/api/decks/1/export/?format=csv" -H "$AUTH" -o biology.csv
+curl -X POST localhost:8000/api/decks/import/ -H "$AUTH" -F "file=@biology.csv" -F "title=Biology copy"
+# {"id": 2, "title": "Biology copy", ..., "imported": 12}
 
 curl localhost:8000/api/decks/1/review/ -H "$AUTH"
 # {"deck": 1, "due_count": 2, "cards": [{"id": 3, "question": "...", "answer": "...", "box": null, "next_review": null}, ...]}
