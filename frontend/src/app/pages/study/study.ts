@@ -8,6 +8,8 @@ import { httpErrorMessage } from '../../shared/http-error';
 import { Loading } from '../../shared/loading';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
+const SHUFFLE_KEY = 'exam-prep.study-shuffle';
+
 @Component({
   selector: 'app-study',
   imports: [RouterLink, Loading, ErrorMessage, ShortcutHint],
@@ -21,7 +23,10 @@ export class Study implements OnInit {
   /** Bound from the `:id` route parameter. */
   readonly id = input.required<string>();
 
+  /** Cards in deck order, and the order currently shown. */
+  private readonly deckCards = signal<Card[]>([]);
   protected readonly cards = signal<Card[]>([]);
+  protected readonly shuffled = signal(localStorage.getItem(SHUFFLE_KEY) === '1');
   protected readonly index = signal(0);
   protected readonly flipped = signal(false);
   protected readonly loading = signal(true);
@@ -29,6 +34,7 @@ export class Study implements OnInit {
   protected readonly shortcuts: Shortcut[] = [
     { keys: ['Space'], label: 'flip' },
     { keys: ['←', '→'], label: 'previous / next' },
+    { keys: ['S'], label: 'shuffle on/off' },
   ];
   protected readonly current = computed(() => this.cards()[this.index()]);
 
@@ -41,7 +47,8 @@ export class Study implements OnInit {
     this.error.set('');
     this.api.getDeckCards(Number(this.id())).subscribe({
       next: (cards) => {
-        this.cards.set(cards);
+        this.deckCards.set(cards);
+        this.applyOrder();
         this.loading.set(false);
       },
       error: (err) => {
@@ -63,14 +70,29 @@ export class Study implements OnInit {
     this.go(this.index() - 1);
   }
 
-  protected shuffle(): void {
-    const cards = [...this.cards()];
-    for (let i = cards.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [cards[i], cards[j]] = [cards[j], cards[i]];
+  /** Turn shuffling on or off; the choice is remembered for next time. */
+  protected setShuffled(on: boolean): void {
+    this.shuffled.set(on);
+    localStorage.setItem(SHUFFLE_KEY, on ? '1' : '0');
+    this.applyOrder();
+  }
+
+  /** Deal the cards again in a new random order. */
+  protected reshuffle(): void {
+    this.applyOrder();
+  }
+
+  private applyOrder(): void {
+    const cards = [...this.deckCards()];
+    if (this.shuffled()) {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
     }
     this.cards.set(cards);
-    this.go(0);
+    this.index.set(0);
+    this.flipped.set(false);
   }
 
   protected onKey(event: KeyboardEvent): void {
@@ -83,6 +105,10 @@ export class Study implements OnInit {
       case 'ArrowLeft':
         event.preventDefault();
         this.previous();
+        break;
+      case 's':
+      case 'S':
+        this.setShuffled(!this.shuffled());
         break;
       case ' ':
         // Also stops a focused button from being "clicked" by the space bar.

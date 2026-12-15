@@ -22,7 +22,19 @@
 
   <div class="controls">
     <button type="button" (click)="previous()" [disabled]="index() === 0">← Previous</button>
-    <button type="button" class="secondary" (click)="shuffle()">Shuffle</button>
+    <div class="order">
+      <label class="toggle">
+        <input
+          type="checkbox"
+          [checked]="shuffled()"
+          (change)="setShuffled($any($event.target).checked)"
+        />
+        Shuffle
+      </label>
+      @if (shuffled()) {
+        <button type="button" class="link" (click)="reshuffle()">Reshuffle</button>
+      }
+    </div>
     <button type="button" (click)="next()" [disabled]="index() === cards().length - 1">
       Next →
     </button>

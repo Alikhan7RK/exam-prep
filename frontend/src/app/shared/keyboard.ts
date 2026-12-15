@@ -1,14 +1,25 @@
 import { Component, input } from '@angular/core';
 
-/** True when a key press should be left alone (typing in a field, or a shortcut with modifiers). */
+const NON_TEXT_INPUTS = ['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file'];
+
+/**
+ * True when a key press should be left alone: typing in a text field, a key
+ * held down, a shortcut with modifiers, or Space on a focused checkbox/radio
+ * (which toggles it).
+ */
 export function shouldIgnoreKey(event: KeyboardEvent): boolean {
   if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return true;
   const target = event.target as HTMLElement | null;
   if (!target) return false;
-  return (
-    target.isContentEditable ||
-    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
-  );
+  if (target.isContentEditable || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
+    return true;
+  }
+  if (target instanceof HTMLInputElement) {
+    const isTextField = !NON_TEXT_INPUTS.includes(target.type);
+    const isToggle = target.type === 'checkbox' || target.type === 'radio';
+    return isTextField || (isToggle && event.key === ' ');
+  }
+  return false;
 }
 
 export interface Shortcut {
