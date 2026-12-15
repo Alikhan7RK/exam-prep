@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.http import HttpResponse, JsonResponse
 from django.db.models import Count
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -9,6 +10,7 @@ from .models import Card, CardProgress, Deck
 from .leitner import due_cards, progress_by_card, record_answer
 from .parser import parse_notes, read_notes_file
 from .quiz import build_quiz
+from .transfer import deck_to_csv, deck_to_dict, export_filename
 from .serializers import (
     AnswerSerializer,
     CardProgressSerializer,
@@ -94,6 +96,23 @@ class DeckViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response({'deck': deck.pk, 'questions': build_quiz(cards, n)})
+
+    @action(detail=True, methods=['get'])
+    def export(self, request, pk=None):
+        """Download the deck as ?format=json (default) or ?format=csv."""
+        deck = self.get_object()
+        fmt = request.query_params.get('format', 'json').lower()
+        if fmt == 'json':
+            response = JsonResponse(deck_to_dict(deck), json_dumps_params={'indent': 2})
+        elif fmt == 'csv':
+            response = HttpResponse(deck_to_csv(deck), content_type='text/csv; charset=utf-8')
+        else:
+            return Response(
+                {'format': ['Use "json" or "csv".']}, status=status.HTTP_400_BAD_REQUEST
+            )
+        filename = export_filename(deck, fmt)
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return response
 
     @action(detail=True, methods=['get'])
     def review(self, request, pk=None):

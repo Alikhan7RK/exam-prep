@@ -139,6 +139,9 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+    # "?format=" is used by the deck export endpoint (json|csv), not for
+    # choosing a DRF renderer.
+    'URL_FORMAT_OVERRIDE': None,
 }
 
 SIMPLE_JWT = {
