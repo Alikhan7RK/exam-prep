@@ -6,6 +6,9 @@ export function httpErrorMessage(error: unknown, fallback: string): string {
     if (error.status === 0) {
       return "Can't reach the server. Is the backend running on port 8000?";
     }
+    if (error.status === 429) {
+      return 'Too many attempts. Please wait a minute and try again.';
+    }
     if (error.status === 404) {
       return 'Not found. It may have been deleted.';
     }

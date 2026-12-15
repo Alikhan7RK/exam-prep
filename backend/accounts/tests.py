@@ -1,4 +1,8 @@
+from unittest import mock
+
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -6,7 +10,13 @@ User = get_user_model()
 PASSWORD = 'Correct-Horse-42'
 
 
-class RegisterTests(APITestCase):
+class AuthTestCase(APITestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()  # throttle counters live in the cache
+
+
+class RegisterTests(AuthTestCase):
     def test_register_creates_user_with_hashed_password(self):
         response = self.client.post(
             '/api/auth/register/',
@@ -35,8 +45,9 @@ class RegisterTests(APITestCase):
         self.assertIn('username', response.json())
 
 
-class TokenTests(APITestCase):
+class TokenTests(AuthTestCase):
     def setUp(self):
+        super().setUp()
         User.objects.create_user('bob', password=PASSWORD)
 
     def login(self, password=PASSWORD):
@@ -69,3 +80,62 @@ class TokenTests(APITestCase):
     def test_invalid_token_is_rejected(self):
         self.client.credentials(HTTP_AUTHORIZATION='Bearer not-a-token')
         self.assertEqual(self.client.get('/api/auth/me/').status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+LOW_RATES = {'auth_login': '3/minute', 'auth_register': '2/hour', 'auth_refresh': '3/minute'}
+
+
+@mock.patch('rest_framework.throttling.ScopedRateThrottle.THROTTLE_RATES', LOW_RATES)
+class ThrottleTests(AuthTestCase):
+    def setUp(self):
+        super().setUp()
+        User.objects.create_user('bob', password=PASSWORD)
+
+    def login(self):
+        return self.client.post(
+            '/api/auth/login/', {'username': 'bob', 'password': 'wrong'}, format='json'
+        )
+
+    def test_login_is_throttled_after_the_limit(self):
+        for _ in range(3):
+            self.assertEqual(self.login().status_code, status.HTTP_401_UNAUTHORIZED)
+        response = self.login()
+        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertIn('Retry-After', response)
+
+    def test_throttled_login_rejects_even_the_right_password(self):
+        for _ in range(3):
+            self.login()
+        response = self.client.post(
+            '/api/auth/login/', {'username': 'bob', 'password': PASSWORD}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+
+    def test_register_is_throttled(self):
+        for i in range(2):
+            response = self.client.post(
+                '/api/auth/register/', {'username': f'u{i}', 'password': PASSWORD}, format='json'
+            )
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        response = self.client.post(
+            '/api/auth/register/', {'username': 'u3', 'password': PASSWORD}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertFalse(User.objects.filter(username='u3').exists())
+
+    def test_scopes_are_counted_separately(self):
+        for _ in range(3):
+            self.login()
+        response = self.client.post('/api/auth/refresh/', {'refresh': 'x'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_other_endpoints_are_not_throttled(self):
+        user = User.objects.get(username='bob')
+        self.client.force_authenticate(user)
+        for _ in range(10):
+            self.assertEqual(self.client.get('/api/decks/').status_code, status.HTTP_200_OK)
+
+    @override_settings(AUTH_THROTTLE_ENABLED=False)
+    def test_throttling_can_be_turned_off(self):
+        for _ in range(5):
+            self.assertEqual(self.login().status_code, status.HTTP_401_UNAUTHORIZED)

@@ -36,7 +36,12 @@ export default defineConfig({
       command: `${py} manage.py migrate --no-input && ${py} manage.py flush --no-input && ${py} manage.py runserver 8000 --noreload`,
       cwd: backendDir,
       url: 'http://localhost:8000/admin/login/',
-      env: { DJANGO_DB_NAME: join(backendDir, 'e2e.sqlite3'), DJANGO_DEBUG: '1' },
+      // Many users register within a minute, so auth throttling is off here.
+      env: {
+        DJANGO_DB_NAME: join(backendDir, 'e2e.sqlite3'),
+        DJANGO_DEBUG: '1',
+        DJANGO_AUTH_THROTTLE: '0',
+      },
       reuseExistingServer: false,
       timeout: 120_000,
     },

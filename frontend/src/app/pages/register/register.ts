@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
+import { httpErrorMessage } from '../../shared/http-error';
 
 type FieldErrors = Partial<Record<'username' | 'email' | 'password', string[]>>;
 
@@ -49,7 +50,7 @@ export class Register {
           if (err.status === 400 && err.error && typeof err.error === 'object') {
             this.fieldErrors.set(err.error);
           } else {
-            this.error.set('Could not create the account. Is the backend running?');
+            this.error.set(httpErrorMessage(err, 'Could not create the account. Please try again.'));
           }
         },
       });

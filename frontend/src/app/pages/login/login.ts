@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
+import { httpErrorMessage } from '../../shared/http-error';
 
 @Component({
   selector: 'app-login',
@@ -41,7 +42,7 @@ export class Login {
         this.error.set(
           err.status === 401
             ? 'Wrong username or password.'
-            : 'Could not log in. Is the backend running?',
+            : httpErrorMessage(err, 'Could not log in. Please try again.'),
         );
       },
     });
