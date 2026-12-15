@@ -21,10 +21,14 @@ test('shuffle option in study mode is remembered and can be turned off', async (
   await page.getByRole('link', { name: 'Study' }).click();
 
   const shuffle = page.getByRole('checkbox', { name: 'Shuffle' });
+  // Shown only while shuffling; it re-renders together with the new card order,
+  // so waiting for it avoids reading the old order ("Card 1 of 8" never changes).
+  const reshuffle = page.getByRole('button', { name: 'Reshuffle' });
   await expect(shuffle).not.toBeChecked();
   expect(await readOrder(page)).toEqual(TERMS);
 
   await shuffle.check();
+  await expect(reshuffle).toBeVisible();
   const shuffled = await readOrder(page);
   expect([...shuffled].sort()).toEqual(TERMS);
   expect(shuffled).not.toEqual(TERMS); // 1 in 40,320 chance of a false failure
@@ -33,10 +37,12 @@ test('shuffle option in study mode is remembered and can be turned off', async (
   await page.reload();
   await expect(shuffle).toBeChecked();
   await shuffle.uncheck();
+  await expect(reshuffle).toBeHidden();
   expect(await readOrder(page)).toEqual(TERMS);
 
   // "S" toggles it from the keyboard.
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('s');
   await expect(shuffle).toBeChecked();
+  await expect(reshuffle).toBeVisible();
 });
