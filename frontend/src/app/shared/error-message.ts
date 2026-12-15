@@ -18,8 +18,8 @@ import { Component, input, output } from '@angular/core';
       margin: 1rem 0;
       padding: 0.75rem 1rem;
       color: var(--danger);
-      background: #fff5f5;
-      border: 1px solid #f3c4c4;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
       border-radius: 8px;
     }
     button {

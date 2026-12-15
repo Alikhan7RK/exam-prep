@@ -1,5 +1,5 @@
 .progress {
-  color: #666;
+  color: var(--muted);
 }
 
 .question {
@@ -15,9 +15,9 @@
 .option {
   text-align: left;
   padding: 0.75rem 1rem;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
-  border: 1px solid #ccc;
+  border: 1px solid var(--input-border);
   border-radius: 8px;
 }
 
@@ -27,13 +27,13 @@
 }
 
 .option.correct {
-  background: #e6f6ea;
-  border-color: #3a9b52;
+  background: var(--success-soft);
+  border-color: var(--success);
 }
 
 .option.wrong {
-  background: #fdecec;
-  border-color: #c94040;
+  background: var(--danger-soft);
+  border-color: var(--danger);
 }
 
 .feedback {
@@ -57,5 +57,5 @@
 }
 
 .error {
-  color: #b00020;
+  color: var(--danger);
 }

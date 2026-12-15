@@ -1,5 +1,5 @@
 .progress {
-  color: #666;
+  color: var(--muted);
 }
 
 .flashcard {
@@ -12,24 +12,24 @@
   min-height: 260px;
   padding: 2rem;
   font: inherit;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+  box-shadow: 0 2px 8px var(--shadow);
   cursor: pointer;
   transition: background 0.2s;
 }
 
 .flashcard.flipped {
-  background: #eef4ff;
+  background: var(--primary-soft);
 }
 
 .side-label {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.75rem;
-  color: #888;
+  color: var(--muted);
 }
 
 .text {
@@ -39,7 +39,7 @@
 
 .hint {
   font-size: 0.8rem;
-  color: #999;
+  color: var(--muted);
 }
 
 .controls {

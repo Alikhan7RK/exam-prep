@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
+import { ThemeService } from '../../core/theme.service';
 
 @Component({
   selector: 'app-navbar',
@@ -22,6 +23,16 @@ import { AuthService } from '../../core/auth.service';
           <a routerLink="/login" routerLinkActive="active">Log in</a>
           <a routerLink="/register" routerLinkActive="active">Register</a>
         }
+        <button
+          type="button"
+          class="link theme-toggle"
+          [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          [attr.aria-pressed]="theme.theme() === 'dark'"
+          [title]="theme.theme() === 'dark' ? 'Light mode' : 'Dark mode'"
+          (click)="theme.toggle()"
+        >
+          {{ theme.theme() === 'dark' ? '☀️' : '🌙' }}
+        </button>
       </div>
     </nav>
   `,
@@ -64,9 +75,14 @@ import { AuthService } from '../../core/auth.service';
       padding: 0;
       font-weight: 500;
     }
+    .links button.theme-toggle {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
   `,
   host: { class: 'navbar-host' },
 })
 export class Navbar {
   protected readonly auth = inject(AuthService);
+  protected readonly theme = inject(ThemeService);
 }

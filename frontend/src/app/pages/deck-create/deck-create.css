@@ -15,7 +15,7 @@ textarea {
   font: inherit;
   font-weight: normal;
   padding: 0.5rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--input-border);
   border-radius: 6px;
 }
 
@@ -26,12 +26,12 @@ textarea {
 
 .hint {
   margin: -0.5rem 0 0;
-  color: #666;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
 .error {
-  color: #b00020;
+  color: var(--danger);
 }
 
 .source {
@@ -58,17 +58,17 @@ label.choice {
 }
 
 input[type='file'] {
-  background: #fff;
+  background: var(--surface);
 }
 
 .file-info {
   font-weight: normal;
-  color: #666;
+  color: var(--muted);
 }
 
 .file-types {
   margin-top: -0.5rem;
-  color: #666;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 

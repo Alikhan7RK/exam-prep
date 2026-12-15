@@ -1,17 +1,63 @@
 :root {
+  color-scheme: light;
   --primary: #3b5bdb;
   --primary-dark: #2f4ac0;
+  --primary-soft: #eef2ff;
+  --on-primary: #fff;
   --text: #1f2328;
   --muted: #667085;
   --border: #e3e6ea;
+  --input-border: #c8ccd2;
   --bg: #f6f7f9;
+  --surface: #fff;
+  --code-bg: #eef0f3;
   --danger: #c92a2a;
+  --danger-soft: #fff5f5;
+  --danger-border: #f3c4c4;
+  --success: #2b8a3e;
+  --success-dark: #237032;
+  --success-soft: #e6f6ea;
+  --warning-soft: #fff8e1;
+  --warning-border: #f0d58c;
+  --shadow: rgb(0 0 0 / 8%);
+}
+
+/* Set on <html> by ThemeService (and by the inline script in index.html). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: #8ea2ff;
+  --primary-dark: #a9b8ff;
+  --primary-soft: #262e4d;
+  --on-primary: #11142a;
+  --text: #e6e8ec;
+  --muted: #9aa3b2;
+  --border: #2e333d;
+  --input-border: #444b58;
+  --bg: #121419;
+  --surface: #1b1e25;
+  --code-bg: #2a2f39;
+  --danger: #ff7b7b;
+  --danger-soft: #3a1f23;
+  --danger-border: #6b2d33;
+  --success: #5fd47a;
+  --success-dark: #7ee293;
+  --success-soft: #1d3a26;
+  --warning-soft: #3a3219;
+  --warning-border: #6b5a22;
+  --shadow: rgb(0 0 0 / 40%);
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+input,
+textarea,
+select {
+  color: inherit;
+  background: var(--surface);
 }
 
 body {
@@ -29,7 +75,7 @@ body {
 
 .navbar-host {
   display: block;
-  background: #fff;
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
@@ -52,7 +98,7 @@ button,
   padding: 0.55rem 1rem;
   font: inherit;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-primary);
   background: var(--primary);
   border: 1px solid var(--primary);
   border-radius: 8px;
@@ -73,22 +119,22 @@ button:disabled {
 button.secondary,
 .button.secondary {
   color: var(--primary);
-  background: #fff;
+  background: var(--surface);
 }
 
 button.secondary:hover:not(:disabled),
 .button.secondary:hover {
-  background: #eef2ff;
+  background: var(--primary-soft);
 }
 
 button.danger {
   color: var(--danger);
-  background: #fff;
+  background: var(--surface);
   border-color: var(--danger);
 }
 
 button.danger:hover:not(:disabled) {
-  color: #fff;
+  color: var(--surface);
   background: var(--danger);
 }
 
@@ -106,7 +152,7 @@ button.link:hover:not(:disabled) {
 
 code {
   padding: 0.1rem 0.3rem;
-  background: #eef0f3;
+  background: var(--code-bg);
   border-radius: 4px;
   font-size: 0.9em;
 }

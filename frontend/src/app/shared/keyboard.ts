@@ -62,7 +62,7 @@ export interface Shortcut {
       font: inherit;
       font-size: 0.8rem;
       text-align: center;
-      background: var(--surface, #fff);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-bottom-width: 2px;
       border-radius: 4px;

@@ -6,7 +6,7 @@
 }
 
 .description {
-  color: #666;
+  color: var(--muted);
   margin-top: -0.5rem;
 }
 
@@ -20,7 +20,7 @@
   padding: 0.75rem 1rem;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .cards li:not(.empty) {
@@ -31,18 +31,18 @@
 
 .cards p {
   margin: 0.25rem 0 0;
-  color: #444;
+  color: var(--text);
 }
 
 .warning {
   padding: 0.75rem 1rem;
-  background: #fff8e1;
-  border: 1px solid #f0d58c;
+  background: var(--warning-soft);
+  border: 1px solid var(--warning-border);
   border-radius: 8px;
 }
 
 .error {
-  color: #b00020;
+  color: var(--danger);
 }
 
 .actions {
@@ -85,7 +85,7 @@
   font: inherit;
   font-weight: normal;
   padding: 0.4rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--input-border);
   border-radius: 6px;
   resize: vertical;
 }
