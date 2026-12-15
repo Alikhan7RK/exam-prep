@@ -89,3 +89,13 @@ button.miss:hover:not(:disabled) {
 .error {
   color: var(--danger);
 }
+
+.buttons kbd {
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  font: inherit;
+  font-size: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.75;
+}

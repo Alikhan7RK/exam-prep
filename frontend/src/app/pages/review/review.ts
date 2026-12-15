@@ -7,12 +7,14 @@ import { CardProgress, ReviewCard } from '../../core/models';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { Loading } from '../../shared/loading';
+import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
 @Component({
   selector: 'app-review',
-  imports: [RouterLink, DatePipe, Loading, ErrorMessage],
+  imports: [RouterLink, DatePipe, Loading, ErrorMessage, ShortcutHint],
   templateUrl: './review.html',
   styleUrl: './review.css',
+  host: { '(window:keydown)': 'onKey($event)' },
 })
 export class Review implements OnInit {
   private readonly api = inject(ApiService);
@@ -30,6 +32,11 @@ export class Review implements OnInit {
   protected readonly missed = signal(0);
   protected readonly lastResult = signal<CardProgress | null>(null);
 
+  protected readonly shortcuts: Shortcut[] = [
+    { keys: ['Space'], label: 'show answer' },
+    { keys: ['1'], label: "I didn't" },
+    { keys: ['2'], label: 'I knew it' },
+  ];
   protected readonly current = computed(() => this.cards()[this.index()]);
   protected readonly done = computed(
     () => !this.loading() && this.index() >= this.cards().length,
@@ -61,6 +68,17 @@ export class Review implements OnInit {
 
   protected reveal(): void {
     this.revealed.set(true);
+  }
+
+  protected onKey(event: KeyboardEvent): void {
+    if (shouldIgnoreKey(event) || !this.current() || this.done()) return;
+    if (event.key === ' ') {
+      event.preventDefault();
+      this.revealed.update((shown) => !shown);
+    } else if (this.revealed() && (event.key === '1' || event.key === '2')) {
+      event.preventDefault();
+      this.answer(event.key === '2');
+    }
   }
 
   protected answer(correct: boolean): void {

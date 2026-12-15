@@ -38,16 +38,18 @@
 
   <div class="buttons">
     @if (!revealed()) {
-      <button type="button" (click)="reveal()">Show answer</button>
+      <button type="button" (click)="reveal()">Show answer <kbd>Space</kbd></button>
     } @else {
       <button type="button" class="miss" [disabled]="sending()" (click)="answer(false)">
-        ✗ I didn't
+        ✗ I didn't <kbd>1</kbd>
       </button>
       <button type="button" class="hit" [disabled]="sending()" (click)="answer(true)">
-        ✓ I knew it
+        ✓ I knew it <kbd>2</kbd>
       </button>
     }
   </div>
+
+  <app-shortcut-hint [shortcuts]="shortcuts" />
 
   @if (lastResult(); as result) {
     <p class="last">

@@ -6,10 +6,11 @@ import { Card } from '../../core/models';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { Loading } from '../../shared/loading';
+import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
 @Component({
   selector: 'app-study',
-  imports: [RouterLink, Loading, ErrorMessage],
+  imports: [RouterLink, Loading, ErrorMessage, ShortcutHint],
   templateUrl: './study.html',
   styleUrl: './study.css',
   host: { '(window:keydown)': 'onKey($event)' },
@@ -25,6 +26,10 @@ export class Study implements OnInit {
   protected readonly flipped = signal(false);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+  protected readonly shortcuts: Shortcut[] = [
+    { keys: ['Space'], label: 'flip' },
+    { keys: ['←', '→'], label: 'previous / next' },
+  ];
   protected readonly current = computed(() => this.cards()[this.index()]);
 
   ngOnInit(): void {
@@ -69,11 +74,21 @@ export class Study implements OnInit {
   }
 
   protected onKey(event: KeyboardEvent): void {
-    if (event.key === 'ArrowRight') this.next();
-    else if (event.key === 'ArrowLeft') this.previous();
-    else if (event.key === ' ' || event.key === 'Enter') {
-      event.preventDefault();
-      this.flip();
+    if (shouldIgnoreKey(event) || !this.current()) return;
+    switch (event.key) {
+      case 'ArrowRight':
+        event.preventDefault();
+        this.next();
+        break;
+      case 'ArrowLeft':
+        event.preventDefault();
+        this.previous();
+        break;
+      case ' ':
+        // Also stops a focused button from being "clicked" by the space bar.
+        event.preventDefault();
+        this.flip();
+        break;
     }
   }
 

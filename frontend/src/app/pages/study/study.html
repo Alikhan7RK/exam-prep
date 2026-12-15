@@ -17,7 +17,7 @@
   >
     <span class="side-label">{{ flipped() ? 'Answer' : 'Question' }}</span>
     <span class="text">{{ flipped() ? card.answer : card.question }}</span>
-    <span class="hint">Click or press Space to flip</span>
+    <span class="hint">Click to flip</span>
   </button>
 
   <div class="controls">
@@ -27,6 +27,7 @@
       Next →
     </button>
   </div>
+  <app-shortcut-hint [shortcuts]="shortcuts" />
 } @else {
   <p>This deck has no cards to study yet.</p>
 }

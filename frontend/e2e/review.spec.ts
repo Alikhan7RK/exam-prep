@@ -61,3 +61,34 @@ test('review due cards with "I knew it" and "I didn\'t"', async ({ page }) => {
   await page.getByRole('button', { name: 'Check for more' }).click();
   await expect(page.getByText('No cards are due today.')).toBeVisible();
 });
+
+test('keyboard shortcuts in review and study mode', async ({ page }) => {
+  await register(page);
+  await createDeck(page, 'Keys', 'One - 1\nTwo - 2\nThree - 3');
+
+  // Review: Space shows the answer, 2 = knew it, 1 = didn't.
+  await page.getByRole('link', { name: 'Review due cards' }).click();
+  await expect(page.getByLabel('Keyboard shortcuts')).toContainText('I knew it');
+  await expect(page.getByText('Card 1 of 3')).toBeVisible();
+  await page.keyboard.press('2'); // ignored until the answer is shown
+  await expect(page.getByText('Card 1 of 3')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: /I knew it/ })).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(page.getByText('Last card → box 2')).toBeVisible();
+  await expect(page.getByText('Card 2 of 3')).toBeVisible();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('1');
+  await expect(page.getByText('Last card → box 1')).toBeVisible();
+
+  // Study: Space flips, arrows move.
+  await page.goto(page.url().replace('/review', '/study'));
+  await expect(page.getByText('Card 1 of 3')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.getByText('Answer', { exact: true })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText('Card 2 of 3')).toBeVisible();
+  await expect(page.getByText('Question', { exact: true })).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByText('Card 1 of 3')).toBeVisible();
+});
