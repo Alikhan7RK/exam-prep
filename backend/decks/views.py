@@ -39,7 +39,7 @@ class DeckViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def generate(self, request, pk=None):
-        """Create cards in this deck from pasted notes or an uploaded .txt/.md file."""
+        """Create cards in this deck from pasted notes or an uploaded .txt/.md/.pdf file."""
         deck = self.get_object()
         upload = request.FILES.get('file')
         if upload is not None:
@@ -51,7 +51,7 @@ class DeckViewSet(viewsets.ModelViewSet):
             notes = request.data.get('notes', '')
         if not isinstance(notes, str) or not notes.strip():
             return Response(
-                {'notes': ['Paste some notes or upload a .txt/.md file to generate cards from.']},
+                {'notes': ['Paste some notes or upload a .txt, .md or .pdf file to generate cards from.']},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

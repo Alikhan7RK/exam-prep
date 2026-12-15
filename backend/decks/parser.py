@@ -1,5 +1,7 @@
 """Rule-based parser that turns pasted lecture notes into flashcards.
 
+Notes can be pasted text or an uploaded .txt, .md or .pdf file.
+
 Supported line formats (one card per line, blank lines are ignored):
 
     Term - definition          (also en/em dashes: "–", "—")
@@ -21,8 +23,12 @@ ANSWER_RE = re.compile(r'^a(?:nswer)?\s*:\s*(.+)$', re.IGNORECASE)
 SEPARATOR_RE = re.compile(r'\s+[-–—]\s+|:(?!//)')
 
 MAX_TERM_LENGTH = 120
-ALLOWED_FILE_EXTENSIONS = {'.txt', '.md'}
-MAX_FILE_SIZE = 1024 * 1024  # 1 MB
+TEXT_FILE_EXTENSIONS = {'.txt', '.md'}
+PDF_FILE_EXTENSION = '.pdf'
+ALLOWED_FILE_EXTENSIONS = TEXT_FILE_EXTENSIONS | {PDF_FILE_EXTENSION}
+MAX_FILE_SIZE = 1024 * 1024  # 1 MB for plain text
+MAX_PDF_SIZE = 10 * 1024 * 1024  # 10 MB
+MAX_PDF_PAGES = 200
 
 
 def _clean(line):
@@ -72,13 +78,34 @@ def parse_notes(text):
 
 
 def read_notes_file(upload):
-    """Return the text of an uploaded .txt/.md file, or raise ValueError."""
+    """Return the text of an uploaded .txt/.md/.pdf file, or raise ValueError."""
     extension = os.path.splitext(upload.name or '')[1].lower()
     if extension not in ALLOWED_FILE_EXTENSIONS:
-        raise ValueError('Only .txt and .md files are supported.')
+        raise ValueError('Only .txt, .md and .pdf files are supported.')
+    if extension == PDF_FILE_EXTENSION:
+        return _read_pdf(upload)
     if upload.size > MAX_FILE_SIZE:
         raise ValueError('File is too large (max 1 MB).')
     try:
         return upload.read().decode('utf-8-sig')
     except UnicodeDecodeError:
         raise ValueError('File must be UTF-8 encoded text.') from None
+
+
+def _read_pdf(upload):
+    """Extract the text of a PDF, page by page."""
+    from pypdf import PdfReader
+
+    if upload.size > MAX_PDF_SIZE:
+        raise ValueError('PDF is too large (max 10 MB).')
+    try:
+        reader = PdfReader(upload)
+        if reader.is_encrypted:
+            raise ValueError('Password-protected PDFs are not supported.')
+        if len(reader.pages) > MAX_PDF_PAGES:
+            raise ValueError(f'PDF has too many pages (max {MAX_PDF_PAGES}).')
+        return '\n'.join(page.extract_text() or '' for page in reader.pages)
+    except ValueError:
+        raise
+    except Exception:  # pypdf raises many error types for malformed files
+        raise ValueError('Could not read this PDF file.') from None
