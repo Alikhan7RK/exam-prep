@@ -10,7 +10,14 @@ from .models import Card, CardProgress, Deck
 from .leitner import due_cards, progress_by_card, record_answer
 from .parser import parse_notes, read_notes_file
 from .quiz import build_quiz
-from .transfer import deck_to_csv, deck_to_dict, export_filename
+from .transfer import (
+    MAX_TITLE_LENGTH,
+    deck_from_dict,
+    deck_to_csv,
+    deck_to_dict,
+    export_filename,
+    read_import_file,
+)
 from .serializers import (
     AnswerSerializer,
     CardProgressSerializer,
@@ -96,6 +103,32 @@ class DeckViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response({'deck': deck.pk, 'questions': build_quiz(cards, n)})
+
+    @action(detail=False, methods=['post'], url_path='import')
+    def import_deck(self, request):
+        """Create a deck from an exported .json/.csv file or a JSON body.
+
+        Multipart: ``file`` (required) and optional ``title`` to rename the deck.
+        JSON body: the same object that ``export/?format=json`` returns.
+        """
+        upload = request.FILES.get('file')
+        try:
+            if upload is not None:
+                title, description, cards = read_import_file(upload)
+            elif 'cards' in request.data:
+                title, description, cards = deck_from_dict(dict(request.data))
+            else:
+                raise ValueError('Upload a .json or .csv file to import.')
+        except ValueError as exc:
+            return Response({'file': [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
+
+        title = (request.data.get('title') if upload is not None else None) or title
+        title = (title or '').strip()[:MAX_TITLE_LENGTH] or 'Imported deck'
+        with transaction.atomic():
+            deck = Deck.objects.create(owner=request.user, title=title, description=description)
+            Card.objects.bulk_create(Card(deck=deck, question=q, answer=a) for q, a in cards)
+        data = DeckSerializer(deck, context={'request': request}).data
+        return Response({**data, 'imported': len(cards)}, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['get'])
     def export(self, request, pk=None):
