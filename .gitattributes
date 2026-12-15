@@ -1,0 +1,6 @@
+# Store text files with LF line endings, whatever the editor or OS.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.pdf binary
