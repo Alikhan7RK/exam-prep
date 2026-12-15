@@ -7,8 +7,12 @@ import { catchError, map, of, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { httpErrorMessage } from '../../shared/http-error';
 
-const MAX_FILE_SIZE = 1024 * 1024;
-const ALLOWED_EXTENSIONS = ['.txt', '.md'];
+/** File types the backend can read, with their size limits (must match the API). */
+export const SUPPORTED_FILE_TYPES = [
+  { extension: '.txt', label: 'Plain text', maxBytes: 1024 * 1024 },
+  { extension: '.md', label: 'Markdown', maxBytes: 1024 * 1024 },
+  { extension: '.pdf', label: 'PDF (text-based, not scanned)', maxBytes: 10 * 1024 * 1024 },
+];
 
 const EXAMPLE_NOTES = `Photosynthesis - process plants use to turn light into energy
 Mitochondria: powerhouse of the cell
@@ -33,6 +37,8 @@ export class DeckCreate {
   protected readonly source = signal<'paste' | 'file'>('paste');
   protected readonly file = signal<File | null>(null);
   protected readonly placeholder = EXAMPLE_NOTES;
+  protected readonly fileTypes = SUPPORTED_FILE_TYPES;
+  protected readonly accept = SUPPORTED_FILE_TYPES.map((t) => t.extension).join(',');
   protected readonly saving = signal(false);
   protected readonly error = signal('');
 
@@ -42,14 +48,17 @@ export class DeckCreate {
     this.error.set('');
     if (file) {
       const name = file.name.toLowerCase();
-      if (!ALLOWED_EXTENSIONS.some((ext) => name.endsWith(ext))) {
-        this.error.set('Only .txt and .md files are supported.');
+      const type = SUPPORTED_FILE_TYPES.find((t) => name.endsWith(t.extension));
+      if (!type) {
+        this.error.set('Only .txt, .md and .pdf files are supported.');
         input.value = '';
         this.file.set(null);
         return;
       }
-      if (file.size > MAX_FILE_SIZE) {
-        this.error.set('File is too large (max 1 MB).');
+      if (file.size > type.maxBytes) {
+        this.error.set(
+          `File is too large (max ${type.maxBytes / (1024 * 1024)} MB for ${type.extension}).`,
+        );
         input.value = '';
         this.file.set(null);
         return;
@@ -67,7 +76,7 @@ export class DeckCreate {
     const useFile = this.source() === 'file';
     const file = this.file();
     if (useFile && !file) {
-      this.error.set('Choose a .txt or .md file to upload.');
+      this.error.set('Choose a .txt, .md or .pdf file to upload.');
       return;
     }
     this.saving.set(true);

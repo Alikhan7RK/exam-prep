@@ -31,7 +31,7 @@
         [checked]="source() === 'file'"
         (change)="source.set('file')"
       />
-      Upload a .txt / .md file
+      Upload a file
     </label>
   </fieldset>
 
@@ -43,11 +43,22 @@
   } @else {
     <label>
       Notes file
-      <input type="file" accept=".txt,.md,text/plain,text/markdown" (change)="onFileSelected($event)" />
+      <input type="file" [accept]="accept" (change)="onFileSelected($event)" />
       @if (file(); as f) {
         <small class="file-info">{{ f.name }} · {{ (f.size / 1024).toFixed(1) }} KB</small>
       }
     </label>
+    <div class="file-types">
+      <span>Supported files:</span>
+      <ul>
+        @for (type of fileTypes; track type.extension) {
+          <li>
+            <code>{{ type.extension }}</code> {{ type.label }}, up to
+            {{ type.maxBytes / (1024 * 1024) }} MB
+          </li>
+        }
+      </ul>
+    </div>
   }
   <p class="hint">
     One card per line: <code>Term - definition</code>, <code>Term: definition</code>, or a
