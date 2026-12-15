@@ -38,6 +38,23 @@ multiple-choice quizzes.
 | Backend  | Python 3.12+, Django 6, Django REST Framework | `backend/`  |
 | Frontend | Angular 21 (standalone components), Node 24  | `frontend/` |
 
+## Quick start with Docker
+
+With Docker installed, one command builds and starts everything:
+
+```bash
+docker compose up --build
+```
+
+- App: http://localhost:4200
+- API: http://localhost:8000/api/ (interactive docs at http://localhost:8000/api/docs/)
+
+The SQLite database is stored in the `backend-data` volume, so your decks
+survive restarts. `docker compose down -v` deletes it. The backend runs
+Django's development server with `DEBUG=1`, so this setup is for trying the
+app locally, not for production. Set `DJANGO_SECRET_KEY` in your shell or a
+`.env` file to override the default key.
+
 ## Running locally
 
 ### Backend (http://localhost:8000)
