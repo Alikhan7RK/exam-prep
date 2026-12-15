@@ -12,7 +12,12 @@ class CardSerializer(serializers.ModelSerializer):
         fields = super().get_fields()
         # Cards can only be added to the requesting user's own decks.
         request = self.context.get('request')
-        if request is not None and 'deck' in fields and not fields['deck'].read_only:
+        if (
+            request is not None
+            and request.user.is_authenticated
+            and 'deck' in fields
+            and not fields['deck'].read_only
+        ):
             fields['deck'].queryset = Deck.objects.filter(owner=request.user)
         return fields
 
@@ -46,11 +51,11 @@ class ReviewCardSerializer(serializers.ModelSerializer):
     def _progress(self, card):
         return self.context.get('progress', {}).get(card.pk)
 
-    def get_box(self, card):
+    def get_box(self, card) -> int | None:
         progress = self._progress(card)
         return progress.box if progress else None
 
-    def get_next_review(self, card):
+    def get_next_review(self, card) -> str | None:
         progress = self._progress(card)
         return progress.next_review.isoformat() if progress else None
 

@@ -18,6 +18,16 @@ from .transfer import (
     export_filename,
     read_import_file,
 )
+from .schema import (
+    answer_schema,
+    cards_schema,
+    export_schema,
+    generate_schema,
+    import_schema,
+    quiz_schema,
+    review_schema,
+    stats_schema,
+)
 from .serializers import (
     AnswerSerializer,
     CardProgressSerializer,
@@ -35,17 +45,21 @@ class DeckViewSet(viewsets.ModelViewSet):
     serializer_class = DeckSerializer
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):  # OpenAPI schema generation
+            return Deck.objects.none()
         return Deck.objects.filter(owner=self.request.user).select_related('owner')
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 
+    @cards_schema
     @action(detail=True, methods=['get'])
     def cards(self, request, pk=None):
         deck = self.get_object()
         serializer = CardSerializer(deck.cards.all(), many=True)
         return Response(serializer.data)
 
+    @generate_schema
     @action(detail=True, methods=['post'])
     def generate(self, request, pk=None):
         """Create cards in this deck from pasted notes or an uploaded .txt/.md/.pdf file."""
@@ -83,6 +97,7 @@ class DeckViewSet(viewsets.ModelViewSet):
             status=status.HTTP_201_CREATED,
         )
 
+    @quiz_schema
     @action(detail=True, methods=['get'])
     def quiz(self, request, pk=None):
         """Return ?n= random cards as multiple-choice questions."""
@@ -104,6 +119,7 @@ class DeckViewSet(viewsets.ModelViewSet):
             )
         return Response({'deck': deck.pk, 'questions': build_quiz(cards, n)})
 
+    @import_schema
     @action(detail=False, methods=['post'], url_path='import')
     def import_deck(self, request):
         """Create a deck from an exported .json/.csv file or a JSON body.
@@ -130,6 +146,7 @@ class DeckViewSet(viewsets.ModelViewSet):
         data = DeckSerializer(deck, context={'request': request}).data
         return Response({**data, 'imported': len(cards)}, status=status.HTTP_201_CREATED)
 
+    @export_schema
     @action(detail=True, methods=['get'])
     def export(self, request, pk=None):
         """Download the deck as ?format=json (default) or ?format=csv."""
@@ -147,6 +164,7 @@ class DeckViewSet(viewsets.ModelViewSet):
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
         return response
 
+    @review_schema
     @action(detail=True, methods=['get'])
     def review(self, request, pk=None):
         """Cards in this deck that are due for Leitner review today."""
@@ -162,8 +180,11 @@ class CardViewSet(viewsets.ModelViewSet):
     serializer_class = CardSerializer
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):  # OpenAPI schema generation
+            return Card.objects.none()
         return Card.objects.filter(deck__owner=self.request.user).select_related('deck')
 
+    @answer_schema
     @action(detail=True, methods=['post'])
     def answer(self, request, pk=None):
         """Record a review answer: {"correct": true|false}."""
@@ -177,6 +198,7 @@ class CardViewSet(viewsets.ModelViewSet):
 class StatsView(APIView):
     """Totals for the current user's dashboard."""
 
+    @stats_schema
     def get(self, request):
         user = request.user
         cards = Card.objects.filter(deck__owner=user)

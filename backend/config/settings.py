@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
+    'drf_spectacular',
     'accounts',
     'decks',
 ]
@@ -142,6 +143,19 @@ REST_FRAMEWORK = {
     # "?format=" is used by the deck export endpoint (json|csv), not for
     # choosing a DRF renderer.
     'URL_FORMAT_OVERRIDE': None,
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'exam-prep API',
+    'DESCRIPTION': (
+        'Turn lecture notes into flashcards, study them with Leitner spaced '
+        'repetition and quiz yourself. Authenticate with a JWT from '
+        '`/api/auth/login/` (use the "Authorize" button).'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
 }
 
 SIMPLE_JWT = {

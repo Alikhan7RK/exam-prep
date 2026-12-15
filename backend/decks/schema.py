@@ -1,0 +1,119 @@
+"""OpenAPI descriptions for the custom deck/card endpoints (drf-spectacular).
+
+These serializers only document request and response shapes; the views
+build their responses directly.
+"""
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from rest_framework import serializers
+
+from .serializers import CardProgressSerializer, CardSerializer, DeckSerializer, ReviewCardSerializer
+
+
+class GenerateRequestSerializer(serializers.Serializer):
+    notes = serializers.CharField(required=False, help_text='Pasted notes, one card per line.')
+    file = serializers.FileField(required=False, help_text='A .txt, .md or .pdf file instead of notes.')
+
+
+class GenerateResponseSerializer(serializers.Serializer):
+    created = serializers.IntegerField()
+    cards = CardSerializer(many=True)
+
+
+class QuizQuestionSerializer(serializers.Serializer):
+    card_id = serializers.IntegerField()
+    question = serializers.CharField()
+    options = serializers.ListField(child=serializers.CharField())
+    answer = serializers.CharField()
+
+
+class QuizResponseSerializer(serializers.Serializer):
+    deck = serializers.IntegerField()
+    questions = QuizQuestionSerializer(many=True)
+
+
+class ReviewResponseSerializer(serializers.Serializer):
+    deck = serializers.IntegerField()
+    due_count = serializers.IntegerField()
+    cards = ReviewCardSerializer(many=True)
+
+
+class ImportRequestSerializer(serializers.Serializer):
+    file = serializers.FileField(help_text='A .json or .csv file from the export endpoint.')
+    title = serializers.CharField(required=False, help_text='Optional new title for the deck.')
+
+
+class ImportResponseSerializer(DeckSerializer):
+    imported = serializers.IntegerField()
+
+    class Meta(DeckSerializer.Meta):
+        fields = [*DeckSerializer.Meta.fields, 'imported']
+
+
+class StatsResponseSerializer(serializers.Serializer):
+    total_decks = serializers.IntegerField()
+    total_cards = serializers.IntegerField()
+    due_today = serializers.IntegerField()
+    new_cards = serializers.IntegerField(help_text='Cards that were never reviewed.')
+    cards_per_box = serializers.DictField(
+        child=serializers.IntegerField(), help_text='Reviewed cards per Leitner box, keyed "1"-"5".'
+    )
+
+
+class AnswerRequestSerializer(serializers.Serializer):
+    correct = serializers.BooleanField()
+
+
+BAD_REQUEST = OpenApiResponse(description='Invalid input; the body explains which field.')
+
+cards_schema = extend_schema(summary="List a deck's cards", responses=CardSerializer(many=True))
+
+generate_schema = extend_schema(
+    summary='Generate cards from notes or a file',
+    request={
+        'application/json': GenerateRequestSerializer,
+        'multipart/form-data': GenerateRequestSerializer,
+    },
+    responses={201: GenerateResponseSerializer, 400: BAD_REQUEST},
+)
+
+quiz_schema = extend_schema(
+    summary='Multiple-choice quiz',
+    parameters=[
+        OpenApiParameter('n', int, description='Number of questions (1-50, default 10).'),
+    ],
+    responses={200: QuizResponseSerializer, 400: BAD_REQUEST},
+)
+
+import_schema = extend_schema(
+    summary='Import a deck from a JSON or CSV export',
+    request={
+        'multipart/form-data': ImportRequestSerializer,
+        'application/json': OpenApiTypes.OBJECT,
+    },
+    responses={201: ImportResponseSerializer, 400: BAD_REQUEST},
+)
+
+export_schema = extend_schema(
+    summary='Export a deck as JSON or CSV',
+    parameters=[
+        OpenApiParameter('format', str, enum=['json', 'csv'], description='Defaults to json.'),
+    ],
+    responses={
+        (200, 'application/json'): OpenApiTypes.OBJECT,
+        (200, 'text/csv'): OpenApiTypes.STR,
+        400: BAD_REQUEST,
+    },
+)
+
+review_schema = extend_schema(
+    summary='Cards due for Leitner review today', responses=ReviewResponseSerializer
+)
+
+answer_schema = extend_schema(
+    summary='Record a review answer',
+    request=AnswerRequestSerializer,
+    responses={200: CardProgressSerializer, 400: BAD_REQUEST},
+)
+
+stats_schema = extend_schema(summary='Study statistics', responses=StatsResponseSerializer)
