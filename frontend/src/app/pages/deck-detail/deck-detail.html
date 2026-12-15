@@ -35,14 +35,14 @@
     @for (card of cards(); track card.id) {
       @if (editingId() === card.id) {
         <li class="editing">
-          <form class="edit-form" (ngSubmit)="saveEdit(card)">
+          <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveEdit(card)">
             <label>
               Question
-              <textarea name="question" rows="2" [(ngModel)]="draftQuestion"></textarea>
+              <textarea formControlName="question" rows="2"></textarea>
             </label>
             <label>
               Answer
-              <textarea name="answer" rows="3" [(ngModel)]="draftAnswer"></textarea>
+              <textarea formControlName="answer" rows="3"></textarea>
             </label>
             @if (cardError()) {
               <p class="error">{{ cardError() }}</p>

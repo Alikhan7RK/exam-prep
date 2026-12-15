@@ -1,17 +1,17 @@
 <div class="auth-card">
   <h1>Create an account</h1>
 
-  <form (ngSubmit)="submit()" class="form">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form">
     <label>
       Username
-      <input name="username" [(ngModel)]="username" autocomplete="username" required />
+      <input formControlName="username" autocomplete="username" required />
       @for (msg of fieldErrors().username; track msg) {
         <span class="field-error">{{ msg }}</span>
       }
     </label>
     <label>
       Email <small>(optional)</small>
-      <input name="email" type="email" [(ngModel)]="email" autocomplete="email" />
+      <input formControlName="email" type="email" autocomplete="email" />
       @for (msg of fieldErrors().email; track msg) {
         <span class="field-error">{{ msg }}</span>
       }
@@ -19,9 +19,8 @@
     <label>
       Password
       <input
-        name="password"
+        formControlName="password"
         type="password"
-        [(ngModel)]="password"
         autocomplete="new-password"
         required
       />
@@ -29,9 +28,8 @@
     <label>
       Confirm password
       <input
-        name="confirm"
+        formControlName="confirm"
         type="password"
-        [(ngModel)]="confirm"
         autocomplete="new-password"
         required
       />

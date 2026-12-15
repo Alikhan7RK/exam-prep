@@ -1,14 +1,14 @@
 <h1>New deck</h1>
 
-<form (ngSubmit)="submit()" class="form">
+<form [formGroup]="form" (ngSubmit)="submit()" class="form">
   <label>
     Title
-    <input name="title" [(ngModel)]="title" required placeholder="e.g. Biology – Lecture 3" />
+    <input formControlName="title" required placeholder="e.g. Biology – Lecture 3" />
   </label>
 
   <label>
     Description <small>(optional)</small>
-    <input name="description" [(ngModel)]="description" />
+    <input formControlName="description" />
   </label>
 
   <fieldset class="source">
@@ -38,7 +38,7 @@
   @if (source() === 'paste') {
     <label>
       Paste your notes
-      <textarea name="notes" [(ngModel)]="notes" rows="12" [placeholder]="placeholder"></textarea>
+      <textarea formControlName="notes" rows="12" [placeholder]="placeholder"></textarea>
     </label>
   } @else {
     <label>

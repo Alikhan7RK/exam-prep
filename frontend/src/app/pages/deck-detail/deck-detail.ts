@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
@@ -11,7 +11,7 @@ import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-deck-detail',
-  imports: [RouterLink, FormsModule, Loading, ErrorMessage],
+  imports: [RouterLink, ReactiveFormsModule, Loading, ErrorMessage],
   templateUrl: './deck-detail.html',
   styleUrl: './deck-detail.css',
 })
@@ -32,8 +32,10 @@ export class DeckDetail implements OnInit {
 
   /** The card being edited, with its draft text. */
   protected readonly editingId = signal<number | null>(null);
-  protected draftQuestion = '';
-  protected draftAnswer = '';
+  protected readonly editForm = new FormGroup({
+    question: new FormControl('', { nonNullable: true }),
+    answer: new FormControl('', { nonNullable: true }),
+  });
   protected readonly saving = signal(false);
   protected readonly cardError = signal('');
 
@@ -60,8 +62,7 @@ export class DeckDetail implements OnInit {
 
   protected startEdit(card: Card): void {
     this.editingId.set(card.id);
-    this.draftQuestion = card.question;
-    this.draftAnswer = card.answer;
+    this.editForm.setValue({ question: card.question, answer: card.answer });
     this.cardError.set('');
   }
 
@@ -71,8 +72,8 @@ export class DeckDetail implements OnInit {
   }
 
   protected saveEdit(card: Card): void {
-    const question = this.draftQuestion.trim();
-    const answer = this.draftAnswer.trim();
+    const question = this.editForm.controls.question.value.trim();
+    const answer = this.editForm.controls.answer.value.trim();
     if (!question || !answer) {
       this.cardError.set('Question and answer cannot be empty.');
       return;

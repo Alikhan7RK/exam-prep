@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, map, of, switchMap } from 'rxjs';
@@ -17,7 +17,7 @@ A: DNA`;
 
 @Component({
   selector: 'app-deck-create',
-  imports: [FormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './deck-create.html',
   styleUrl: './deck-create.css',
 })
@@ -25,9 +25,11 @@ export class DeckCreate {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
 
-  protected title = '';
-  protected description = '';
-  protected notes = '';
+  protected readonly form = new FormGroup({
+    title: new FormControl('', { nonNullable: true }),
+    description: new FormControl('', { nonNullable: true }),
+    notes: new FormControl('', { nonNullable: true }),
+  });
   protected readonly source = signal<'paste' | 'file'>('paste');
   protected readonly file = signal<File | null>(null);
   protected readonly placeholder = EXAMPLE_NOTES;
@@ -57,7 +59,8 @@ export class DeckCreate {
   }
 
   protected submit(): void {
-    if (!this.title.trim()) {
+    const { title, description, notes } = this.form.getRawValue();
+    if (!title.trim()) {
       this.error.set('Give your deck a title.');
       return;
     }
@@ -71,15 +74,15 @@ export class DeckCreate {
     this.error.set('');
 
     this.api
-      .createDeck({ title: this.title.trim(), description: this.description.trim() })
+      .createDeck({ title: title.trim(), description: description.trim() })
       .pipe(
         switchMap((deck) => {
-          if (!useFile && !this.notes.trim()) {
+          if (!useFile && !notes.trim()) {
             return of(deck);
           }
           const generate = useFile
             ? this.api.generateCardsFromFile(deck.id, file!)
-            : this.api.generateCards(deck.id, this.notes);
+            : this.api.generateCards(deck.id, notes);
           return generate.pipe(
             map(() => deck),
             // Keep the deck even if no cards could be parsed; pass the message along.
