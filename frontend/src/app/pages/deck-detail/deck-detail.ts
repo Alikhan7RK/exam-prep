@@ -8,6 +8,7 @@ import { Card, Deck, ExportFormat } from '../../core/models';
 import { saveBlob, slugify } from '../../shared/download';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+import { parseTags, tagsProblem } from '../../shared/tags';
 import { Loading } from '../../shared/loading';
 
 @Component({
@@ -41,6 +42,13 @@ export class DeckDetail implements OnInit {
   protected readonly saving = signal(false);
   protected readonly cardError = signal('');
 
+  protected readonly editingTags = signal(false);
+  protected readonly tagsForm = new FormGroup({
+    tags: new FormControl('', { nonNullable: true }),
+  });
+  protected readonly savingTags = signal(false);
+  protected readonly tagsError = signal('');
+
   ngOnInit(): void {
     this.load();
   }
@@ -58,6 +66,33 @@ export class DeckDetail implements OnInit {
       error: (err) => {
         this.error.set(httpErrorMessage(err, 'Could not load this deck.'));
         this.loading.set(false);
+      },
+    });
+  }
+
+  protected startTagEdit(deck: Deck): void {
+    this.tagsForm.setValue({ tags: deck.tags.join(', ') });
+    this.tagsError.set('');
+    this.editingTags.set(true);
+  }
+
+  protected saveTags(deck: Deck): void {
+    const tags = parseTags(this.tagsForm.getRawValue().tags);
+    const problem = tagsProblem(tags);
+    if (problem) {
+      this.tagsError.set(problem);
+      return;
+    }
+    this.savingTags.set(true);
+    this.api.updateDeck(deck.id, { tags }).subscribe({
+      next: (updated) => {
+        this.deck.set(updated);
+        this.editingTags.set(false);
+        this.savingTags.set(false);
+      },
+      error: (err) => {
+        this.tagsError.set(httpErrorMessage(err, 'Could not save the tags.'));
+        this.savingTags.set(false);
       },
     });
   }

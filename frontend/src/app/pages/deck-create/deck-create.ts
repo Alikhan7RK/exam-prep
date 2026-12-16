@@ -6,6 +6,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
 import { httpErrorMessage } from '../../shared/http-error';
+import { parseTags, tagsProblem } from '../../shared/tags';
 
 /** File types the backend can read, with their size limits (must match the API). */
 export const SUPPORTED_FILE_TYPES = [
@@ -32,6 +33,7 @@ export class DeckCreate {
   protected readonly form = new FormGroup({
     title: new FormControl('', { nonNullable: true }),
     description: new FormControl('', { nonNullable: true }),
+    tags: new FormControl('', { nonNullable: true }),
     notes: new FormControl('', { nonNullable: true }),
   });
   protected readonly source = signal<'paste' | 'file'>('paste');
@@ -68,9 +70,15 @@ export class DeckCreate {
   }
 
   protected submit(): void {
-    const { title, description, notes } = this.form.getRawValue();
+    const { title, description, tags: tagText, notes } = this.form.getRawValue();
     if (!title.trim()) {
       this.error.set('Give your deck a title.');
+      return;
+    }
+    const tags = parseTags(tagText);
+    const tagError = tagsProblem(tags);
+    if (tagError) {
+      this.error.set(tagError);
       return;
     }
     const useFile = this.source() === 'file';
@@ -83,7 +91,7 @@ export class DeckCreate {
     this.error.set('');
 
     this.api
-      .createDeck({ title: title.trim(), description: description.trim() })
+      .createDeck({ title: title.trim(), description: description.trim(), tags })
       .pipe(
         switchMap((deck) => {
           if (!useFile && !notes.trim()) {

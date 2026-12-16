@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
@@ -14,9 +14,12 @@ import { Loading } from '../../shared/loading';
   templateUrl: './deck-list.html',
   styleUrl: './deck-list.css',
 })
-export class DeckList implements OnInit {
+export class DeckList {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
+
+  /** Bound from the `?tag=` query parameter: only decks with this tag are listed. */
+  readonly tag = input<string>();
 
   protected readonly decks = signal<Deck[]>([]);
   protected readonly loading = signal(true);
@@ -60,14 +63,18 @@ export class DeckList implements OnInit {
     });
   }
 
-  ngOnInit(): void {
-    this.load();
+  constructor() {
+    // Load on start and again whenever the tag filter in the URL changes.
+    effect(() => {
+      this.tag();
+      untracked(() => this.load());
+    });
   }
 
   protected load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getDecks().subscribe({
+    this.api.getDecks(this.tag() ?? '').subscribe({
       next: (decks) => {
         this.decks.set(decks);
         this.loading.set(false);

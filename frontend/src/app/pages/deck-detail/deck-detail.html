@@ -10,6 +10,31 @@
       @if (deck.description) {
         <p class="description">{{ deck.description }}</p>
       }
+      @if (editingTags()) {
+        <form class="tag-form" [formGroup]="tagsForm" (ngSubmit)="saveTags(deck)">
+          <input
+            formControlName="tags"
+            aria-label="Tags, separated by commas"
+            placeholder="e.g. biology, midterm"
+          />
+          <button type="submit" [disabled]="savingTags()">
+            {{ savingTags() ? 'Saving…' : 'Save tags' }}
+          </button>
+          <button type="button" class="secondary" (click)="editingTags.set(false)">Cancel</button>
+        </form>
+        @if (tagsError()) {
+          <app-error-message [message]="tagsError()" [retryable]="false" />
+        }
+      } @else {
+        <div class="tags">
+          @for (tag of deck.tags; track tag) {
+            <a class="tag" routerLink="/" [queryParams]="{ tag }">#{{ tag }}</a>
+          }
+          <button type="button" class="link" (click)="startTagEdit(deck)">
+            {{ deck.tags.length ? 'Edit tags' : '+ Add tags' }}
+          </button>
+        </div>
+      }
     </div>
     <button type="button" class="danger" [disabled]="deleting()" (click)="deleteDeck(deck)">
       {{ deleting() ? 'Deleting…' : 'Delete deck' }}

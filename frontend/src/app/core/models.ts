@@ -2,6 +2,8 @@ export interface Deck {
   id: number;
   title: string;
   description: string;
+  /** Lowercase tag names, sorted. */
+  tags: string[];
   created_at: string;
   card_count: number;
 }
@@ -15,6 +17,7 @@ export interface ImportResult extends Deck {
 export interface NewDeck {
   title: string;
   description?: string;
+  tags?: string[];
 }
 
 export interface Card {

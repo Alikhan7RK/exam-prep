@@ -21,8 +21,9 @@ export const API_URL = 'http://localhost:8000/api';
 export class ApiService {
   private readonly http = inject(HttpClient);
 
-  getDecks(): Observable<Deck[]> {
-    return this.http.get<Deck[]>(`${API_URL}/decks/`);
+  getDecks(tag = ''): Observable<Deck[]> {
+    const params: Record<string, string> = tag ? { tag } : {};
+    return this.http.get<Deck[]>(`${API_URL}/decks/`, { params });
   }
 
   getDeck(id: number): Observable<Deck> {
@@ -31,6 +32,10 @@ export class ApiService {
 
   createDeck(deck: NewDeck): Observable<Deck> {
     return this.http.post<Deck>(`${API_URL}/decks/`, deck);
+  }
+
+  updateDeck(id: number, changes: Partial<NewDeck>): Observable<Deck> {
+    return this.http.patch<Deck>(`${API_URL}/decks/${id}/`, changes);
   }
 
   deleteDeck(id: number): Observable<void> {

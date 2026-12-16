@@ -5,7 +5,7 @@
   gap: 0.75rem;
 }
 
-.deck-list a {
+.deck-list > li > a {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -18,7 +18,7 @@
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.deck-list a:hover {
+.deck-list > li > a:hover {
   border-color: var(--primary);
   box-shadow: 0 2px 8px var(--shadow);
 }
@@ -87,4 +87,14 @@ label.button.disabled {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+.deck-tags {
+  margin: 0.35rem 0 0 0.25rem;
+}
+
+.tag-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }

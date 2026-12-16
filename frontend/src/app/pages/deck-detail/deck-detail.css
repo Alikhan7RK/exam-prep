@@ -94,3 +94,14 @@
   display: flex;
   gap: 0.5rem;
 }
+
+.tag-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.tag-form input {
+  flex: 1 1 14rem;
+}

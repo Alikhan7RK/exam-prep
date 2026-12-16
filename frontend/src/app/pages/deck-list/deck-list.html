@@ -25,6 +25,13 @@
 } @else if (error()) {
   <app-error-message [message]="error()" (retry)="load()" />
 } @else {
+  @if (tag()) {
+    <p class="tag-filter">
+      Showing decks tagged <span class="tag">#{{ tag() }}</span>
+      <a routerLink="/">Show all decks</a>
+    </p>
+  }
+
   @if (decks().length > 0) {
     <div class="filters">
       <input
@@ -55,9 +62,24 @@
             {{ deck.created_at | date: 'mediumDate' }}
           </span>
         </a>
+        @if (deck.tags.length) {
+          <div class="tags deck-tags">
+            @for (name of deck.tags; track name) {
+              <a
+                class="tag"
+                routerLink="/"
+                [queryParams]="{ tag: name }"
+                [attr.aria-label]="'Show decks tagged ' + name"
+                >#{{ name }}</a
+              >
+            }
+          </div>
+        }
       </li>
     } @empty {
-      @if (decks().length === 0) {
+      @if (decks().length === 0 && tag()) {
+        <li class="empty">No decks are tagged “{{ tag() }}”.</li>
+      } @else if (decks().length === 0) {
         <li class="empty">No decks yet. Create one from your lecture notes!</li>
       } @else {
         <li class="empty">
