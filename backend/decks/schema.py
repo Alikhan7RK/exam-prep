@@ -4,7 +4,12 @@ These serializers only document request and response shapes; the views
 build their responses directly.
 """
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    extend_schema_view,
+)
 from rest_framework import serializers
 
 from .serializers import CardProgressSerializer, CardSerializer, DeckSerializer, ReviewCardSerializer
@@ -65,6 +70,16 @@ class AnswerRequestSerializer(serializers.Serializer):
 
 
 BAD_REQUEST = OpenApiResponse(description='Invalid input; the body explains which field.')
+
+deck_list_schema = extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter(
+                'tag', OpenApiTypes.STR, description='Only decks with this tag (case-insensitive).'
+            ),
+        ],
+    ),
+)
 
 cards_schema = extend_schema(summary="List a deck's cards", responses=CardSerializer(many=True))
 

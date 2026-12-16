@@ -4,12 +4,33 @@ from django.db import models
 from django.utils import timezone
 
 
+class Tag(models.Model):
+    """A lowercase label a user puts on their decks."""
+
+    MAX_LENGTH = 30
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='tags'
+    )
+    name = models.CharField(max_length=MAX_LENGTH)
+
+    class Meta:
+        ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(fields=['owner', 'name'], name='unique_tag_per_owner'),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class Deck(models.Model):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='decks'
     )
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
+    tags = models.ManyToManyField(Tag, blank=True, related_name='decks')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

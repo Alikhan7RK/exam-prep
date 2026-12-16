@@ -21,6 +21,7 @@ from .transfer import (
 from .schema import (
     answer_schema,
     cards_schema,
+    deck_list_schema,
     export_schema,
     generate_schema,
     import_schema,
@@ -41,13 +42,22 @@ DEFAULT_QUIZ_SIZE = 10
 MAX_QUIZ_SIZE = 50
 
 
+@deck_list_schema
 class DeckViewSet(viewsets.ModelViewSet):
     serializer_class = DeckSerializer
 
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):  # OpenAPI schema generation
             return Deck.objects.none()
-        return Deck.objects.filter(owner=self.request.user).select_related('owner')
+        decks = (
+            Deck.objects.filter(owner=self.request.user)
+            .select_related('owner')
+            .prefetch_related('tags')
+        )
+        tag = self.request.query_params.get('tag', '').strip().lower()
+        if tag and self.action == 'list':
+            decks = decks.filter(tags__name=tag)
+        return decks
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)

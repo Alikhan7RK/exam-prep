@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
-from .models import Card, CardProgress, Deck
+from .models import Card, CardProgress, Deck, Tag
+
+MAX_TAGS_PER_DECK = 10
 
 
 class CardSerializer(serializers.ModelSerializer):
@@ -28,14 +30,49 @@ class CardSerializer(serializers.ModelSerializer):
         return deck
 
 
+class TagListField(serializers.ListField):
+    """Tags as a list of names; written names are trimmed, lowercased and de-duplicated."""
+
+    child = serializers.CharField(max_length=Tag.MAX_LENGTH, allow_blank=True)
+
+    def __init__(self, **kwargs):
+        super().__init__(max_length=MAX_TAGS_PER_DECK, required=False, **kwargs)
+
+    def to_representation(self, manager):
+        return sorted(tag.name for tag in manager.all())
+
+    def to_internal_value(self, data):
+        names = super().to_internal_value(data)
+        return list(dict.fromkeys(name.strip().lower() for name in names if name.strip()))
+
+
 class DeckSerializer(serializers.ModelSerializer):
     owner = serializers.ReadOnlyField(source='owner.username')
     card_count = serializers.IntegerField(source='cards.count', read_only=True)
+    tags = TagListField()
 
     class Meta:
         model = Deck
-        fields = ['id', 'title', 'description', 'owner', 'created_at', 'card_count']
+        fields = ['id', 'title', 'description', 'tags', 'owner', 'created_at', 'card_count']
         read_only_fields = ['created_at']
+
+    def create(self, validated_data):
+        names = validated_data.pop('tags', [])
+        deck = super().create(validated_data)
+        set_deck_tags(deck, names)
+        return deck
+
+    def update(self, instance, validated_data):
+        names = validated_data.pop('tags', None)
+        deck = super().update(instance, validated_data)
+        if names is not None:
+            set_deck_tags(deck, names)
+        return deck
+
+
+def set_deck_tags(deck, names):
+    """Replace a deck's tags, creating the owner's tags that don't exist yet."""
+    deck.tags.set([Tag.objects.get_or_create(owner=deck.owner, name=name)[0] for name in names])
 
 
 class ReviewCardSerializer(serializers.ModelSerializer):
