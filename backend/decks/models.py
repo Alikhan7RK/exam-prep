@@ -25,6 +25,8 @@ class Tag(models.Model):
 
 
 class Deck(models.Model):
+    MAX_DESCRIPTION_LENGTH = 1000
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='decks'
     )
@@ -41,6 +43,9 @@ class Deck(models.Model):
 
 
 class Card(models.Model):
+    MAX_QUESTION_LENGTH = 500
+    MAX_ANSWER_LENGTH = 2000
+
     deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name='cards')
     question = models.TextField()
     answer = models.TextField()

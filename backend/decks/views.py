@@ -91,7 +91,20 @@ class DeckViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        pairs = parse_notes(notes)
+        found = parse_notes(notes)
+        # Skip pairs that would break the card length limits.
+        pairs = [
+            (q, a) for q, a in found
+            if len(q) <= Card.MAX_QUESTION_LENGTH and len(a) <= Card.MAX_ANSWER_LENGTH
+        ]
+        if not pairs and found:
+            return Response(
+                {'notes': [
+                    f'All cards found were too long (question max {Card.MAX_QUESTION_LENGTH}, '
+                    f'answer max {Card.MAX_ANSWER_LENGTH} characters).'
+                ]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         if not pairs:
             return Response(
                 {'notes': [
@@ -106,7 +119,11 @@ class DeckViewSet(viewsets.ModelViewSet):
                 Card(deck=deck, question=q, answer=a) for q, a in pairs
             )
         return Response(
-            {'created': len(cards), 'cards': CardSerializer(cards, many=True).data},
+            {
+                'created': len(cards),
+                'skipped': len(found) - len(pairs),
+                'cards': CardSerializer(cards, many=True).data,
+            },
             status=status.HTTP_201_CREATED,
         )
 

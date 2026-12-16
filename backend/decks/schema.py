@@ -22,6 +22,7 @@ class GenerateRequestSerializer(serializers.Serializer):
 
 class GenerateResponseSerializer(serializers.Serializer):
     created = serializers.IntegerField()
+    skipped = serializers.IntegerField(help_text='Cards found but left out for being too long.')
     cards = CardSerializer(many=True)
 
 

@@ -5,6 +5,8 @@ import io
 from django.utils import timezone
 from django.utils.text import slugify
 
+from .models import Card
+
 EXPORT_FORMAT_ID = 'exam-prep-deck'
 EXPORT_VERSION = 1
 CSV_FIELDS = ['question', 'answer']
@@ -71,6 +73,11 @@ def _clean_cards(raw_cards):
         question, answer = question.strip(), answer.strip()
         if not question or not answer:
             raise ValueError(f'Card {number} has an empty question or answer.')
+        if len(question) > Card.MAX_QUESTION_LENGTH or len(answer) > Card.MAX_ANSWER_LENGTH:
+            raise ValueError(
+                f'Card {number} is too long (question max {Card.MAX_QUESTION_LENGTH}, '
+                f'answer max {Card.MAX_ANSWER_LENGTH} characters).'
+            )
         cards.append((question, answer))
     return cards
 

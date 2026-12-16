@@ -9,6 +9,10 @@ class CardSerializer(serializers.ModelSerializer):
     class Meta:
         model = Card
         fields = ['id', 'deck', 'question', 'answer', 'hint']
+        extra_kwargs = {
+            'question': {'max_length': Card.MAX_QUESTION_LENGTH},
+            'answer': {'max_length': Card.MAX_ANSWER_LENGTH},
+        }
 
     def get_fields(self):
         fields = super().get_fields()
@@ -55,6 +59,12 @@ class DeckSerializer(serializers.ModelSerializer):
         model = Deck
         fields = ['id', 'title', 'description', 'tags', 'owner', 'created_at', 'card_count']
         read_only_fields = ['created_at']
+        extra_kwargs = {'description': {'max_length': Deck.MAX_DESCRIPTION_LENGTH}}
+
+    def validate_title(self, title):
+        if not title.strip():
+            raise serializers.ValidationError('This field may not be blank.')
+        return title.strip()
 
     def create(self, validated_data):
         names = validated_data.pop('tags', [])
