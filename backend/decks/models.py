@@ -23,6 +23,7 @@ class Card(models.Model):
     deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name='cards')
     question = models.TextField()
     answer = models.TextField()
+    hint = models.CharField(max_length=300, blank=True, default='')
 
     class Meta:
         ordering = ['id']

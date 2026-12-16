@@ -6,7 +6,7 @@ from .models import Card, CardProgress, Deck
 class CardSerializer(serializers.ModelSerializer):
     class Meta:
         model = Card
-        fields = ['id', 'deck', 'question', 'answer']
+        fields = ['id', 'deck', 'question', 'answer', 'hint']
 
     def get_fields(self):
         fields = super().get_fields()
@@ -46,7 +46,7 @@ class ReviewCardSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Card
-        fields = ['id', 'deck', 'question', 'answer', 'box', 'next_review']
+        fields = ['id', 'deck', 'question', 'answer', 'hint', 'box', 'next_review']
 
     def _progress(self, card):
         return self.context.get('progress', {}).get(card.pk)
