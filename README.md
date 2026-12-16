@@ -14,7 +14,10 @@ multiple-choice quizzes.
 
 - **Accounts**: register and log in with JWT. Each user only sees their own decks.
   Login, register and token refresh are rate-limited per IP.
-- **Decks**: create, list, search, sort and delete decks of flashcards
+- **Decks**: create, list, search, sort, duplicate and delete decks of flashcards.
+  The list loads 20 decks at a time with a "Load more" button.
+- **Tags**: tag decks (e.g. `biology, midterm`) when creating them or on the deck
+  page, and click a tag to list only the decks with that tag
 - **Generate from notes**: paste notes, or upload a file, and get one card per line:
   - Supported files: `.txt` and `.md` (UTF-8, max 1 MB) and text-based `.pdf`
     (max 10 MB, 200 pages; scanned PDFs have no text to read)
@@ -23,7 +26,10 @@ multiple-choice quizzes.
   - `Q: question` followed by `A: answer`
   - List markers (`-`, `*`, `•`, `1.`) and Markdown bold (`**`, `__`) are stripped;
     other lines are ignored
-- **Edit cards**: fix or delete any card on the deck page
+- **Edit cards**: fix or delete any card on the deck page. A question can be up to
+  500 characters and an answer up to 2000; empty values are rejected
+- **Hints**: cards can have an optional hint (up to 300 characters, set through the
+  API for now), shown on request in study and review mode
 - **Export and import**: download a deck as JSON or CSV, and import such a file as
   a new deck. CSV cells that start with `=`, `+`, `-` or `@` get a `'` prefix so
   spreadsheets don't run them as formulas. Import removes the prefix again.
@@ -41,6 +47,9 @@ multiple-choice quizzes.
 - **Quiz mode**: up to 10 random multiple-choice questions, using other cards'
   answers as wrong options, with a score at the end
 - **Dashboard**: decks, cards, cards due today, new cards and cards per Leitner box
+- **Accuracy**: the deck page shows how many review answers were right and wrong
+- **Empty states** that explain what to do next when there are no decks, no cards
+  or no cards due
 - **Dark mode**: toggle in the navbar (follows your system setting until you choose)
 - **API docs**: OpenAPI schema and Swagger UI at `/api/docs/`
 - **Django admin** for editing decks, cards and review progress
@@ -219,20 +228,32 @@ title, so importing a CSV uses the file name unless you send `title`.
 | POST                    | `/api/auth/refresh/`         | –    | Body `{"refresh": "..."}`: get a new `access` token             |
 | GET                     | `/api/auth/me/`              | ✓    | The current user                                                |
 | GET                     | `/api/docs/`                 | –    | Swagger UI (OpenAPI schema at `/api/schema/`)                   |
-| GET, POST               | `/api/decks/`                | ✓    | List your decks / create one (`title`, `description`)           |
+| GET, POST               | `/api/decks/`                | ✓    | List your decks, 20 per page (`?page=`, `?page_size=` up to 100, `?tag=`) / create one (`title`, `description`, `tags`) |
 | GET, PUT, PATCH, DELETE | `/api/decks/<id>/`           | ✓    | Read, update or delete one of your decks                        |
 | GET                     | `/api/decks/<id>/cards/`     | ✓    | List the cards in a deck                                        |
+| POST                    | `/api/decks/<id>/duplicate/` | ✓    | Copy a deck with its tags and cards (not review progress)       |
 | POST                    | `/api/decks/<id>/generate/`  | ✓    | JSON `{"notes": "..."}` or multipart `file` (.txt/.md/.pdf): create cards |
 | GET                     | `/api/decks/<id>/export/?format=json\|csv` | ✓ | Download the deck (JSON is the default)              |
 | POST                    | `/api/decks/import/`         | ✓    | Multipart `file` (.json/.csv export, optional `title`) or a JSON body: new deck |
 | GET                     | `/api/decks/<id>/quiz/?n=10` | ✓    | `n` random cards as multiple-choice questions (1–50)            |
 | GET                     | `/api/decks/<id>/review/`    | ✓    | Cards due for review today, with their current box              |
-| GET, POST               | `/api/cards/`                | ✓    | List your cards / create one (`deck`, `question`, `answer`)     |
+| GET, POST               | `/api/cards/`                | ✓    | List your cards / create one (`deck`, `question`, `answer`, optional `hint`) |
 | GET, PUT, PATCH, DELETE | `/api/cards/<id>/`           | ✓    | Read, edit or delete a card (it can't be moved to another deck) |
 | POST                    | `/api/cards/<id>/answer/`    | ✓    | Body `{"correct": true \| false}`: record a review answer     |
-| GET                     | `/api/stats/`                | ✓    | Totals, cards due today and cards per box                       |
+| GET                     | `/api/stats/`                | ✓    | Totals, cards due today, cards per box and accuracy per deck    |
 
 Another user's decks and cards return `404`. Requests without a token return `401`.
+
+The decks list is paginated:
+
+```json
+{ "count": 23, "next": "http://localhost:8000/api/decks/?page=2", "previous": null, "results": [...] }
+```
+
+Limits: deck titles 200 characters, descriptions 1000, at most 10 tags of 30
+characters each (stored lowercase); card questions 500, answers 2000, hints 300.
+Notes passed to `generate` that produce over-long cards are skipped and counted in
+`skipped`.
 
 Examples (with `TOKEN` set to an access token):
 
@@ -242,7 +263,7 @@ AUTH="Authorization: Bearer $TOKEN"
 curl -X POST localhost:8000/api/decks/1/generate/ -H "$AUTH" \
   -H "Content-Type: application/json" \
   -d '{"notes": "Osmosis - movement of water\nQ: Unit of force?\nA: Newton"}'
-# {"created": 2, "cards": [...]}
+# {"created": 2, "skipped": 0, "cards": [...]}
 
 curl -X POST localhost:8000/api/decks/1/generate/ -H "$AUTH" -F "file=@lecture.md"
 
@@ -251,6 +272,10 @@ curl -X POST localhost:8000/api/decks/1/generate/ -H "$AUTH" -F "file=@lecture.p
 curl "localhost:8000/api/decks/1/export/?format=csv" -H "$AUTH" -o biology.csv
 curl -X POST localhost:8000/api/decks/import/ -H "$AUTH" -F "file=@biology.csv" -F "title=Biology copy"
 # {"id": 2, "title": "Biology copy", ..., "imported": 12}
+
+curl "localhost:8000/api/decks/?tag=biology" -H "$AUTH"
+curl -X POST localhost:8000/api/decks/1/duplicate/ -H "$AUTH"
+# {"id": 3, "title": "Biology (copy)", "tags": ["biology"], ..., "card_count": 12}
 
 curl localhost:8000/api/decks/1/review/ -H "$AUTH"
 # {"deck": 1, "due_count": 2, "cards": [{"id": 3, "question": "...", "answer": "...", "box": null, "next_review": null}, ...]}
@@ -261,8 +286,14 @@ curl -X POST localhost:8000/api/cards/3/answer/ -H "$AUTH" \
 
 curl localhost:8000/api/stats/ -H "$AUTH"
 # {"total_decks": 1, "total_cards": 2, "due_today": 1, "new_cards": 1,
-#  "cards_per_box": {"1": 0, "2": 1, "3": 0, "4": 0, "5": 0}}
+#  "cards_per_box": {"1": 0, "2": 1, "3": 0, "4": 0, "5": 0},
+#  "decks": [{"deck": 1, "title": "Biology", "correct": 1, "wrong": 0, "accuracy": 1.0}]}
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and commit style, and
+[CHANGELOG.md](CHANGELOG.md) for what changed when.
 
 ## License
 
