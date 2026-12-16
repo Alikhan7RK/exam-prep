@@ -16,8 +16,9 @@ class DeckApiTests(AuthenticatedTestCase):
         response = self.client.post('/api/decks/', {'title': 'Physics'}, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         response = self.client.get('/api/decks/')
-        self.assertEqual(response.json()[0]['title'], 'Physics')
-        self.assertEqual(response.json()[0]['card_count'], 0)
+        self.assertEqual(response.json()['count'], 1)
+        self.assertEqual(response.json()['results'][0]['title'], 'Physics')
+        self.assertEqual(response.json()['results'][0]['card_count'], 0)
 
     def test_deck_cards_endpoint(self):
         deck = Deck.objects.create(owner=self.user, title='Physics')

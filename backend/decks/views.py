@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from .models import Card, CardProgress, Deck
 from .leitner import due_cards, progress_by_card, record_answer
+from .pagination import DeckPagination
 from .parser import parse_notes, read_notes_file
 from .quiz import build_quiz
 from .transfer import (
@@ -46,6 +47,7 @@ MAX_QUIZ_SIZE = 50
 @deck_list_schema
 class DeckViewSet(viewsets.ModelViewSet):
     serializer_class = DeckSerializer
+    pagination_class = DeckPagination
 
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):  # OpenAPI schema generation

@@ -43,9 +43,9 @@ class DeckTagTests(APITestCase):
         self.create('History', ['humanities'])
         self.create('Chemistry', ['science', 'exam'])
         response = self.client.get('/api/decks/', {'tag': 'Science'})
-        titles = sorted(d['title'] for d in response.json())
+        titles = sorted(d['title'] for d in response.json()['results'])
         self.assertEqual(titles, ['Chemistry', 'Physics'])
-        self.assertEqual(self.client.get('/api/decks/', {'tag': 'none'}).json(), [])
+        self.assertEqual(self.client.get('/api/decks/', {'tag': 'none'}).json()['results'], [])
 
     def test_tag_filter_does_not_leak_other_users_decks(self):
         bob = get_user_model().objects.create_user('bob')
@@ -53,7 +53,7 @@ class DeckTagTests(APITestCase):
         bob_deck.tags.add(Tag.objects.create(owner=bob, name='science'))
         self.create('Physics', ['science'])
         response = self.client.get('/api/decks/', {'tag': 'science'})
-        self.assertEqual([d['title'] for d in response.json()], ['Physics'])
+        self.assertEqual([d['title'] for d in response.json()['results']], ['Physics'])
 
     def test_too_many_or_too_long_tags_are_rejected(self):
         for tags in [[f't{i}' for i in range(11)], ['x' * 31]]:

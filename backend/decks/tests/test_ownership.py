@@ -36,7 +36,7 @@ class DeckOwnershipTests(APITestCase):
         self.assertEqual(Deck.objects.get(pk=response.json()['id']).owner, self.alice)
 
     def test_list_shows_only_own_decks(self):
-        titles = [d['title'] for d in self.client.get('/api/decks/').json()]
+        titles = [d['title'] for d in self.client.get('/api/decks/').json()['results']]
         self.assertEqual(titles, ['Alice deck'])
 
     def test_cannot_read_update_or_delete_other_users_deck(self):
