@@ -5,8 +5,18 @@ All notable changes to exam-prep, grouped by date. Entries are summarized from t
 ## 2026-12-16
 
 ### Added
-- Contributing guide, issue templates (bug report, feature request) and a pull request template.
-- This changelog.
+- Optional hints on cards, revealed on request in study and review mode.
+- Deck tags, set on create or on the deck page, with `?tag=` filtering on the decks list.
+- Duplicate a deck with its tags and cards (`POST /api/decks/<id>/duplicate/`), without review progress.
+- Per-deck review accuracy in `/api/stats/`, shown on the deck page.
+- Paginated decks list (20 per page) with a "Load more" button.
+- Friendly empty states for no decks, no cards and no cards due.
+- Contributing guide, issue templates (bug report, feature request), a pull request template and this changelog.
+
+### Changed
+- Length limits: card questions 500 characters, answers 2000, hints 300, deck descriptions 1000.
+  Blank deck titles are rejected; generated cards that are too long are skipped.
+- `GET /api/decks/` now returns a paginated object (`count`, `next`, `previous`, `results`).
 
 ## 2026-12-15
 
