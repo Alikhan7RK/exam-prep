@@ -35,6 +35,9 @@
       <span class="text">{{ card.answer }}</span>
     }
   </div>
+  @if (!revealed()) {
+    <app-card-hint [hint]="card.hint" [cardId]="card.id" />
+  }
 
   <div class="buttons">
     @if (!revealed()) {

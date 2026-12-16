@@ -22,6 +22,8 @@ export interface Card {
   deck: number;
   question: string;
   answer: string;
+  /** Optional hint shown on request while studying; empty when not set. */
+  hint: string;
 }
 
 export interface GenerateResult {

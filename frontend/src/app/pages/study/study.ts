@@ -5,6 +5,7 @@ import { ApiService } from '../../core/api.service';
 import { Card } from '../../core/models';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+import { CardHint } from '../../shared/card-hint';
 import { Loading } from '../../shared/loading';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
@@ -12,7 +13,7 @@ const SHUFFLE_KEY = 'exam-prep.study-shuffle';
 
 @Component({
   selector: 'app-study',
-  imports: [RouterLink, Loading, ErrorMessage, ShortcutHint],
+  imports: [RouterLink, Loading, ErrorMessage, ShortcutHint, CardHint],
   templateUrl: './study.html',
   styleUrl: './study.css',
   host: { '(window:keydown)': 'onKey($event)' },

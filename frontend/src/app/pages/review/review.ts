@@ -6,12 +6,13 @@ import { ApiService } from '../../core/api.service';
 import { CardProgress, ReviewCard } from '../../core/models';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+import { CardHint } from '../../shared/card-hint';
 import { Loading } from '../../shared/loading';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
 @Component({
   selector: 'app-review',
-  imports: [RouterLink, DatePipe, Loading, ErrorMessage, ShortcutHint],
+  imports: [RouterLink, DatePipe, Loading, ErrorMessage, ShortcutHint, CardHint],
   templateUrl: './review.html',
   styleUrl: './review.css',
   host: { '(window:keydown)': 'onKey($event)' },

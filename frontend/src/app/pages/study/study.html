@@ -19,6 +19,9 @@
     <span class="text">{{ flipped() ? card.answer : card.question }}</span>
     <span class="hint">Click to flip</span>
   </button>
+  @if (!flipped()) {
+    <app-card-hint [hint]="card.hint" [cardId]="card.id" />
+  }
 
   <div class="controls">
     <button type="button" (click)="previous()" [disabled]="index() === 0">← Previous</button>
