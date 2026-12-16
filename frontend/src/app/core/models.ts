@@ -71,4 +71,15 @@ export interface Stats {
   new_cards: number;
   /** Cards per Leitner box, keyed "1".."5". */
   cards_per_box: Record<string, number>;
+  /** Review answers per deck, newest deck first. */
+  decks: DeckAccuracy[];
+}
+
+export interface DeckAccuracy {
+  deck: number;
+  title: string;
+  correct: number;
+  wrong: number;
+  /** Share of correct answers (0–1), or null before the first answer. */
+  accuracy: number | null;
 }

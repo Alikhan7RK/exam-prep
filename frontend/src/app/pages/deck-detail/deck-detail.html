@@ -51,6 +51,22 @@
     </div>
   </div>
 
+  @if (accuracy(); as acc) {
+    <section class="accuracy" aria-label="Review accuracy">
+      @if (acc.accuracy !== null) {
+        <p>
+          <strong class="accuracy-value">{{ acc.accuracy | percent }}</strong> accuracy ·
+          {{ acc.correct }} known, {{ acc.wrong }} missed in reviews
+        </p>
+        <div class="meter" aria-hidden="true">
+          <span [style.width.%]="acc.accuracy * 100"></span>
+        </div>
+      } @else {
+        <p class="muted">No review answers yet. Accuracy appears after your first review.</p>
+      }
+    </section>
+  }
+
   <div class="actions">
     <a class="button" [routerLink]="['/decks', deck.id, 'review']">Review due cards</a>
     <a class="button secondary" [routerLink]="['/decks', deck.id, 'study']">Study</a>

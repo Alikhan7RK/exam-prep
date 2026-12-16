@@ -1,10 +1,11 @@
+import { PercentPipe } from '@angular/common';
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
-import { Card, Deck, ExportFormat } from '../../core/models';
+import { Card, Deck, DeckAccuracy, ExportFormat } from '../../core/models';
 import { saveBlob, slugify } from '../../shared/download';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
@@ -13,7 +14,7 @@ import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-deck-detail',
-  imports: [RouterLink, ReactiveFormsModule, Loading, ErrorMessage],
+  imports: [RouterLink, ReactiveFormsModule, PercentPipe, Loading, ErrorMessage],
   templateUrl: './deck-detail.html',
   styleUrl: './deck-detail.css',
 })
@@ -30,6 +31,8 @@ export class DeckDetail {
   protected readonly loading = signal(true);
   protected readonly deleting = signal(false);
   protected readonly duplicating = signal(false);
+  /** Review answers for this deck; null while loading or if stats are unavailable. */
+  protected readonly accuracy = signal<DeckAccuracy | null>(null);
   protected readonly exporting = signal<ExportFormat | null>(null);
   /** One-time message from the create-deck page (e.g. no cards could be parsed). */
   protected readonly warning = signal<string>(this.takeWarning());
@@ -69,12 +72,22 @@ export class DeckDetail {
       next: ({ deck, cards }) => {
         this.deck.set(deck);
         this.cards.set(cards);
+        this.loadAccuracy(deck.id);
         this.loading.set(false);
       },
       error: (err) => {
         this.error.set(httpErrorMessage(err, 'Could not load this deck.'));
         this.loading.set(false);
       },
+    });
+  }
+
+  private loadAccuracy(deckId: number): void {
+    this.accuracy.set(null);
+    this.api.getStats().subscribe({
+      next: (stats) => this.accuracy.set(stats.decks.find((d) => d.deck === deckId) ?? null),
+      // Accuracy is a nice extra: the page works without it.
+      error: () => this.accuracy.set(null),
     });
   }
 

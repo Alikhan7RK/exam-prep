@@ -30,6 +30,8 @@ async function answer(page: Page, button: RegExp) {
 test('review due cards with "I knew it" and "I didn\'t"', async ({ page }) => {
   await register(page);
   await createDeck(page, 'Capitals', 'France - Paris\nJapan - Tokyo');
+  const accuracy = page.getByLabel('Review accuracy');
+  await expect(accuracy).toContainText('No review answers yet');
 
   await page.getByRole('link', { name: 'Review due cards' }).click();
   await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible();
@@ -60,6 +62,11 @@ test('review due cards with "I knew it" and "I didn\'t"', async ({ page }) => {
   await expect(page.getByText('You knew 1 and missed 1.')).toBeVisible();
   await page.getByRole('button', { name: 'Check for more' }).click();
   await expect(page.getByText('No cards are due today.')).toBeVisible();
+
+  // The deck page now shows the review accuracy.
+  await page.getByRole('link', { name: '← Back to deck' }).click();
+  await expect(accuracy).toContainText('50% accuracy');
+  await expect(accuracy).toContainText('1 known, 1 missed');
 });
 
 test('keyboard shortcuts in review and study mode', async ({ page }) => {
