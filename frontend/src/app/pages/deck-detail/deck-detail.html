@@ -112,6 +112,10 @@
               Answer
               <textarea formControlName="answer" rows="3"></textarea>
             </label>
+            <label>
+              Hint <small>(optional, shown on request while studying)</small>
+              <input formControlName="hint" maxlength="300" />
+            </label>
             @if (cardError()) {
               <p class="error">{{ cardError() }}</p>
             }
@@ -128,6 +132,9 @@
           <div>
             <strong>{{ card.question }}</strong>
             <p>{{ card.answer }}</p>
+            @if (card.hint) {
+              <p class="card-hint-preview">💡 {{ card.hint }}</p>
+            }
           </div>
           <div class="card-actions">
             <button type="button" class="link" (click)="startEdit(card)" aria-label="Edit card">

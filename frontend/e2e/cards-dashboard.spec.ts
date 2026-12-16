@@ -18,8 +18,10 @@ test('edit and delete cards, then the dashboard shows the right counts', async (
   await cards.nth(0).getByRole('button', { name: 'Edit card' }).click();
   await page.getByLabel('Question').fill('Formula of water?');
   await page.getByLabel('Answer').fill('H2O');
+  await page.getByLabel(/Hint/).fill('Two hydrogens');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(cards.nth(0)).toContainText('Formula of water?');
+  await expect(cards.nth(0)).toContainText('Two hydrogens');
   await expect(cards.nth(0)).toContainText('H2O');
 
   // Empty text is refused.

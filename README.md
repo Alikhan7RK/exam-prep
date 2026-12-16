@@ -28,8 +28,8 @@ multiple-choice quizzes.
     other lines are ignored
 - **Edit cards**: fix or delete any card on the deck page. A question can be up to
   500 characters and an answer up to 2000; empty values are rejected
-- **Hints**: cards can have an optional hint (up to 300 characters, set through the
-  API for now), shown on request in study and review mode
+- **Hints**: cards can have an optional hint (up to 300 characters, set when editing
+  a card), shown on request in study and review mode
 - **Export and import**: download a deck as JSON or CSV, and import such a file as
   a new deck. CSV cells that start with `=`, `+`, `-` or `@` get a `'` prefix so
   spreadsheets don't run them as formulas. Import removes the prefix again.

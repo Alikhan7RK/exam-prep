@@ -43,6 +43,7 @@ export class DeckDetail {
   protected readonly editForm = new FormGroup({
     question: new FormControl('', { nonNullable: true }),
     answer: new FormControl('', { nonNullable: true }),
+    hint: new FormControl('', { nonNullable: true }),
   });
   protected readonly saving = signal(false);
   protected readonly cardError = signal('');
@@ -138,7 +139,7 @@ export class DeckDetail {
 
   protected startEdit(card: Card): void {
     this.editingId.set(card.id);
-    this.editForm.setValue({ question: card.question, answer: card.answer });
+    this.editForm.setValue({ question: card.question, answer: card.answer, hint: card.hint });
     this.cardError.set('');
   }
 
@@ -150,12 +151,17 @@ export class DeckDetail {
   protected saveEdit(card: Card): void {
     const question = this.editForm.controls.question.value.trim();
     const answer = this.editForm.controls.answer.value.trim();
+    const hint = this.editForm.controls.hint.value.trim();
     if (!question || !answer) {
       this.cardError.set('Question and answer cannot be empty.');
       return;
     }
+    if (question.length > 500 || answer.length > 2000 || hint.length > 300) {
+      this.cardError.set('Too long: questions can have 500 characters, answers 2000, hints 300.');
+      return;
+    }
     this.saving.set(true);
-    this.api.updateCard(card.id, { question, answer }).subscribe({
+    this.api.updateCard(card.id, { question, answer, hint }).subscribe({
       next: (updated) => {
         this.cards.update((cards) => cards.map((c) => (c.id === updated.id ? updated : c)));
         this.saving.set(false);
