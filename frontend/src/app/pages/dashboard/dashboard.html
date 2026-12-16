@@ -46,7 +46,10 @@
   </section>
 
   @if (s.total_decks === 0) {
-    <p>You have no decks yet. <a routerLink="/decks/new">Create one from your notes</a>.</p>
+    <app-empty-state icon="📊" heading="No stats yet">
+      You have no decks yet. Create one from your notes and your study progress shows up here.
+      <a actions class="button" routerLink="/decks/new">Create a deck</a>
+    </app-empty-state>
   } @else {
     <p><a routerLink="/">Go to your decks</a> to start a review.</p>
   }

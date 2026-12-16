@@ -80,7 +80,13 @@
       @if (decks().length === 0 && tag()) {
         <li class="empty">No decks are tagged “{{ tag() }}”.</li>
       } @else if (decks().length === 0) {
-        <li class="empty">No decks yet. Create one from your lecture notes!</li>
+        <li>
+          <app-empty-state icon="📚" heading="No decks yet">
+            Paste your lecture notes and exam-prep turns them into flashcards and a quiz. You can
+            also import a deck you exported before.
+            <a actions class="button" routerLink="/decks/new">Create your first deck</a>
+          </app-empty-state>
+        </li>
       } @else {
         <li class="empty">
           No decks match “{{ query() }}”.

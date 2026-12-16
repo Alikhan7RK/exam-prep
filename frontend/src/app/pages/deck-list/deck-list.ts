@@ -4,13 +4,14 @@ import { Router, RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { Deck } from '../../core/models';
+import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-deck-list',
-  imports: [RouterLink, DatePipe, Loading, ErrorMessage],
+  imports: [RouterLink, DatePipe, Loading, ErrorMessage, EmptyState],
   templateUrl: './deck-list.html',
   styleUrl: './deck-list.css',
 })

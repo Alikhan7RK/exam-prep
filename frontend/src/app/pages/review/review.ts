@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { CardProgress, ReviewCard } from '../../core/models';
+import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { CardHint } from '../../shared/card-hint';
@@ -12,7 +13,7 @@ import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
 @Component({
   selector: 'app-review',
-  imports: [RouterLink, DatePipe, Loading, ErrorMessage, ShortcutHint, CardHint],
+  imports: [RouterLink, DatePipe, Loading, ErrorMessage, ShortcutHint, CardHint, EmptyState],
   templateUrl: './review.html',
   styleUrl: './review.css',
   host: { '(window:keydown)': 'onKey($event)' },

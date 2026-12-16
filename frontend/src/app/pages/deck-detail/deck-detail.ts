@@ -7,6 +7,7 @@ import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { Card, Deck, DeckAccuracy, ExportFormat } from '../../core/models';
 import { saveBlob, slugify } from '../../shared/download';
+import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { parseTags, tagsProblem } from '../../shared/tags';
@@ -14,7 +15,7 @@ import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-deck-detail',
-  imports: [RouterLink, ReactiveFormsModule, PercentPipe, Loading, ErrorMessage],
+  imports: [RouterLink, ReactiveFormsModule, PercentPipe, Loading, ErrorMessage, EmptyState],
   templateUrl: './deck-detail.html',
   styleUrl: './deck-detail.css',
 })

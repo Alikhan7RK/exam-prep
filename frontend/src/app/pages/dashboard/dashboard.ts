@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { Stats } from '../../core/models';
+import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { Loading } from '../../shared/loading';
@@ -11,7 +12,7 @@ const INTERVAL_DAYS: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14 };
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, Loading, ErrorMessage],
+  imports: [RouterLink, Loading, ErrorMessage, EmptyState],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })

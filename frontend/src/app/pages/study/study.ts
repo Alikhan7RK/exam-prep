@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
 import { Card } from '../../core/models';
+import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { CardHint } from '../../shared/card-hint';
@@ -13,7 +14,7 @@ const SHUFFLE_KEY = 'exam-prep.study-shuffle';
 
 @Component({
   selector: 'app-study',
-  imports: [RouterLink, Loading, ErrorMessage, ShortcutHint, CardHint],
+  imports: [RouterLink, Loading, ErrorMessage, ShortcutHint, CardHint, EmptyState],
   templateUrl: './study.html',
   styleUrl: './study.css',
   host: { '(window:keydown)': 'onKey($event)' },

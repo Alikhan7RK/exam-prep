@@ -140,7 +140,12 @@
         </li>
       }
     } @empty {
-      <li class="empty">This deck has no cards yet.</li>
+      <li>
+        <app-empty-state icon="🃏" heading="No cards yet">
+          This deck has no cards yet. Cards are generated from notes like “Term - definition” or
+          “Q: … / A: …” when you create a deck.
+        </app-empty-state>
+      </li>
     }
   </ol>
 }
