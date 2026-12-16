@@ -28,6 +28,10 @@ def record_answer(user, card, correct, today=None):
     # A brand-new card counts as sitting in box 1 before this first answer.
     progress.box = next_box(progress.box, correct)
     progress.next_review = today + timedelta(days=REVIEW_INTERVAL_DAYS[progress.box])
+    if correct:
+        progress.correct_count += 1
+    else:
+        progress.wrong_count += 1
     progress.save()
     return progress
 

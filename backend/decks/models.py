@@ -68,6 +68,8 @@ class CardProgress(models.Model):
         validators=[MinValueValidator(MIN_BOX), MaxValueValidator(MAX_BOX)],
     )
     next_review = models.DateField(default=timezone.localdate)
+    correct_count = models.PositiveIntegerField(default=0)
+    wrong_count = models.PositiveIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

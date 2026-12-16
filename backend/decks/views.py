@@ -1,6 +1,6 @@
 from django.db import transaction
 from django.http import HttpResponse, JsonResponse
-from django.db.models import Count
+from django.db.models import Count, Q, Sum
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -240,10 +240,31 @@ class StatsView(APIView):
         for row in per_box:
             boxes[str(row['box'])] = row['count']
         total_cards = cards.count()
+        answers = Q(cards__progress__user=user)
+        decks = Deck.objects.filter(owner=user).annotate(
+            correct=Sum('cards__progress__correct_count', filter=answers, default=0),
+            wrong=Sum('cards__progress__wrong_count', filter=answers, default=0),
+        ).order_by('-created_at', '-id')
         return Response({
             'total_decks': Deck.objects.filter(owner=user).count(),
             'total_cards': total_cards,
             'due_today': due_cards(user).count(),
             'new_cards': total_cards - sum(boxes.values()),
             'cards_per_box': boxes,
+            'decks': [
+                {
+                    'deck': deck.pk,
+                    'title': deck.title,
+                    'correct': deck.correct,
+                    'wrong': deck.wrong,
+                    'accuracy': accuracy(deck.correct, deck.wrong),
+                }
+                for deck in decks
+            ],
         })
+
+
+def accuracy(correct, wrong):
+    """Share of correct answers rounded to 3 places, or None when nothing was answered."""
+    total = correct + wrong
+    return round(correct / total, 3) if total else None

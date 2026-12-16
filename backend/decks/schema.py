@@ -55,6 +55,16 @@ class ImportResponseSerializer(DeckSerializer):
         fields = [*DeckSerializer.Meta.fields, 'imported']
 
 
+class DeckAccuracySerializer(serializers.Serializer):
+    deck = serializers.IntegerField()
+    title = serializers.CharField()
+    correct = serializers.IntegerField()
+    wrong = serializers.IntegerField()
+    accuracy = serializers.FloatField(
+        allow_null=True, help_text='Share of correct answers (0-1), or null before any answer.'
+    )
+
+
 class StatsResponseSerializer(serializers.Serializer):
     total_decks = serializers.IntegerField()
     total_cards = serializers.IntegerField()
@@ -63,6 +73,7 @@ class StatsResponseSerializer(serializers.Serializer):
     cards_per_box = serializers.DictField(
         child=serializers.IntegerField(), help_text='Reviewed cards per Leitner box, keyed "1"-"5".'
     )
+    decks = DeckAccuracySerializer(many=True, help_text='Review answers per deck, newest deck first.')
 
 
 class AnswerRequestSerializer(serializers.Serializer):
