@@ -10,6 +10,7 @@ import {
   GenerateResult,
   ImportResult,
   NewDeck,
+  Page,
   Quiz,
   ReviewSession,
   Stats,
@@ -21,9 +22,11 @@ export const API_URL = 'http://localhost:8000/api';
 export class ApiService {
   private readonly http = inject(HttpClient);
 
-  getDecks(tag = ''): Observable<Deck[]> {
-    const params: Record<string, string> = tag ? { tag } : {};
-    return this.http.get<Deck[]>(`${API_URL}/decks/`, { params });
+  /** One page of the user's decks (newest first), optionally only those with `tag`. */
+  getDecks(tag = '', page = 1): Observable<Page<Deck>> {
+    const params: Record<string, string> = { page: String(page) };
+    if (tag) params['tag'] = tag;
+    return this.http.get<Page<Deck>>(`${API_URL}/decks/`, { params });
   }
 
   getDeck(id: number): Observable<Deck> {

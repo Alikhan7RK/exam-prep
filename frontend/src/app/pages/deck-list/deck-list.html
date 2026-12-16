@@ -89,4 +89,16 @@
       }
     }
   </ul>
+
+  @if (nextPage() !== null) {
+    <div class="load-more">
+      <p class="meta">Showing {{ decks().length }} of {{ total() }} decks</p>
+      @if (loadMoreError()) {
+        <app-error-message [message]="loadMoreError()" [retryable]="false" />
+      }
+      <button type="button" class="secondary" [disabled]="loadingMore()" (click)="loadMore()">
+        {{ loadingMore() ? 'Loading…' : 'Load more' }}
+      </button>
+    </div>
+  }
 }

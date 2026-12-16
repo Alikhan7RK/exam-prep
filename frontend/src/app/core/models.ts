@@ -8,6 +8,14 @@ export interface Deck {
   card_count: number;
 }
 
+/** One page of a paginated list (Django REST framework page-number pagination). */
+export interface Page<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
 export type ExportFormat = 'json' | 'csv';
 
 export interface ImportResult extends Deck {
