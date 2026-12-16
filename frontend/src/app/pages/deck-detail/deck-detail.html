@@ -36,9 +36,19 @@
         </div>
       }
     </div>
-    <button type="button" class="danger" [disabled]="deleting()" (click)="deleteDeck(deck)">
-      {{ deleting() ? 'Deleting…' : 'Delete deck' }}
-    </button>
+    <div class="header-actions">
+      <button
+        type="button"
+        class="secondary"
+        [disabled]="duplicating()"
+        (click)="duplicateDeck(deck)"
+      >
+        {{ duplicating() ? 'Duplicating…' : 'Duplicate deck' }}
+      </button>
+      <button type="button" class="danger" [disabled]="deleting()" (click)="deleteDeck(deck)">
+        {{ deleting() ? 'Deleting…' : 'Delete deck' }}
+      </button>
+    </div>
   </div>
 
   <div class="actions">

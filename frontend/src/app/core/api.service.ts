@@ -38,6 +38,10 @@ export class ApiService {
     return this.http.patch<Deck>(`${API_URL}/decks/${id}/`, changes);
   }
 
+  duplicateDeck(id: number): Observable<Deck> {
+    return this.http.post<Deck>(`${API_URL}/decks/${id}/duplicate/`, null);
+  }
+
   deleteDeck(id: number): Observable<void> {
     return this.http.delete<void>(`${API_URL}/decks/${id}/`);
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -17,7 +17,7 @@ import { Loading } from '../../shared/loading';
   templateUrl: './deck-detail.html',
   styleUrl: './deck-detail.css',
 })
-export class DeckDetail implements OnInit {
+export class DeckDetail {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
 
@@ -29,6 +29,7 @@ export class DeckDetail implements OnInit {
   protected readonly error = signal('');
   protected readonly loading = signal(true);
   protected readonly deleting = signal(false);
+  protected readonly duplicating = signal(false);
   protected readonly exporting = signal<ExportFormat | null>(null);
   /** One-time message from the create-deck page (e.g. no cards could be parsed). */
   protected readonly warning = signal<string>(this.takeWarning());
@@ -49,12 +50,19 @@ export class DeckDetail implements OnInit {
   protected readonly savingTags = signal(false);
   protected readonly tagsError = signal('');
 
-  ngOnInit(): void {
-    this.load();
+  constructor() {
+    // Load on start and again when the route moves to another deck (e.g. its copy).
+    effect(() => {
+      this.id();
+      untracked(() => this.load());
+    });
   }
 
   protected load(): void {
     const deckId = Number(this.id());
+    this.editingId.set(null);
+    this.editingTags.set(false);
+    this.cardError.set('');
     this.loading.set(true);
     this.error.set('');
     forkJoin({ deck: this.api.getDeck(deckId), cards: this.api.getDeckCards(deckId) }).subscribe({
@@ -66,6 +74,23 @@ export class DeckDetail implements OnInit {
       error: (err) => {
         this.error.set(httpErrorMessage(err, 'Could not load this deck.'));
         this.loading.set(false);
+      },
+    });
+  }
+
+  /** Copy the deck (cards and tags, not progress) and open the copy. */
+  protected duplicateDeck(deck: Deck): void {
+    this.duplicating.set(true);
+    this.cardError.set('');
+    this.api.duplicateDeck(deck.id).subscribe({
+      next: (copy) => {
+        this.duplicating.set(false);
+        this.warning.set('');
+        this.router.navigate(['/decks', copy.id]);
+      },
+      error: (err) => {
+        this.duplicating.set(false);
+        this.cardError.set(httpErrorMessage(err, 'Could not duplicate this deck.'));
       },
     });
   }
