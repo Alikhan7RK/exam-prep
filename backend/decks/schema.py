@@ -100,6 +100,14 @@ quiz_schema = extend_schema(
     responses={200: QuizResponseSerializer, 400: BAD_REQUEST},
 )
 
+duplicate_schema = extend_schema(
+    summary='Copy a deck and its cards',
+    description='Creates a new deck with the same description, tags and cards. '
+    'Review progress is not copied.',
+    request=None,
+    responses={201: DeckSerializer},
+)
+
 import_schema = extend_schema(
     summary='Import a deck from a JSON or CSV export',
     request={

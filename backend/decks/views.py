@@ -22,6 +22,7 @@ from .schema import (
     answer_schema,
     cards_schema,
     deck_list_schema,
+    duplicate_schema,
     export_schema,
     generate_schema,
     import_schema,
@@ -128,6 +129,24 @@ class DeckViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response({'deck': deck.pk, 'questions': build_quiz(cards, n)})
+
+    @duplicate_schema
+    @action(detail=True, methods=['post'])
+    def duplicate(self, request, pk=None):
+        """Copy this deck with its tags and cards, but without review progress."""
+        original = self.get_object()
+        suffix = ' (copy)'
+        title = original.title[: MAX_TITLE_LENGTH - len(suffix)] + suffix
+        with transaction.atomic():
+            copy = Deck.objects.create(
+                owner=request.user, title=title, description=original.description
+            )
+            copy.tags.set(original.tags.all())
+            Card.objects.bulk_create(
+                Card(deck=copy, question=card.question, answer=card.answer, hint=card.hint)
+                for card in original.cards.all()
+            )
+        return Response(self.get_serializer(copy).data, status=status.HTTP_201_CREATED)
 
     @import_schema
     @action(detail=False, methods=['post'], url_path='import')
