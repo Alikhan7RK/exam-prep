@@ -1,0 +1,43 @@
+"""Study streaks: consecutive days with at least one review answer."""
+from datetime import timedelta
+
+from django.utils import timezone
+
+from .models import StudySession
+
+ONE_DAY = timedelta(days=1)
+
+
+def study_streaks(user, today=None):
+    """Return ``(current, longest)`` streaks in days.
+
+    The current streak counts back from today; if the user has not studied yet
+    today it counts back from yesterday, so the streak survives until the day ends.
+    """
+    today = today or timezone.localdate()
+    days = sorted(
+        set(
+            StudySession.objects.filter(user=user, cards_reviewed__gt=0, date__lte=today)
+            .values_list('date', flat=True)
+        )
+    )
+    longest = run = 0
+    previous = None
+    for day in days:
+        run = run + 1 if previous is not None and day - previous == ONE_DAY else 1
+        longest = max(longest, run)
+        previous = day
+
+    studied = set(days)
+    start = today if today in studied else today - ONE_DAY
+    current = 0
+    while start - timedelta(days=current) in studied:
+        current += 1
+    return current, longest
+
+
+def reviewed_on(user, day=None):
+    """Number of review answers the user gave on ``day`` (today by default)."""
+    day = day or timezone.localdate()
+    session = StudySession.objects.filter(user=user, date=day).first()
+    return session.cards_reviewed if session else 0

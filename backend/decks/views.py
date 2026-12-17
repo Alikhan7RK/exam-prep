@@ -30,6 +30,7 @@ from .serializers import (
     DeckSerializer,
     ReviewCardSerializer,
 )
+from .streaks import reviewed_on, study_streaks
 from .transfer import (
     MAX_TITLE_LENGTH,
     deck_from_dict,
@@ -275,6 +276,7 @@ class StatsView(APIView):
         for row in per_box:
             boxes[str(row['box'])] = row['count']
         total_cards = cards.count()
+        current_streak, longest_streak = study_streaks(user)
         answers = Q(cards__progress__user=user)
         decks = Deck.objects.filter(owner=user).annotate(
             correct=Sum('cards__progress__correct_count', filter=answers, default=0),
@@ -286,6 +288,9 @@ class StatsView(APIView):
             'due_today': due_cards(user).count(),
             'new_cards': total_cards - sum(boxes.values()),
             'cards_per_box': boxes,
+            'current_streak': current_streak,
+            'longest_streak': longest_streak,
+            'reviewed_today': reviewed_on(user),
             'decks': [
                 {
                     'deck': deck.pk,

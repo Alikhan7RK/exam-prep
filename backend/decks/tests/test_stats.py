@@ -49,6 +49,9 @@ class StatsApiTests(APITestCase):
                 'due_today': 4,
                 'new_cards': 2,
                 'cards_per_box': {'1': 1, '2': 0, '3': 2, '4': 0, '5': 0},
+                'current_streak': 0,
+                'longest_streak': 0,
+                'reviewed_today': 0,
                 'decks': [
                     {'deck': self.second.pk, 'title': 'Second', 'correct': 0, 'wrong': 0,
                      'accuracy': None},

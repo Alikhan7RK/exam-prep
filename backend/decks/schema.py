@@ -81,6 +81,11 @@ class StatsResponseSerializer(serializers.Serializer):
     cards_per_box = serializers.DictField(
         child=serializers.IntegerField(), help_text='Reviewed cards per Leitner box, keyed "1"-"5".'
     )
+    current_streak = serializers.IntegerField(
+        help_text='Days in a row with at least one review, up to today (or yesterday).'
+    )
+    longest_streak = serializers.IntegerField(help_text='Longest run of study days ever.')
+    reviewed_today = serializers.IntegerField(help_text='Review answers given today.')
     decks = DeckAccuracySerializer(
         many=True, help_text='Review answers per deck, newest deck first.'
     )
