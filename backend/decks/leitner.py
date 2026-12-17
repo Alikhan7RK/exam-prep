@@ -6,9 +6,10 @@ Cards the user has never reviewed are due straight away.
 """
 from datetime import timedelta
 
+from django.db.models import F
 from django.utils import timezone
 
-from .models import Card, CardProgress
+from .models import Card, CardProgress, StudySession
 
 REVIEW_INTERVAL_DAYS = {1: 1, 2: 2, 3: 4, 4: 7, 5: 14}
 
@@ -33,7 +34,19 @@ def record_answer(user, card, correct, today=None):
     else:
         progress.wrong_count += 1
     progress.save()
+    record_study(user, correct, today)
     return progress
+
+
+def record_study(user, correct, today=None):
+    """Count one review answer in the user's study session for ``today``."""
+    today = today or timezone.localdate()
+    session, _ = StudySession.objects.get_or_create(user=user, date=today)
+    # F() expressions keep the counts right when answers arrive at the same time.
+    StudySession.objects.filter(pk=session.pk).update(
+        cards_reviewed=F('cards_reviewed') + 1,
+        correct=F('correct') + (1 if correct else 0),
+    )
 
 
 def due_cards(user, deck=None, today=None):

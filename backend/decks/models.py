@@ -88,3 +88,23 @@ class CardProgress(models.Model):
 
     def __str__(self):
         return f'{self.user} · {self.card} · box {self.box}'
+
+
+class StudySession(models.Model):
+    """How many review answers a user gave on one day, and how many were right."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='study_sessions'
+    )
+    date = models.DateField(default=timezone.localdate)
+    cards_reviewed = models.PositiveIntegerField(default=0)
+    correct = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['-date']
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'date'], name='one_study_session_per_day'),
+        ]
+
+    def __str__(self):
+        return f'{self.user} · {self.date} · {self.correct}/{self.cards_reviewed}'

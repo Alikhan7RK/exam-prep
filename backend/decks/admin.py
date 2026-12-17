@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Card, CardProgress, Deck, Tag
+from .models import Card, CardProgress, Deck, StudySession, Tag
 
 
 class CardInline(admin.TabularInline):
@@ -34,3 +34,10 @@ class TagAdmin(admin.ModelAdmin):
     list_display = ['name', 'owner']
     list_filter = ['owner']
     search_fields = ['name']
+
+
+@admin.register(StudySession)
+class StudySessionAdmin(admin.ModelAdmin):
+    list_display = ['date', 'user', 'cards_reviewed', 'correct']
+    list_filter = ['user']
+    date_hierarchy = 'date'
