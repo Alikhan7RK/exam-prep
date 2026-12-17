@@ -95,6 +95,8 @@ export interface Stats {
 export interface UserSettings {
   /** Cards the user wants to review per day (1–500). */
   daily_goal: number;
+  /** IANA time zone in which the user's study days start; '' means UTC. */
+  timezone: string;
 }
 
 export interface ActivityDay {

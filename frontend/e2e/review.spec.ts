@@ -2,11 +2,15 @@ import { Page, expect, test } from '@playwright/test';
 
 import { createDeck, register } from './helpers';
 
-/** yyyy-mm-dd of the backend's "today" (UTC) plus `days`. */
+/**
+ * yyyy-mm-dd of the user's "today" plus `days`. The app saves the browser's time
+ * zone for new users, so the backend counts days in this machine's local time.
+ */
 function isoDatePlus(days: number): string {
   const d = new Date();
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
+  d.setDate(d.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /** How Angular's `mediumDate` pipe (en-US) shows a yyyy-mm-dd date. */
