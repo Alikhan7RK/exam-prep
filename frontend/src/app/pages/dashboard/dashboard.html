@@ -24,6 +24,27 @@
     </div>
   </div>
 
+  <section class="tiles streak" aria-label="Study streak">
+    <div class="tile">
+      <span class="value">
+        @if (s.current_streak > 0) {
+          <span aria-hidden="true">🔥</span>
+        }
+        {{ s.current_streak }}
+      </span>
+      <span class="label">Day streak</span>
+    </div>
+    <div class="tile">
+      <span class="value">{{ s.longest_streak }}</span>
+      <span class="label">Longest streak (days)</span>
+    </div>
+    <div class="tile">
+      <span class="value">{{ s.reviewed_today }}</span>
+      <span class="label">Reviewed today</span>
+    </div>
+    <p class="streak-note">{{ streakMessage() }}</p>
+  </section>
+
   <section class="panel">
     <h2>Reviewed cards per Leitner box</h2>
     <p class="caption">

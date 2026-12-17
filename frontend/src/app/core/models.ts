@@ -79,6 +79,11 @@ export interface Stats {
   new_cards: number;
   /** Cards per Leitner box, keyed "1".."5". */
   cards_per_box: Record<string, number>;
+  /** Days in a row with at least one review, counting today (or yesterday if not yet today). */
+  current_streak: number;
+  longest_streak: number;
+  /** Review answers given today. */
+  reviewed_today: number;
   /** Review answers per deck, newest deck first. */
   decks: DeckAccuracy[];
 }

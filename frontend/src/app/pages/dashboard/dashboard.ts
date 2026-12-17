@@ -35,6 +35,20 @@ export class Dashboard implements OnInit {
     return rows.map((r) => ({ ...r, width: (r.count / max) * 100 }));
   });
 
+  /** A short nudge that depends on whether the user has studied today. */
+  protected readonly streakMessage = computed(() => {
+    const s = this.stats();
+    if (!s) return '';
+    if (s.reviewed_today > 0) {
+      return s.current_streak > 1
+        ? `Nice, you studied ${s.current_streak} days in a row.`
+        : 'Nice, you studied today. Come back tomorrow to start a streak.';
+    }
+    return s.current_streak > 0
+      ? `Review a card today to keep your ${s.current_streak}-day streak.`
+      : 'Review a card today to start a streak.';
+  });
+
   ngOnInit(): void {
     this.load();
   }
