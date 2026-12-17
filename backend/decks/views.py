@@ -56,10 +56,12 @@ class DeckViewSet(viewsets.ModelViewSet):
             .select_related('owner')
             .prefetch_related('tags')
         )
+        if self.action != 'list':
+            return decks
         tag = self.request.query_params.get('tag', '').strip().lower()
-        if tag and self.action == 'list':
+        if tag:
             decks = decks.filter(tags__name=tag)
-        return decks
+        return search_decks(decks, self.request.query_params.get('search', ''))
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -242,6 +244,19 @@ class CardViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         progress = record_answer(request.user, card, serializer.validated_data['correct'])
         return Response(CardProgressSerializer(progress).data)
+
+
+MAX_SEARCH_TERMS = 10
+
+
+def search_decks(decks, query):
+    """Decks where every word of ``query`` appears in the title, description or a tag."""
+    for term in query.split()[:MAX_SEARCH_TERMS]:
+        tagged = Deck.tags.through.objects.filter(tag__name__icontains=term).values('deck_id')
+        decks = decks.filter(
+            Q(title__icontains=term) | Q(description__icontains=term) | Q(pk__in=tagged)
+        )
+    return decks
 
 
 class StatsView(APIView):

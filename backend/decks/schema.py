@@ -98,6 +98,12 @@ deck_list_schema = extend_schema_view(
             OpenApiParameter(
                 'tag', OpenApiTypes.STR, description='Only decks with this tag (case-insensitive).'
             ),
+            OpenApiParameter(
+                'search',
+                OpenApiTypes.STR,
+                description='Only decks whose title, description or tags contain every word '
+                '(case-insensitive).',
+            ),
         ],
     ),
 )
