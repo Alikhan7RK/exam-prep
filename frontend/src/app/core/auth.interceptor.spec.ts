@@ -56,11 +56,13 @@ describe('authInterceptor', () => {
     }
   });
 
-  it('sends the token to /auth/me/', () => {
-    client.get(`${API_URL}/auth/me/`).subscribe();
-    const req = http.expectOne(`${API_URL}/auth/me/`);
-    expect(req.request.headers.get('Authorization')).toBe('Bearer access-1');
-    req.flush({});
+  it('sends the token to the other auth endpoints', () => {
+    for (const path of ['me', 'settings', 'password']) {
+      client.get(`${API_URL}/auth/${path}/`).subscribe();
+      const req = http.expectOne(`${API_URL}/auth/${path}/`);
+      expect(req.request.headers.get('Authorization')).toBe('Bearer access-1');
+      req.flush({});
+    }
   });
 
   it('sends requests unchanged when logged out', () => {

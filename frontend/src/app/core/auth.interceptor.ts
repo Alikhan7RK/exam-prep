@@ -5,6 +5,9 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { API_URL } from './api.service';
 import { AuthService } from './auth.service';
 
+/** Endpoints that work without a token (and must not trigger a token refresh). */
+const PUBLIC_AUTH_URLS = ['login', 'register', 'refresh'].map((path) => `${API_URL}/auth/${path}/`);
+
 const withToken = (req: HttpRequest<unknown>, token: string) =>
   req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
 
@@ -16,7 +19,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const token = auth.token;
   const isApi = req.url.startsWith(API_URL);
-  const isAuthCall = req.url.startsWith(`${API_URL}/auth/`) && !req.url.endsWith('/auth/me/');
+  const isAuthCall = PUBLIC_AUTH_URLS.includes(req.url);
 
   if (!isApi || isAuthCall || !token) {
     return next(req);
