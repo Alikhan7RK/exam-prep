@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ApiService } from '../../core/api.service';
+import { browserTimeZone } from '../../core/timezone-sync';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 
@@ -12,6 +13,17 @@ interface PasswordErrors {
 import { Loading } from '../../shared/loading';
 
 export const MAX_DAILY_GOAL = 500;
+
+/** Every IANA time zone the browser knows, plus `extra` ones (such as the saved zone). */
+export function timeZoneOptions(...extra: string[]): string[] {
+  let zones: string[] = [];
+  try {
+    zones = Intl.supportedValuesOf('timeZone');
+  } catch {
+    // Older browsers: offer the zones we know about.
+  }
+  return [...new Set([...zones, 'UTC', ...extra.filter(Boolean)])].sort();
+}
 
 @Component({
   selector: 'app-settings',
@@ -36,6 +48,15 @@ export class Settings implements OnInit {
   protected readonly goalError = signal('');
   protected readonly goalSaved = signal(false);
 
+  protected readonly browserZone = browserTimeZone();
+  protected readonly zones = signal(timeZoneOptions(this.browserZone));
+  protected readonly timezoneForm = new FormGroup({
+    timezone: new FormControl('', { nonNullable: true }),
+  });
+  protected readonly savingTimezone = signal(false);
+  protected readonly timezoneError = signal('');
+  protected readonly timezoneSaved = signal(false);
+
   protected readonly passwordForm = new FormGroup({
     current: new FormControl('', { nonNullable: true }),
     next: new FormControl('', { nonNullable: true }),
@@ -55,6 +76,7 @@ export class Settings implements OnInit {
     this.api.getSettings().subscribe({
       next: (settings) => {
         this.goalForm.setValue({ dailyGoal: settings.daily_goal });
+        this.showTimezone(settings.timezone);
         this.loading.set(false);
       },
       error: (err) => {
@@ -86,6 +108,36 @@ export class Settings implements OnInit {
         );
       },
     });
+  }
+
+  protected useBrowserZone(): void {
+    this.timezoneForm.setValue({ timezone: this.browserZone });
+    this.timezoneSaved.set(false);
+  }
+
+  protected saveTimezone(): void {
+    this.timezoneSaved.set(false);
+    this.savingTimezone.set(true);
+    this.timezoneError.set('');
+    const { timezone } = this.timezoneForm.getRawValue();
+    this.api.updateSettings({ timezone }).subscribe({
+      next: (settings) => {
+        this.showTimezone(settings.timezone);
+        this.savingTimezone.set(false);
+        this.timezoneSaved.set(true);
+      },
+      error: (err) => {
+        this.savingTimezone.set(false);
+        this.timezoneError.set(
+          err.error?.timezone?.[0] ?? httpErrorMessage(err, 'Could not save your time zone.'),
+        );
+      },
+    });
+  }
+
+  private showTimezone(timezone: string): void {
+    this.zones.set(timeZoneOptions(this.browserZone, timezone));
+    this.timezoneForm.setValue({ timezone });
   }
 
   protected changePassword(): void {

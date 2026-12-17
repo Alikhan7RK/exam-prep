@@ -28,7 +28,8 @@ label {
   font-weight: 600;
 }
 
-input {
+input,
+select {
   font: inherit;
   font-weight: normal;
   padding: 0.5rem;
@@ -58,4 +59,12 @@ input {
 
 ul.error {
   padding-left: 1.1rem;
+}
+
+select {
+  max-width: 20rem;
+}
+
+.hint {
+  margin: 0;
 }

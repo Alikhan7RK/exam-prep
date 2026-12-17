@@ -37,6 +37,44 @@
     </form>
   </section>
 
+  <section class="panel" aria-labelledby="timezone-heading">
+    <h2 id="timezone-heading">Time zone</h2>
+    <p class="caption">
+      Your study day starts at midnight in this time zone. It decides your streak, today's goal
+      progress and the activity heatmap.
+    </p>
+    <form [formGroup]="timezoneForm" (ngSubmit)="saveTimezone()" class="form">
+      <label>
+        Time zone
+        <select formControlName="timezone" (change)="timezoneSaved.set(false)">
+          <option value="">Not set (UTC)</option>
+          @for (zone of zones(); track zone) {
+            <option [value]="zone">{{ zone }}</option>
+          }
+        </select>
+      </label>
+      @if (browserZone && timezoneForm.controls.timezone.value !== browserZone) {
+        <div class="actions">
+          <span class="caption hint">Your browser is set to {{ browserZone }}.</span>
+          <button type="button" class="secondary" (click)="useBrowserZone()">
+            Use {{ browserZone }}
+          </button>
+        </div>
+      }
+      @if (timezoneError()) {
+        <p class="error" role="alert">{{ timezoneError() }}</p>
+      }
+      <div class="actions">
+        <button type="submit" [disabled]="savingTimezone()">
+          {{ savingTimezone() ? 'Saving…' : 'Save time zone' }}
+        </button>
+        @if (timezoneSaved()) {
+          <span class="saved" role="status">Time zone saved ✓</span>
+        }
+      </div>
+    </form>
+  </section>
+
   <section class="panel" aria-labelledby="password-heading">
     <h2 id="password-heading">Change password</h2>
     <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="form">

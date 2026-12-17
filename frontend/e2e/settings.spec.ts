@@ -55,3 +55,33 @@ test('change the password and log in with the new one', async ({ page }) => {
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.getByRole('heading', { name: 'Your decks' })).toBeVisible();
 });
+
+test.describe('time zone', () => {
+  test.use({ timezoneId: 'Asia/Tokyo' });
+
+  test('defaults to the browser time zone and can be changed', async ({ page }) => {
+    // The app saves the browser's zone for a new user right after sign-up.
+    const saved = page.waitForResponse(
+      (r) => r.url().includes('/auth/settings/') && r.request().method() === 'PATCH',
+    );
+    await register(page);
+    await saved;
+    await page.getByRole('link', { name: 'Settings' }).click();
+    const zone = page.getByRole('combobox', { name: 'Time zone' });
+    await formReady(zone);
+    await expect(zone).toHaveValue('Asia/Tokyo');
+    await expect(page.getByText('Your browser is set to')).toBeHidden();
+
+    await zone.selectOption('Asia/Qyzylorda');
+    await expect(page.getByText('Your browser is set to Asia/Tokyo.')).toBeVisible();
+    await page.getByRole('button', { name: 'Save time zone' }).click();
+    await expect(page.getByText('Time zone saved ✓')).toBeVisible();
+
+    await page.reload();
+    await formReady(page.getByRole('combobox', { name: 'Time zone' }));
+    await expect(page.getByRole('combobox', { name: 'Time zone' })).toHaveValue('Asia/Qyzylorda');
+
+    await page.getByRole('button', { name: 'Use Asia/Tokyo' }).click();
+    await expect(page.getByRole('combobox', { name: 'Time zone' })).toHaveValue('Asia/Tokyo');
+  });
+});
