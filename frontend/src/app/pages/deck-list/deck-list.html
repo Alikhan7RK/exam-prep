@@ -32,8 +32,8 @@
     </p>
   }
 
-  @if (decks().length > 0) {
-    <div class="filters">
+  @if (decks().length > 0 || search() || query()) {
+    <div class="filters" [attr.aria-busy]="searching()">
       <input
         type="search"
         placeholder="Search decks…"
@@ -81,7 +81,12 @@
         }
       </li>
     } @empty {
-      @if (decks().length === 0 && tag()) {
+      @if (search()) {
+        <li class="empty">
+          No decks match “{{ search() }}”.
+          <button type="button" class="link" (click)="clearSearch()">Clear search</button>
+        </li>
+      } @else if (decks().length === 0 && tag()) {
         <li class="empty">No decks are tagged “{{ tag() }}”.</li>
       } @else if (decks().length === 0) {
         <li>
@@ -90,11 +95,6 @@
             also import a deck you exported before.
             <a actions class="button" routerLink="/decks/new">Create your first deck</a>
           </app-empty-state>
-        </li>
-      } @else {
-        <li class="empty">
-          No decks match “{{ query() }}”.
-          <button type="button" class="link" (click)="query.set('')">Clear search</button>
         </li>
       }
     }

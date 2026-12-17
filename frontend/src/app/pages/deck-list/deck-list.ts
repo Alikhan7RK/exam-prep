@@ -9,6 +9,8 @@ import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { Loading } from '../../shared/loading';
 
+const SEARCH_DELAY_MS = 300;
+
 @Component({
   selector: 'app-deck-list',
   imports: [RouterLink, DatePipe, Loading, ErrorMessage, EmptyState],
@@ -32,15 +34,17 @@ export class DeckList {
   protected readonly error = signal('');
   protected readonly importing = signal(false);
   protected readonly importError = signal('');
+  /** Text in the search box, and the search sent to the server (after a short pause). */
   protected readonly query = signal('');
+  protected readonly search = signal('');
+  /** True while a new search or filter is loading and older results are still shown. */
+  protected readonly searching = signal(false);
+  private requestId = 0;
   protected readonly sort = signal<'newest' | 'title' | 'cards'>('newest');
 
-  /** Decks matching the search box (title or description), in the chosen order. */
+  /** The loaded decks (already filtered by the server) in the chosen order. */
   protected readonly visibleDecks = computed(() => {
-    const q = this.query().trim().toLowerCase();
-    const matches = this.decks().filter(
-      (d) => !q || d.title.toLowerCase().includes(q) || d.description.toLowerCase().includes(q),
-    );
+    const matches = this.decks();
     switch (this.sort()) {
       case 'title':
         return [...matches].sort((a, b) => a.title.localeCompare(b.title));
@@ -70,26 +74,45 @@ export class DeckList {
   }
 
   constructor() {
-    // Load on start and again whenever the tag filter in the URL changes.
+    // Send the search to the server once typing pauses.
+    effect((onCleanup) => {
+      const text = this.query();
+      const timer = setTimeout(() => this.search.set(text.trim()), SEARCH_DELAY_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
+    // Load on start and again whenever the tag filter in the URL or the search changes.
     effect(() => {
       this.tag();
+      this.search();
       untracked(() => this.load());
     });
   }
 
+  protected clearSearch(): void {
+    this.query.set('');
+    this.search.set('');
+  }
+
   protected load(): void {
-    this.loading.set(true);
+    const request = ++this.requestId;
+    // Keep the current list (and the search box) on screen while a new search loads.
+    const firstLoad = this.decks().length === 0 && !this.search();
+    (firstLoad ? this.loading : this.searching).set(true);
     this.error.set('');
-    this.api.getDecks(this.tag() ?? '').subscribe({
+    this.api.getDecks(this.tag() ?? '', 1, this.search()).subscribe({
       next: (page) => {
+        if (request !== this.requestId) return; // a newer search has started
         this.decks.set(page.results);
         this.total.set(page.count);
         this.nextPage.set(page.next ? 2 : null);
         this.loading.set(false);
+        this.searching.set(false);
       },
       error: (err) => {
+        if (request !== this.requestId) return;
         this.error.set(httpErrorMessage(err, 'Could not load your decks.'));
         this.loading.set(false);
+        this.searching.set(false);
       },
     });
   }
@@ -100,8 +123,10 @@ export class DeckList {
     if (page === null || this.loadingMore()) return;
     this.loadingMore.set(true);
     this.loadMoreError.set('');
-    this.api.getDecks(this.tag() ?? '', page).subscribe({
+    const request = this.requestId;
+    this.api.getDecks(this.tag() ?? '', page, this.search()).subscribe({
       next: (result) => {
+        if (request !== this.requestId) return;
         // Skip decks already shown, in case new ones shifted the pages.
         const seen = new Set(this.decks().map((d) => d.id));
         this.decks.update((decks) => [...decks, ...result.results.filter((d) => !seen.has(d.id))]);

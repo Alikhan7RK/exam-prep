@@ -22,10 +22,14 @@ export const API_URL = 'http://localhost:8000/api';
 export class ApiService {
   private readonly http = inject(HttpClient);
 
-  /** One page of the user's decks (newest first), optionally only those with `tag`. */
-  getDecks(tag = '', page = 1): Observable<Page<Deck>> {
+  /**
+   * One page of the user's decks (newest first), optionally only those with `tag`
+   * and those matching every word of `search` (title, description or tags).
+   */
+  getDecks(tag = '', page = 1, search = ''): Observable<Page<Deck>> {
     const params: Record<string, string> = { page: String(page) };
     if (tag) params['tag'] = tag;
+    if (search.trim()) params['search'] = search.trim();
     return this.http.get<Page<Deck>>(`${API_URL}/decks/`, { params });
   }
 
