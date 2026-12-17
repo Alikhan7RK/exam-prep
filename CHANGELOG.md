@@ -2,6 +2,30 @@
 
 All notable changes to exam-prep, grouped by date. Entries are summarized from the git history.
 
+## 2026-12-17
+
+### Added
+- Server-side deck search (`GET /api/decks/?search=`) over title, description and tags; the decks
+  page uses it, so search covers decks that are not loaded yet.
+- Daily study sessions recorded on every review answer, with the current and longest study
+  streak, cards reviewed today and 30 days of activity in `/api/stats/`.
+- Dashboard: streak tiles, a goal progress bar and a 30-day activity heatmap.
+- Daily review goal per user (default 20) at `/api/auth/settings/`, and a settings page to change it.
+- Change password (`POST /api/auth/password/`, rate-limited) on the settings page.
+- Code quality: ruff for the backend, ESLint (angular-eslint) and Prettier for the frontend, run in a
+  CI lint workflow.
+- Backend coverage report in CI (fails under 95%).
+- Frontend unit tests with Vitest for AuthService, the JWT interceptor, ApiService, the review page
+  and the heatmap; run in CI.
+- E2E tests for search, settings and streak/goal progress.
+
+### Fixed
+- The JWT interceptor now sends the token to every authenticated `/api/auth/` endpoint, not only
+  `/auth/me/`.
+
+### Changed
+- Frontend code formatted with Prettier.
+
 ## 2026-12-16
 
 ### Added
