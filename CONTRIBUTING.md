@@ -29,11 +29,18 @@ Or run both with Docker: `docker compose up --build`.
 | What | Command |
 |---|---|
 | Backend tests | `cd backend && .venv/bin/python manage.py test` |
+| Backend coverage | `cd backend && coverage run manage.py test && coverage report` |
+| Backend lint | `cd backend && ruff check .` |
+| Frontend unit tests | `cd frontend && npm test -- --watch=false` |
+| Frontend lint | `cd frontend && npm run lint` |
+| Frontend formatting | `cd frontend && npm run format` (CI runs `npm run format:check`) |
 | Angular build | `cd frontend && npx ng build` |
 | E2E tests | `cd frontend && npx playwright install chromium && npm run e2e` |
 
+Backend lint and coverage need the dev requirements: `pip install -r requirements-dev.txt`.
+
 The E2E run starts its own backend on a throwaway database and the dev server, so nothing else needs to be running.
-CI runs all three on every push that touches `backend/` or `frontend/`.
+CI runs all of these on every push that touches `backend/` or `frontend/`.
 
 ## Commit style
 
