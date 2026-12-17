@@ -15,7 +15,9 @@
   background: var(--surface);
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .deck-list > li > a:hover {

@@ -48,7 +48,9 @@ test('review due cards with "I knew it" and "I didn\'t"', async ({ page }) => {
 
   const knew = await answer(page, /I knew it/);
   expect(knew).toMatchObject({ box: 2, next_review: isoDatePlus(2) });
-  await expect(page.getByText(`Last card → box 2, next review ${mediumDate(knew.next_review)}`)).toBeVisible();
+  await expect(
+    page.getByText(`Last card → box 2, next review ${mediumDate(knew.next_review)}`),
+  ).toBeVisible();
 
   // Second card: "I didn't" -> box 1, due tomorrow.
   await expect(page.getByText('Card 2 of 2')).toBeVisible();

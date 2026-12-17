@@ -8,7 +8,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "e2e": "playwright test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "prettier": {
     "printWidth": 100,
@@ -42,6 +44,7 @@
     "@playwright/test": "^1.66.0",
     "angular-eslint": "21.4.0",
     "eslint": "^10.3.0",
+    "prettier": "3.10.3",
     "typescript": "~5.9.2",
     "typescript-eslint": "8.59.2"
   }

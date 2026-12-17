@@ -40,9 +40,7 @@ export class Review implements OnInit {
     { keys: ['2'], label: 'I knew it' },
   ];
   protected readonly current = computed(() => this.cards()[this.index()]);
-  protected readonly done = computed(
-    () => !this.loading() && this.index() >= this.cards().length,
-  );
+  protected readonly done = computed(() => !this.loading() && this.index() >= this.cards().length);
 
   ngOnInit(): void {
     this.load();

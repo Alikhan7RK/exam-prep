@@ -18,21 +18,11 @@
     </label>
     <label>
       Password
-      <input
-        formControlName="password"
-        type="password"
-        autocomplete="new-password"
-        required
-      />
+      <input formControlName="password" type="password" autocomplete="new-password" required />
     </label>
     <label>
       Confirm password
-      <input
-        formControlName="confirm"
-        type="password"
-        autocomplete="new-password"
-        required
-      />
+      <input formControlName="confirm" type="password" autocomplete="new-password" required />
       @for (msg of fieldErrors().password; track msg) {
         <span class="field-error">{{ msg }}</span>
       }

@@ -41,18 +41,16 @@ export class Register {
       return;
     }
     this.loading.set(true);
-    this.auth
-      .register({ username, email: email || undefined, password })
-      .subscribe({
-        next: () => this.router.navigateByUrl('/'),
-        error: (err: HttpErrorResponse) => {
-          this.loading.set(false);
-          if (err.status === 400 && err.error && typeof err.error === 'object') {
-            this.fieldErrors.set(err.error);
-          } else {
-            this.error.set(httpErrorMessage(err, 'Could not create the account. Please try again.'));
-          }
-        },
-      });
+    this.auth.register({ username, email: email || undefined, password }).subscribe({
+      next: () => this.router.navigateByUrl('/'),
+      error: (err: HttpErrorResponse) => {
+        this.loading.set(false);
+        if (err.status === 400 && err.error && typeof err.error === 'object') {
+          this.fieldErrors.set(err.error);
+        } else {
+          this.error.set(httpErrorMessage(err, 'Could not create the account. Please try again.'));
+        }
+      },
+    });
   }
 }

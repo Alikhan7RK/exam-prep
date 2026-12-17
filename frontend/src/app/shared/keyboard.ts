@@ -1,6 +1,15 @@
 import { Component, input } from '@angular/core';
 
-const NON_TEXT_INPUTS = ['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file'];
+const NON_TEXT_INPUTS = [
+  'checkbox',
+  'radio',
+  'button',
+  'submit',
+  'reset',
+  'range',
+  'color',
+  'file',
+];
 
 /**
  * True when a key press should be left alone: typing in a text field, a key

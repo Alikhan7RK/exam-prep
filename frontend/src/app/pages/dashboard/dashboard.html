@@ -27,13 +27,20 @@
   <section class="panel">
     <h2>Reviewed cards per Leitner box</h2>
     <p class="caption">
-      A correct answer moves a card up one box; a miss sends it back to box 1. New cards
-      ({{ s.new_cards }}) are not in a box yet.
+      A correct answer moves a card up one box; a miss sends it back to box 1. New cards ({{
+        s.new_cards
+      }}) are not in a box yet.
     </p>
     <ul class="bars">
       @for (row of boxes(); track row.box) {
-        <li [title]="'Box ' + row.box + ': ' + row.count + ' cards, reviewed every ' + row.days + ' days'">
-          <span class="bar-label">Box {{ row.box }} <small>every {{ row.days }}d</small></span>
+        <li
+          [title]="
+            'Box ' + row.box + ': ' + row.count + ' cards, reviewed every ' + row.days + ' days'
+          "
+        >
+          <span class="bar-label"
+            >Box {{ row.box }} <small>every {{ row.days }}d</small></span
+          >
           <span class="track">
             @if (row.count > 0) {
               <span class="bar" [style.width.%]="row.width"></span>

@@ -26,7 +26,9 @@ import { ThemeService } from '../../core/theme.service';
         <button
           type="button"
           class="link theme-toggle"
-          [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          [attr.aria-label]="
+            theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+          "
           [attr.aria-pressed]="theme.theme() === 'dark'"
           [title]="theme.theme() === 'dark' ? 'Light mode' : 'Dark mode'"
           (click)="theme.toggle()"

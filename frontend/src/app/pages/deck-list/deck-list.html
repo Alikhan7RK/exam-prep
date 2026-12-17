@@ -41,7 +41,11 @@
         [value]="query()"
         (input)="query.set($any($event.target).value)"
       />
-      <select aria-label="Sort decks" [value]="sort()" (change)="sort.set($any($event.target).value)">
+      <select
+        aria-label="Sort decks"
+        [value]="sort()"
+        (change)="sort.set($any($event.target).value)"
+      >
         <option value="newest">Newest first</option>
         <option value="title">Title A–Z</option>
         <option value="cards">Most cards</option>

@@ -66,7 +66,10 @@ export class ApiService {
     return this.http.get<Card[]>(`${API_URL}/decks/${deckId}/cards/`);
   }
 
-  updateCard(id: number, changes: Partial<Pick<Card, 'question' | 'answer' | 'hint'>>): Observable<Card> {
+  updateCard(
+    id: number,
+    changes: Partial<Pick<Card, 'question' | 'answer' | 'hint'>>,
+  ): Observable<Card> {
     return this.http.patch<Card>(`${API_URL}/cards/${id}/`, changes);
   }
 
