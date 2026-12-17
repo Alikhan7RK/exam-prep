@@ -15,7 +15,7 @@ multiple-choice quizzes.
 
 - **Accounts**: register and log in with JWT. Each user only sees their own decks.
   Login, register, token refresh and password changes are rate-limited per IP.
-- **Settings page**: change your daily review goal and your password
+- **Settings page**: change your daily review goal, your time zone and your password
 - **Decks**: create, list, search, sort, duplicate and delete decks of flashcards.
   The list loads 20 decks at a time with a "Load more" button. Search runs on the
   server, so it finds any deck by its title, description or tags, loaded or not.
@@ -56,6 +56,9 @@ multiple-choice quizzes.
   - **Study streak**: days in a row with at least one review (it stays alive until
     the end of a day you haven't studied yet), your longest streak and cards
     reviewed today
+  - **Local study days**: a day starts at midnight in your own time zone (saved
+    from the browser when you first sign in, changeable in settings), so a review
+    at 00:30 counts for the new day. Without a time zone the server uses UTC.
   - **Activity heatmap**: the last 30 days, GitHub-style, darker for more reviews
     (1–4, 5–9, 10–19 and 20+ cards a day)
 - **Accuracy**: the deck page shows how many review answers were right and wrong
@@ -253,7 +256,7 @@ title, so importing a CSV uses the file name unless you send `title`.
 | POST                    | `/api/auth/login/`           | –    | Get `access` + `refresh` tokens                                 |
 | POST                    | `/api/auth/refresh/`         | –    | Body `{"refresh": "..."}`: get a new `access` token             |
 | GET                     | `/api/auth/me/`              | ✓    | The current user                                                |
-| GET, PATCH              | `/api/auth/settings/`        | ✓    | Your settings: `{"daily_goal": 20}` (1–500)                     |
+| GET, PATCH              | `/api/auth/settings/`        | ✓    | Your settings: `{"daily_goal": 20, "timezone": "Asia/Qyzylorda"}` (goal 1–500, IANA zone or `""` for UTC) |
 | POST                    | `/api/auth/password/`        | ✓    | `current_password`, `new_password`: change your password (`204`) |
 | GET                     | `/api/docs/`                 | –    | Swagger UI (OpenAPI schema at `/api/schema/`)                   |
 | GET, POST               | `/api/decks/`                | ✓    | List your decks, 20 per page (`?page=`, `?page_size=` up to 100, `?tag=`, `?search=`) / create one (`title`, `description`, `tags`) |
@@ -314,8 +317,8 @@ curl -X POST localhost:8000/api/cards/3/answer/ -H "$AUTH" \
 # {"card": 3, "box": 2, "next_review": "2026-12-16"}
 
 curl -X PATCH localhost:8000/api/auth/settings/ -H "$AUTH" \
-  -H "Content-Type: application/json" -d '{"daily_goal": 30}'
-# {"daily_goal": 30}
+  -H "Content-Type: application/json" -d '{"daily_goal": 30, "timezone": "Asia/Qyzylorda"}'
+# {"daily_goal": 30, "timezone": "Asia/Qyzylorda"}
 
 curl localhost:8000/api/stats/ -H "$AUTH"
 # {"total_decks": 1, "total_cards": 2, "due_today": 1, "new_cards": 1,

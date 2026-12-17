@@ -2,6 +2,17 @@
 
 All notable changes to exam-prep, grouped by date. Entries are summarized from the git history.
 
+## 2026-12-18
+
+### Added
+- Time zone per user (`timezone` on `/api/auth/settings/`, any IANA name). The app saves the
+  browser's zone for users who have none, and the settings page shows and changes it.
+
+### Changed
+- Study days follow the user's time zone instead of UTC: study sessions, streaks, reviewed today
+  (goal progress), the activity heatmap and Leitner due dates. A review at 00:30 local time now
+  counts for the new day. Users without a time zone still get UTC days.
+
 ## 2026-12-17
 
 ### Added
