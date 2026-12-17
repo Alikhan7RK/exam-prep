@@ -17,6 +17,7 @@ import { ThemeService } from '../../core/theme.service';
           >
           <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
           <a routerLink="/decks/new" routerLinkActive="active">New deck</a>
+          <a routerLink="/settings" routerLinkActive="active">Settings</a>
           <span class="user">{{ auth.username() }}</span>
           <button type="button" class="link" (click)="auth.logout()">Log out</button>
         } @else {

@@ -1,0 +1,39 @@
+<h1>Settings</h1>
+
+@if (loading()) {
+  <app-loading label="Loading settings…" />
+} @else if (loadError()) {
+  <app-error-message [message]="loadError()" (retry)="load()" />
+} @else {
+  <section class="panel" aria-labelledby="goal-heading">
+    <h2 id="goal-heading">Daily review goal</h2>
+    <p class="caption">
+      How many cards you want to review each day. The dashboard shows your progress.
+    </p>
+    <form [formGroup]="goalForm" (ngSubmit)="saveGoal()" class="form">
+      <label>
+        Cards per day
+        <input
+          type="number"
+          formControlName="dailyGoal"
+          min="1"
+          [max]="maxGoal"
+          step="1"
+          inputmode="numeric"
+          (input)="goalSaved.set(false)"
+        />
+      </label>
+      @if (goalError()) {
+        <p class="error" role="alert">{{ goalError() }}</p>
+      }
+      <div class="actions">
+        <button type="submit" [disabled]="savingGoal()">
+          {{ savingGoal() ? 'Saving…' : 'Save goal' }}
+        </button>
+        @if (goalSaved()) {
+          <span class="saved" role="status">Saved ✓</span>
+        }
+      </div>
+    </form>
+  </section>
+}

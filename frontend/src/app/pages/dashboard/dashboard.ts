@@ -36,6 +36,20 @@ export class Dashboard implements OnInit {
     return rows.map((r) => ({ ...r, width: (r.count / max) * 100 }));
   });
 
+  /** Reviews today counted towards the daily goal (capped at the goal). */
+  protected readonly goalValue = computed(() => {
+    const s = this.stats();
+    return s ? Math.min(s.reviewed_today, s.daily_goal) : 0;
+  });
+  protected readonly goalPercent = computed(() => {
+    const s = this.stats();
+    return s && s.daily_goal > 0 ? (this.goalValue() / s.daily_goal) * 100 : 0;
+  });
+  protected readonly goalReached = computed(() => {
+    const s = this.stats();
+    return !!s && s.reviewed_today >= s.daily_goal;
+  });
+
   /** A short nudge that depends on whether the user has studied today. */
   protected readonly streakMessage = computed(() => {
     const s = this.stats();

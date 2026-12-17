@@ -24,6 +24,28 @@
     </div>
   </div>
 
+  <section class="goal" aria-labelledby="goal-label">
+    <div class="goal-text">
+      <span id="goal-label">
+        <strong>Today's goal:</strong> {{ s.reviewed_today }} / {{ s.daily_goal }} cards
+        @if (goalReached()) {
+          · reached 🎉
+        }
+      </span>
+      <a routerLink="/settings">Change goal</a>
+    </div>
+    <div
+      class="goal-track"
+      role="progressbar"
+      aria-labelledby="goal-label"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="s.daily_goal"
+      [attr.aria-valuenow]="goalValue()"
+    >
+      <span class="goal-bar" [class.reached]="goalReached()" [style.width.%]="goalPercent()"></span>
+    </div>
+  </section>
+
   <section class="tiles streak" aria-label="Study streak">
     <div class="tile">
       <span class="value">

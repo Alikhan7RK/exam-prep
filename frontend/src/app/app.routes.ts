@@ -9,6 +9,7 @@ import { Login } from './pages/login/login';
 import { Quiz } from './pages/quiz/quiz';
 import { Register } from './pages/register/register';
 import { Review } from './pages/review/review';
+import { Settings } from './pages/settings/settings';
 import { Study } from './pages/study/study';
 
 export const routes: Routes = [
@@ -25,6 +26,7 @@ export const routes: Routes = [
     children: [
       { path: '', component: DeckList, title: 'Decks · exam-prep' },
       { path: 'dashboard', component: Dashboard, title: 'Dashboard · exam-prep' },
+      { path: 'settings', component: Settings, title: 'Settings · exam-prep' },
       { path: 'decks/new', component: DeckCreate, title: 'New deck · exam-prep' },
       { path: 'decks/:id', component: DeckDetail, title: 'Deck · exam-prep' },
       { path: 'decks/:id/study', component: Study, title: 'Study · exam-prep' },

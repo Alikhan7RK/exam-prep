@@ -14,6 +14,7 @@ import {
   Quiz,
   ReviewSession,
   Stats,
+  UserSettings,
 } from './models';
 
 export const API_URL = 'http://localhost:8000/api';
@@ -105,5 +106,13 @@ export class ApiService {
 
   getStats(): Observable<Stats> {
     return this.http.get<Stats>(`${API_URL}/stats/`);
+  }
+
+  getSettings(): Observable<UserSettings> {
+    return this.http.get<UserSettings>(`${API_URL}/auth/settings/`);
+  }
+
+  updateSettings(changes: Partial<UserSettings>): Observable<UserSettings> {
+    return this.http.patch<UserSettings>(`${API_URL}/auth/settings/`, changes);
   }
 }

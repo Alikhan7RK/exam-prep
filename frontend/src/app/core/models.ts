@@ -84,10 +84,17 @@ export interface Stats {
   longest_streak: number;
   /** Review answers given today. */
   reviewed_today: number;
+  /** Cards the user wants to review per day. */
+  daily_goal: number;
   /** Review answers per day for the last 30 days, oldest first. */
   activity: ActivityDay[];
   /** Review answers per deck, newest deck first. */
   decks: DeckAccuracy[];
+}
+
+export interface UserSettings {
+  /** Cards the user wants to review per day (1–500). */
+  daily_goal: number;
 }
 
 export interface ActivityDay {
