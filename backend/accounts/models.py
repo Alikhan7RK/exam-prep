@@ -1,6 +1,17 @@
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+
+
+def validate_timezone(value):
+    """Accept IANA time zone names such as ``Asia/Qyzylorda``."""
+    try:
+        ZoneInfo(value)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise ValidationError(f'"{value}" is not a known time zone.') from exc
 
 
 class Profile(models.Model):
@@ -16,6 +27,12 @@ class Profile(models.Model):
         default=DEFAULT_DAILY_GOAL,
         validators=[MinValueValidator(1), MaxValueValidator(MAX_DAILY_GOAL)],
         help_text='Cards to review per day.',
+    )
+    timezone = models.CharField(
+        max_length=64,
+        blank=True,
+        validators=[validate_timezone],
+        help_text='IANA time zone that decides when a study day starts; blank means UTC.',
     )
 
     def __str__(self):

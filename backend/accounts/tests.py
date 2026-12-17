@@ -158,7 +158,7 @@ class DailyGoalTests(APITestCase):
     def test_default_goal_is_20(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.json(), {'daily_goal': 20})
+        self.assertEqual(response.json(), {'daily_goal': 20, 'timezone': ''})
 
     def test_goal_can_be_changed_and_is_used_in_stats(self):
         response = self.client.patch(self.url, {'daily_goal': 35}, format='json')
@@ -183,6 +183,40 @@ class DailyGoalTests(APITestCase):
         self.assertEqual(self.client.get(self.url).status_code, status.HTTP_401_UNAUTHORIZED)
         response = self.client.patch(self.url, {'daily_goal': 5}, format='json')
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class TimezoneSettingTests(APITestCase):
+    url = '/api/auth/settings/'
+
+    def setUp(self):
+        self.user = User.objects.create_user('alice')
+        self.client.force_authenticate(self.user)
+
+    def test_timezone_can_be_set(self):
+        response = self.client.patch(self.url, {'timezone': 'Asia/Qyzylorda'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json()['timezone'], 'Asia/Qyzylorda')
+        self.assertEqual(Profile.objects.get(user=self.user).timezone, 'Asia/Qyzylorda')
+
+    def test_setting_the_timezone_keeps_the_goal(self):
+        self.client.patch(self.url, {'daily_goal': 7}, format='json')
+        self.client.patch(self.url, {'timezone': 'Europe/Berlin'}, format='json')
+        self.assertEqual(
+            self.client.get(self.url).json(), {'daily_goal': 7, 'timezone': 'Europe/Berlin'}
+        )
+
+    def test_unknown_timezones_are_rejected(self):
+        for value in ['Mars/Olympus_Mons', 'not a zone', '../etc/passwd', 'x' * 65]:
+            response = self.client.patch(self.url, {'timezone': value}, format='json')
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, value)
+            self.assertIn('timezone', response.json())
+        self.assertEqual(Profile.for_user(self.user).timezone, '')
+
+    def test_timezone_can_be_cleared(self):
+        self.client.patch(self.url, {'timezone': 'Asia/Tokyo'}, format='json')
+        response = self.client.patch(self.url, {'timezone': ''}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(Profile.for_user(self.user).timezone, '')
 
 
 class ChangePasswordTests(AuthTestCase):
