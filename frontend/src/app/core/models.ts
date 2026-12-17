@@ -84,8 +84,17 @@ export interface Stats {
   longest_streak: number;
   /** Review answers given today. */
   reviewed_today: number;
+  /** Review answers per day for the last 30 days, oldest first. */
+  activity: ActivityDay[];
   /** Review answers per deck, newest deck first. */
   decks: DeckAccuracy[];
+}
+
+export interface ActivityDay {
+  /** YYYY-MM-DD */
+  date: string;
+  reviewed: number;
+  correct: number;
 }
 
 export interface DeckAccuracy {

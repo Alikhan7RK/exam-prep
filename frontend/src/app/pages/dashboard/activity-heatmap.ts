@@ -1,0 +1,166 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, input } from '@angular/core';
+
+import { ActivityDay } from '../../core/models';
+
+/** Lower bounds of the colour levels 1–4 (0 means no reviews that day). */
+export const LEVEL_THRESHOLDS = [1, 5, 10, 20];
+
+export function activityLevel(reviewed: number): number {
+  return LEVEL_THRESHOLDS.filter((min) => reviewed >= min).length;
+}
+
+interface Cell extends ActivityDay {
+  level: number;
+  row: number;
+  column: number;
+  label: string;
+}
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** A GitHub-style calendar of review activity: one column per week, one row per weekday. */
+@Component({
+  selector: 'app-activity-heatmap',
+  imports: [DatePipe],
+  template: `
+    <div class="heatmap" role="img" [attr.aria-label]="summary()">
+      @for (day of weekdays; track day; let i = $index) {
+        <span class="weekday" [style.grid-row]="i + 1" aria-hidden="true">
+          {{ i % 2 === 0 ? day : '' }}
+        </span>
+      }
+      @for (cell of cells(); track cell.date) {
+        <span
+          class="cell"
+          [attr.data-level]="cell.level"
+          [style.grid-row]="cell.row"
+          [style.grid-column]="cell.column"
+          [title]="cell.label"
+        ></span>
+      }
+    </div>
+    <div class="footer">
+      @if (cells().length) {
+        <span>
+          {{ cells()[0].date | date: 'MMM d' }} –
+          {{ cells()[cells().length - 1].date | date: 'MMM d' }}
+        </span>
+      }
+      <span class="legend" aria-hidden="true">
+        Less
+        @for (level of [0, 1, 2, 3, 4]; track level) {
+          <span class="cell" [attr.data-level]="level"></span>
+        }
+        More
+      </span>
+    </div>
+  `,
+  styles: `
+    .heatmap {
+      display: grid;
+      grid-template-rows: repeat(7, 16px);
+      grid-template-columns: 2.25rem;
+      grid-auto-columns: 16px;
+      grid-auto-flow: column;
+      gap: 3px;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+    .weekday {
+      grid-column: 1;
+      font-size: 0.7rem;
+      line-height: 16px;
+      color: var(--muted);
+    }
+    .cell {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--heat-0);
+    }
+    .cell[data-level='1'] {
+      background: var(--heat-1);
+    }
+    .cell[data-level='2'] {
+      background: var(--heat-2);
+    }
+    .cell[data-level='3'] {
+      background: var(--heat-3);
+    }
+    .cell[data-level='4'] {
+      background: var(--heat-4);
+    }
+    .heatmap .cell:hover {
+      outline: 2px solid var(--text);
+      outline-offset: 1px;
+    }
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+  `,
+})
+export class ActivityHeatmap {
+  /** Days in order, oldest first (as returned by /api/stats/). */
+  readonly days = input.required<ActivityDay[]>();
+
+  protected readonly weekdays = WEEKDAYS;
+
+  protected readonly cells = computed<Cell[]>(() => {
+    const days = this.days();
+    if (!days.length) return [];
+    const firstWeekday = weekday(days[0].date);
+    return days.map((day, offset) => {
+      const position = firstWeekday + offset;
+      return {
+        ...day,
+        level: activityLevel(day.reviewed),
+        row: (position % 7) + 1,
+        // Column 1 holds the weekday labels.
+        column: Math.floor(position / 7) + 2,
+        label: `${formatDay(day.date)}: ${
+          day.reviewed === 0
+            ? 'no reviews'
+            : `${day.reviewed} ${day.reviewed === 1 ? 'card' : 'cards'} reviewed, ${day.correct} correct`
+        }`,
+      };
+    });
+  });
+
+  protected readonly summary = computed(() => {
+    const days = this.days();
+    const active = days.filter((d) => d.reviewed > 0);
+    const total = active.reduce((sum, d) => sum + d.reviewed, 0);
+    return `Review activity: ${total} cards reviewed on ${active.length} of the last ${days.length} days.`;
+  });
+}
+
+/** Monday = 0 … Sunday = 6, for a YYYY-MM-DD date. */
+function weekday(date: string): number {
+  return (parseDay(date).getDay() + 6) % 7;
+}
+
+function parseDay(date: string): Date {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function formatDay(date: string): string {
+  return parseDay(date).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+}

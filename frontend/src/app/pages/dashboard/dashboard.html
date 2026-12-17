@@ -46,6 +46,12 @@
   </section>
 
   <section class="panel">
+    <h2>Activity in the last 30 days</h2>
+    <p class="caption">Each square is a day; darker means more cards reviewed.</p>
+    <app-activity-heatmap [days]="s.activity" />
+  </section>
+
+  <section class="panel">
     <h2>Reviewed cards per Leitner box</h2>
     <p class="caption">
       A correct answer moves a card up one box; a miss sends it back to box 1. New cards ({{

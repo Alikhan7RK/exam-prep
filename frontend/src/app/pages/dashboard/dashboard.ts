@@ -7,12 +7,13 @@ import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { Loading } from '../../shared/loading';
+import { ActivityHeatmap } from './activity-heatmap';
 
 const INTERVAL_DAYS: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14 };
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, Loading, ErrorMessage, EmptyState],
+  imports: [RouterLink, Loading, ErrorMessage, EmptyState, ActivityHeatmap],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -42,7 +43,7 @@ export class Dashboard implements OnInit {
     if (s.reviewed_today > 0) {
       return s.current_streak > 1
         ? `Nice, you studied ${s.current_streak} days in a row.`
-        : 'Nice, you studied today. Come back tomorrow to start a streak.';
+        : 'Nice, you studied today. Come back tomorrow to keep your streak going.';
     }
     return s.current_streak > 0
       ? `Review a card today to keep your ${s.current_streak}-day streak.`

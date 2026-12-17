@@ -1,6 +1,12 @@
 :root {
   color-scheme: light;
   --primary: #3b5bdb;
+  /* Activity heatmap: one hue, light to dark = more reviews. */
+  --heat-0: #ebedf0;
+  --heat-1: #c5d0fa;
+  --heat-2: #8ea2f2;
+  --heat-3: #5470e0;
+  --heat-4: #2f4ac0;
   --primary-dark: #2f4ac0;
   --primary-soft: #eef2ff;
   --on-primary: #fff;
@@ -26,6 +32,12 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --primary: #8ea2ff;
+  /* In dark mode more reviews = brighter. */
+  --heat-0: #262a33;
+  --heat-1: #283566;
+  --heat-2: #3b52a8;
+  --heat-3: #6680e8;
+  --heat-4: #a9b8ff;
   --primary-dark: #a9b8ff;
   --primary-soft: #262e4d;
   --on-primary: #11142a;
