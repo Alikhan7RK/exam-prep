@@ -36,4 +36,37 @@
       </div>
     </form>
   </section>
+
+  <section class="panel" aria-labelledby="password-heading">
+    <h2 id="password-heading">Change password</h2>
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="form">
+      <label>
+        Current password
+        <input type="password" formControlName="current" autocomplete="current-password" />
+      </label>
+      <label>
+        New password
+        <input type="password" formControlName="next" autocomplete="new-password" />
+      </label>
+      <label>
+        Repeat new password
+        <input type="password" formControlName="confirm" autocomplete="new-password" />
+      </label>
+      @if (passwordErrors().length) {
+        <ul class="error" role="alert">
+          @for (message of passwordErrors(); track message) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      }
+      <div class="actions">
+        <button type="submit" [disabled]="savingPassword()">
+          {{ savingPassword() ? 'Changing…' : 'Change password' }}
+        </button>
+        @if (passwordChanged()) {
+          <span class="saved" role="status">Password changed ✓</span>
+        }
+      </div>
+    </form>
+  </section>
 }

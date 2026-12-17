@@ -4,6 +4,11 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ApiService } from '../../core/api.service';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+
+interface PasswordErrors {
+  current_password?: string[];
+  new_password?: string[];
+}
 import { Loading } from '../../shared/loading';
 
 export const MAX_DAILY_GOAL = 500;
@@ -30,6 +35,15 @@ export class Settings implements OnInit {
   protected readonly savingGoal = signal(false);
   protected readonly goalError = signal('');
   protected readonly goalSaved = signal(false);
+
+  protected readonly passwordForm = new FormGroup({
+    current: new FormControl('', { nonNullable: true }),
+    next: new FormControl('', { nonNullable: true }),
+    confirm: new FormControl('', { nonNullable: true }),
+  });
+  protected readonly savingPassword = signal(false);
+  protected readonly passwordErrors = signal<string[]>([]);
+  protected readonly passwordChanged = signal(false);
 
   ngOnInit(): void {
     this.load();
@@ -69,6 +83,38 @@ export class Settings implements OnInit {
         this.savingGoal.set(false);
         this.goalError.set(
           err.error?.daily_goal?.[0] ?? httpErrorMessage(err, 'Could not save your goal.'),
+        );
+      },
+    });
+  }
+
+  protected changePassword(): void {
+    this.passwordChanged.set(false);
+    const { current, next, confirm } = this.passwordForm.getRawValue();
+    if (!current || !next) {
+      this.passwordErrors.set(['Enter your current password and a new one.']);
+      return;
+    }
+    if (next !== confirm) {
+      this.passwordErrors.set(['The new passwords do not match.']);
+      return;
+    }
+    this.savingPassword.set(true);
+    this.passwordErrors.set([]);
+    this.api.changePassword(current, next).subscribe({
+      next: () => {
+        this.savingPassword.set(false);
+        this.passwordChanged.set(true);
+        this.passwordForm.reset();
+      },
+      error: (err) => {
+        this.savingPassword.set(false);
+        const body = (err.error ?? {}) as PasswordErrors;
+        const messages = [...(body.current_password ?? []), ...(body.new_password ?? [])];
+        this.passwordErrors.set(
+          messages.length
+            ? messages
+            : [httpErrorMessage(err, 'Could not change your password. Please try again.')],
         );
       },
     });

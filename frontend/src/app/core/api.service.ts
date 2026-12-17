@@ -115,4 +115,11 @@ export class ApiService {
   updateSettings(changes: Partial<UserSettings>): Observable<UserSettings> {
     return this.http.patch<UserSettings>(`${API_URL}/auth/settings/`, changes);
   }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(`${API_URL}/auth/password/`, {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+  }
 }
