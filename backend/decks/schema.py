@@ -73,6 +73,12 @@ class DeckAccuracySerializer(serializers.Serializer):
     )
 
 
+class ActivityDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    reviewed = serializers.IntegerField()
+    correct = serializers.IntegerField()
+
+
 class StatsResponseSerializer(serializers.Serializer):
     total_decks = serializers.IntegerField()
     total_cards = serializers.IntegerField()
@@ -86,6 +92,9 @@ class StatsResponseSerializer(serializers.Serializer):
     )
     longest_streak = serializers.IntegerField(help_text='Longest run of study days ever.')
     reviewed_today = serializers.IntegerField(help_text='Review answers given today.')
+    activity = ActivityDaySerializer(
+        many=True, help_text='Review answers per day for the last 30 days, oldest first.'
+    )
     decks = DeckAccuracySerializer(
         many=True, help_text='Review answers per deck, newest deck first.'
     )

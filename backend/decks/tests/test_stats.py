@@ -52,6 +52,10 @@ class StatsApiTests(APITestCase):
                 'current_streak': 0,
                 'longest_streak': 0,
                 'reviewed_today': 0,
+                'activity': [
+                    {'date': (TODAY - timedelta(days=n)).isoformat(), 'reviewed': 0, 'correct': 0}
+                    for n in range(29, -1, -1)
+                ],
                 'decks': [
                     {'deck': self.second.pk, 'title': 'Second', 'correct': 0, 'wrong': 0,
                      'accuracy': None},

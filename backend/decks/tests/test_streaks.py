@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
 from decks.models import Card, Deck, StudySession
-from decks.streaks import reviewed_on, study_streaks
+from decks.streaks import recent_activity, reviewed_on, study_streaks
 
 User = get_user_model()
 TODAY = date(2026, 12, 17)
@@ -63,6 +63,18 @@ class StreakTests(APITestCase):
         StudySession.objects.create(user=bob, date=TODAY, cards_reviewed=5)
         self.assertEqual(self.streaks(), (0, 0))
         self.assertEqual(reviewed_on(self.user, TODAY), 0)
+
+    def test_activity_covers_the_last_30_days_including_days_off(self):
+        self.study(0, reviewed=7)
+        self.study(29, reviewed=2)
+        self.study(30, reviewed=9)  # 31 days ago: too old
+        activity = recent_activity(self.user, today=TODAY)
+        self.assertEqual(len(activity), 30)
+        self.assertEqual(activity[0], {'date': days_ago(29).isoformat(), 'reviewed': 2,
+                                       'correct': 1})
+        self.assertEqual(activity[-1]['date'], TODAY.isoformat())
+        self.assertEqual(activity[-1]['reviewed'], 7)
+        self.assertEqual(sum(day['reviewed'] for day in activity), 9)
 
     def test_reviewed_today(self):
         self.study(0, reviewed=7)

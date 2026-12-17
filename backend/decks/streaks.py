@@ -41,3 +41,26 @@ def reviewed_on(user, day=None):
     day = day or timezone.localdate()
     session = StudySession.objects.filter(user=user, date=day).first()
     return session.cards_reviewed if session else 0
+
+
+ACTIVITY_DAYS = 30
+
+
+def recent_activity(user, days=ACTIVITY_DAYS, today=None):
+    """One entry per day for the last ``days`` days (oldest first), including days off."""
+    today = today or timezone.localdate()
+    start = today - timedelta(days=days - 1)
+    sessions = {
+        s.date: s
+        for s in StudySession.objects.filter(user=user, date__gte=start, date__lte=today)
+    }
+    activity = []
+    for offset in range(days):
+        day = start + timedelta(days=offset)
+        session = sessions.get(day)
+        activity.append({
+            'date': day.isoformat(),
+            'reviewed': session.cards_reviewed if session else 0,
+            'correct': session.correct if session else 0,
+        })
+    return activity

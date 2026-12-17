@@ -30,7 +30,7 @@ from .serializers import (
     DeckSerializer,
     ReviewCardSerializer,
 )
-from .streaks import reviewed_on, study_streaks
+from .streaks import recent_activity, reviewed_on, study_streaks
 from .transfer import (
     MAX_TITLE_LENGTH,
     deck_from_dict,
@@ -291,6 +291,7 @@ class StatsView(APIView):
             'current_streak': current_streak,
             'longest_streak': longest_streak,
             'reviewed_today': reviewed_on(user),
+            'activity': recent_activity(user),
             'decks': [
                 {
                     'deck': deck.pk,
