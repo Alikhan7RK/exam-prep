@@ -31,13 +31,11 @@ test('export a deck as JSON and CSV, then import it again', async ({ page }) => 
 
   // Importing the JSON file creates a copy of the deck and opens it.
   await page.getByRole('link', { name: 'Decks', exact: true }).click();
-  await page
-    .getByLabel('Import a deck from a JSON or CSV file')
-    .setInputFiles({
-      name: 'export-me.json',
-      mimeType: 'application/json',
-      buffer: readFileSync(jsonPath),
-    });
+  await page.getByLabel('Import a deck from a JSON or CSV file').setInputFiles({
+    name: 'export-me.json',
+    mimeType: 'application/json',
+    buffer: readFileSync(jsonPath),
+  });
   await expect(page.getByRole('heading', { level: 1, name: 'Export Me' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '2 cards' })).toBeVisible();
   await expect(page.locator('ol.cards > li').nth(1)).toContainText('Omega');
@@ -45,12 +43,10 @@ test('export a deck as JSON and CSV, then import it again', async ({ page }) => 
   // Both decks are listed now; a bad file shows an error.
   await page.getByRole('link', { name: 'Decks', exact: true }).click();
   await expect(page.getByRole('link', { name: /Export Me/ })).toHaveCount(2);
-  await page
-    .getByLabel('Import a deck from a JSON or CSV file')
-    .setInputFiles({
-      name: 'bad.csv',
-      mimeType: 'text/csv',
-      buffer: Buffer.from('front,back\nq,a\n'),
-    });
+  await page.getByLabel('Import a deck from a JSON or CSV file').setInputFiles({
+    name: 'bad.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('front,back\nq,a\n'),
+  });
   await expect(page.getByRole('alert')).toContainText('"question" and "answer" columns');
 });
