@@ -1,7 +1,8 @@
 from rest_framework import generics, permissions
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from .serializers import RegisterSerializer, UserSerializer
+from .models import Profile
+from .serializers import RegisterSerializer, SettingsSerializer, UserSerializer
 from .throttling import AuthRateThrottle
 
 
@@ -33,3 +34,14 @@ class MeView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class SettingsView(generics.RetrieveUpdateAPIView):
+    """The current user's study settings, such as the daily review goal."""
+
+    serializer_class = SettingsSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ['get', 'patch', 'put', 'head', 'options']
+
+    def get_object(self):
+        return Profile.for_user(self.request.user)

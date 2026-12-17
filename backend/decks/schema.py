@@ -92,6 +92,7 @@ class StatsResponseSerializer(serializers.Serializer):
     )
     longest_streak = serializers.IntegerField(help_text='Longest run of study days ever.')
     reviewed_today = serializers.IntegerField(help_text='Review answers given today.')
+    daily_goal = serializers.IntegerField(help_text='Cards the user wants to review per day.')
     activity = ActivityDaySerializer(
         many=True, help_text='Review answers per day for the last 30 days, oldest first.'
     )

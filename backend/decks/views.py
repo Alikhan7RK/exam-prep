@@ -6,6 +6,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.models import Profile
+
 from .leitner import due_cards, progress_by_card, record_answer
 from .models import Card, CardProgress, Deck
 from .pagination import DeckPagination
@@ -291,6 +293,7 @@ class StatsView(APIView):
             'current_streak': current_streak,
             'longest_streak': longest_streak,
             'reviewed_today': reviewed_on(user),
+            'daily_goal': Profile.for_user(user).daily_goal,
             'activity': recent_activity(user),
             'decks': [
                 {

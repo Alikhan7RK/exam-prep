@@ -3,6 +3,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
+from .models import Profile
+
 User = get_user_model()
 
 
@@ -29,3 +31,9 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'username', 'email']
+
+
+class SettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Profile
+        fields = ['daily_goal']

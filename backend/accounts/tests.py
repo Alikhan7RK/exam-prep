@@ -6,6 +6,8 @@ from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from accounts.models import Profile
+
 User = get_user_model()
 PASSWORD = 'Correct-Horse-42'
 
@@ -139,3 +141,40 @@ class ThrottleTests(AuthTestCase):
     def test_throttling_can_be_turned_off(self):
         for _ in range(5):
             self.assertEqual(self.login().status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class DailyGoalTests(APITestCase):
+    url = '/api/auth/settings/'
+
+    def setUp(self):
+        self.user = User.objects.create_user('alice')
+        self.client.force_authenticate(self.user)
+
+    def test_default_goal_is_20(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json(), {'daily_goal': 20})
+
+    def test_goal_can_be_changed_and_is_used_in_stats(self):
+        response = self.client.patch(self.url, {'daily_goal': 35}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(Profile.objects.get(user=self.user).daily_goal, 35)
+        self.assertEqual(self.client.get('/api/stats/').json()['daily_goal'], 35)
+
+    def test_goal_must_be_between_1_and_500(self):
+        for goal in [0, -5, 501, 'many', None]:
+            response = self.client.patch(self.url, {'daily_goal': goal}, format='json')
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, goal)
+        self.assertEqual(self.client.get(self.url).json()['daily_goal'], 20)
+
+    def test_goals_are_per_user(self):
+        self.client.patch(self.url, {'daily_goal': 50}, format='json')
+        bob = User.objects.create_user('bob')
+        self.client.force_authenticate(bob)
+        self.assertEqual(self.client.get(self.url).json()['daily_goal'], 20)
+
+    def test_settings_require_authentication(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(self.url).status_code, status.HTTP_401_UNAUTHORIZED)
+        response = self.client.patch(self.url, {'daily_goal': 5}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
