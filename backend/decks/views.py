@@ -223,7 +223,8 @@ class DeckViewSet(viewsets.ModelViewSet):
     def review(self, request, pk=None):
         """Cards in this deck that are due for Leitner review today."""
         deck = self.get_object()
-        cards = list(due_cards(request.user, deck))
+        today = Profile.for_user(request.user).today()
+        cards = list(due_cards(request.user, deck, today=today))
         serializer = ReviewCardSerializer(
             cards, many=True, context={'progress': progress_by_card(request.user, cards)}
         )
@@ -245,7 +246,12 @@ class CardViewSet(viewsets.ModelViewSet):
         card = self.get_object()
         serializer = AnswerSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        progress = record_answer(request.user, card, serializer.validated_data['correct'])
+        progress = record_answer(
+            request.user,
+            card,
+            serializer.validated_data['correct'],
+            today=Profile.for_user(request.user).today(),
+        )
         return Response(CardProgressSerializer(progress).data)
 
 
@@ -268,6 +274,8 @@ class StatsView(APIView):
     @stats_schema
     def get(self, request):
         user = request.user
+        profile = Profile.for_user(user)
+        today = profile.today()  # study days follow the user's own time zone
         cards = Card.objects.filter(deck__owner=user)
         boxes = {str(box): 0 for box in range(CardProgress.MIN_BOX, CardProgress.MAX_BOX + 1)}
         per_box = (
@@ -278,7 +286,7 @@ class StatsView(APIView):
         for row in per_box:
             boxes[str(row['box'])] = row['count']
         total_cards = cards.count()
-        current_streak, longest_streak = study_streaks(user)
+        current_streak, longest_streak = study_streaks(user, today=today)
         answers = Q(cards__progress__user=user)
         decks = Deck.objects.filter(owner=user).annotate(
             correct=Sum('cards__progress__correct_count', filter=answers, default=0),
@@ -287,14 +295,14 @@ class StatsView(APIView):
         return Response({
             'total_decks': Deck.objects.filter(owner=user).count(),
             'total_cards': total_cards,
-            'due_today': due_cards(user).count(),
+            'due_today': due_cards(user, today=today).count(),
             'new_cards': total_cards - sum(boxes.values()),
             'cards_per_box': boxes,
             'current_streak': current_streak,
             'longest_streak': longest_streak,
-            'reviewed_today': reviewed_on(user),
-            'daily_goal': Profile.for_user(user).daily_goal,
-            'activity': recent_activity(user),
+            'reviewed_today': reviewed_on(user, today),
+            'daily_goal': profile.daily_goal,
+            'activity': recent_activity(user, today=today),
             'decks': [
                 {
                     'deck': deck.pk,

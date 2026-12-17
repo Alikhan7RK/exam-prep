@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone as django_timezone
 
 
 def validate_timezone(value):
@@ -37,6 +38,12 @@ class Profile(models.Model):
 
     def __str__(self):
         return f'{self.user} · goal {self.daily_goal}/day'
+
+    def today(self):
+        """The current date in the user's time zone (the server's, UTC, if none is set)."""
+        if not self.timezone:
+            return django_timezone.localdate()
+        return django_timezone.localdate(timezone=ZoneInfo(self.timezone))
 
     @classmethod
     def for_user(cls, user):
