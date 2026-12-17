@@ -12,12 +12,19 @@ from drf_spectacular.utils import (
 )
 from rest_framework import serializers
 
-from .serializers import CardProgressSerializer, CardSerializer, DeckSerializer, ReviewCardSerializer
+from .serializers import (
+    CardProgressSerializer,
+    CardSerializer,
+    DeckSerializer,
+    ReviewCardSerializer,
+)
 
 
 class GenerateRequestSerializer(serializers.Serializer):
     notes = serializers.CharField(required=False, help_text='Pasted notes, one card per line.')
-    file = serializers.FileField(required=False, help_text='A .txt, .md or .pdf file instead of notes.')
+    file = serializers.FileField(
+        required=False, help_text='A .txt, .md or .pdf file instead of notes.'
+    )
 
 
 class GenerateResponseSerializer(serializers.Serializer):
@@ -74,7 +81,9 @@ class StatsResponseSerializer(serializers.Serializer):
     cards_per_box = serializers.DictField(
         child=serializers.IntegerField(), help_text='Reviewed cards per Leitner box, keyed "1"-"5".'
     )
-    decks = DeckAccuracySerializer(many=True, help_text='Review answers per deck, newest deck first.')
+    decks = DeckAccuracySerializer(
+        many=True, help_text='Review answers per deck, newest deck first.'
+    )
 
 
 class AnswerRequestSerializer(serializers.Serializer):

@@ -1,0 +1,23 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*/migrations/*", ".venv"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # import sorting
+    "B",    # bugbear
+    "UP",   # pyupgrade
+    "DJ",   # Django
+    "C4",   # comprehensions
+    "SIM",  # simplifications
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["accounts", "config", "decks"]
+
+[tool.ruff.format]
+quote-style = "single"

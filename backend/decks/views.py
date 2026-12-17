@@ -1,24 +1,16 @@
 from django.db import transaction
-from django.http import HttpResponse, JsonResponse
 from django.db.models import Count, Q, Sum
+from django.http import HttpResponse, JsonResponse
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Card, CardProgress, Deck
 from .leitner import due_cards, progress_by_card, record_answer
+from .models import Card, CardProgress, Deck
 from .pagination import DeckPagination
 from .parser import parse_notes, read_notes_file
 from .quiz import build_quiz
-from .transfer import (
-    MAX_TITLE_LENGTH,
-    deck_from_dict,
-    deck_to_csv,
-    deck_to_dict,
-    export_filename,
-    read_import_file,
-)
 from .schema import (
     answer_schema,
     cards_schema,
@@ -38,7 +30,14 @@ from .serializers import (
     DeckSerializer,
     ReviewCardSerializer,
 )
-
+from .transfer import (
+    MAX_TITLE_LENGTH,
+    deck_from_dict,
+    deck_to_csv,
+    deck_to_dict,
+    export_filename,
+    read_import_file,
+)
 
 DEFAULT_QUIZ_SIZE = 10
 MAX_QUIZ_SIZE = 50
@@ -87,7 +86,9 @@ class DeckViewSet(viewsets.ModelViewSet):
             notes = request.data.get('notes', '')
         if not isinstance(notes, str) or not notes.strip():
             return Response(
-                {'notes': ['Paste some notes or upload a .txt, .md or .pdf file to generate cards from.']},
+                {'notes': [
+                    'Paste some notes or upload a .txt, .md or .pdf file to generate cards from.'
+                ]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

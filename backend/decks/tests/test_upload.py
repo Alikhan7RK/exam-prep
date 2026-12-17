@@ -82,7 +82,12 @@ class GenerateFromFileTests(APITestCase):
         self.assertIn('notes', response.json())
 
     def test_pdf_file_creates_cards(self):
-        pdf = make_pdf(['Lecture 4', 'Enzyme - biological catalyst', 'Q: What speeds up reactions?', 'A: Catalysts'])
+        pdf = make_pdf([
+            'Lecture 4',
+            'Enzyme - biological catalyst',
+            'Q: What speeds up reactions?',
+            'A: Catalysts',
+        ])
         response = self.upload('lecture.pdf', pdf)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.content)
         pairs = list(self.deck.cards.values_list('question', 'answer'))
