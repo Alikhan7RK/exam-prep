@@ -150,6 +150,7 @@ REST_FRAMEWORK = {
         'auth_login': os.environ.get('AUTH_LOGIN_RATE', '10/minute'),
         'auth_register': os.environ.get('AUTH_REGISTER_RATE', '20/hour'),
         'auth_refresh': os.environ.get('AUTH_REFRESH_RATE', '30/minute'),
+        'auth_password': os.environ.get('AUTH_PASSWORD_RATE', '10/minute'),
     },
 }
 

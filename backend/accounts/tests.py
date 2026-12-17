@@ -84,7 +84,12 @@ class TokenTests(AuthTestCase):
         self.assertEqual(self.client.get('/api/auth/me/').status_code, status.HTTP_401_UNAUTHORIZED)
 
 
-LOW_RATES = {'auth_login': '3/minute', 'auth_register': '2/hour', 'auth_refresh': '3/minute'}
+LOW_RATES = {
+    'auth_login': '3/minute',
+    'auth_register': '2/hour',
+    'auth_refresh': '3/minute',
+    'auth_password': '2/minute',
+}
 
 
 @mock.patch('rest_framework.throttling.ScopedRateThrottle.THROTTLE_RATES', LOW_RATES)
@@ -178,3 +183,58 @@ class DailyGoalTests(APITestCase):
         self.assertEqual(self.client.get(self.url).status_code, status.HTTP_401_UNAUTHORIZED)
         response = self.client.patch(self.url, {'daily_goal': 5}, format='json')
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class ChangePasswordTests(AuthTestCase):
+    url = '/api/auth/password/'
+    NEW = 'Battery-Staple-77'
+
+    def setUp(self):
+        super().setUp()
+        self.user = User.objects.create_user('alice', password=PASSWORD)
+        self.client.force_authenticate(self.user)
+
+    def change(self, current, new):
+        return self.client.post(
+            self.url, {'current_password': current, 'new_password': new}, format='json'
+        )
+
+    def can_log_in(self, password):
+        self.client.force_authenticate(None)
+        response = self.client.post(
+            '/api/auth/login/', {'username': 'alice', 'password': password}, format='json'
+        )
+        return response.status_code == status.HTTP_200_OK
+
+    def test_change_password(self):
+        response = self.change(PASSWORD, self.NEW)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertTrue(self.can_log_in(self.NEW))
+        self.assertFalse(self.can_log_in(PASSWORD))
+
+    def test_wrong_current_password_is_rejected(self):
+        response = self.change('not-it', self.NEW)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('current_password', response.json())
+        self.assertTrue(self.can_log_in(PASSWORD))
+
+    def test_weak_or_unchanged_new_password_is_rejected(self):
+        for new in ['123', 'password', 'alice', PASSWORD]:
+            response = self.change(PASSWORD, new)
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, new)
+            self.assertIn('new_password', response.json())
+        self.assertTrue(self.can_log_in(PASSWORD))
+
+    def test_both_fields_are_required(self):
+        response = self.client.post(self.url, {}, format='json')
+        self.assertEqual(set(response.json()), {'current_password', 'new_password'})
+
+    def test_requires_authentication(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.change(PASSWORD, self.NEW).status_code, 401)
+
+    @mock.patch('rest_framework.throttling.ScopedRateThrottle.THROTTLE_RATES', LOW_RATES)
+    def test_attempts_are_rate_limited(self):
+        for _ in range(2):
+            self.assertEqual(self.change('wrong', self.NEW).status_code, 400)
+        self.assertEqual(self.change('wrong', self.NEW).status_code, 429)

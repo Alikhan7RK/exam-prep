@@ -1,8 +1,15 @@
-from rest_framework import generics, permissions
+from drf_spectacular.utils import OpenApiResponse, extend_schema
+from rest_framework import generics, permissions, status
+from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .models import Profile
-from .serializers import RegisterSerializer, SettingsSerializer, UserSerializer
+from .serializers import (
+    ChangePasswordSerializer,
+    RegisterSerializer,
+    SettingsSerializer,
+    UserSerializer,
+)
 from .throttling import AuthRateThrottle
 
 
@@ -45,3 +52,19 @@ class SettingsView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return Profile.for_user(self.request.user)
+
+
+class ChangePasswordView(generics.GenericAPIView):
+    """Change the current user's password; the current password is required."""
+
+    serializer_class = ChangePasswordSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+    throttle_scope = 'auth_password'
+
+    @extend_schema(responses={204: OpenApiResponse(description='Password changed.')})
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
