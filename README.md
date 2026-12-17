@@ -2,6 +2,7 @@
 
 [![Backend tests](https://github.com/Alikhan7RK/exam-prep/actions/workflows/backend.yml/badge.svg)](https://github.com/Alikhan7RK/exam-prep/actions/workflows/backend.yml)
 [![Frontend build](https://github.com/Alikhan7RK/exam-prep/actions/workflows/frontend.yml/badge.svg)](https://github.com/Alikhan7RK/exam-prep/actions/workflows/frontend.yml)
+![Backend coverage](https://img.shields.io/badge/backend%20coverage-98%25-brightgreen)
 
 Paste your lecture notes, get flashcards and a quiz.
 
@@ -97,6 +98,16 @@ python manage.py runserver
 ```
 
 Run the tests with `python manage.py test`.
+
+Coverage (backend code, tests and migrations excluded) is 98% as of 2026-12-17.
+CI fails if it drops below 95% and writes the full table to the run summary.
+To see it locally:
+
+```bash
+pip install -r requirements-dev.txt
+coverage run manage.py test
+coverage report        # or: coverage html, then open htmlcov/index.html
+```
 
 Optional environment variables:
 

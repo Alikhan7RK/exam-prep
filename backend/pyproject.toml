@@ -21,3 +21,12 @@ known-first-party = ["accounts", "config", "decks"]
 
 [tool.ruff.format]
 quote-style = "single"
+
+[tool.coverage.run]
+source = ["."]
+omit = [".venv/*", "*/migrations/*", "*/tests/*", "*/tests.py", "manage.py", "config/asgi.py", "config/wsgi.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+precision = 1
