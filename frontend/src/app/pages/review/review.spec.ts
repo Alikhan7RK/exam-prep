@@ -1,0 +1,137 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Observable, of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+
+import { ApiService } from '../../core/api.service';
+import { CardProgress, ReviewCard, ReviewSession } from '../../core/models';
+import { Review } from './review';
+
+const card = (id: number, question: string, answer: string): ReviewCard => ({
+  id,
+  deck: 1,
+  question,
+  answer,
+  hint: '',
+  box: null,
+  next_review: null,
+});
+
+describe('Review', () => {
+  let fixture: ComponentFixture<Review>;
+  let api: {
+    getReview: ReturnType<typeof vi.fn<(id: number) => Observable<ReviewSession>>>;
+    answerCard: ReturnType<
+      typeof vi.fn<(id: number, correct: boolean) => Observable<CardProgress>>
+    >;
+  };
+
+  const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+  const button = (label: RegExp) =>
+    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find((b) =>
+      label.test(b.textContent ?? ''),
+    );
+
+  async function render(cards: ReviewCard[]): Promise<void> {
+    api.getReview.mockReturnValue(of({ deck: 1, due_count: cards.length, cards }));
+    fixture = TestBed.createComponent(Review);
+    fixture.componentRef.setInput('id', '1');
+    await fixture.whenStable();
+  }
+
+  async function press(key: string): Promise<void> {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    await fixture.whenStable();
+  }
+
+  beforeEach(() => {
+    api = {
+      getReview: vi.fn(),
+      answerCard: vi.fn((id: number, correct: boolean) =>
+        of({ card: id, box: correct ? 2 : 1, next_review: '2026-12-20' }),
+      ),
+    };
+    TestBed.configureTestingModule({
+      imports: [Review],
+      providers: [provideRouter([]), { provide: ApiService, useValue: api }],
+    });
+  });
+
+  it('loads the due cards of the deck from the route id', async () => {
+    await render([card(1, 'France', 'Paris')]);
+    expect(api.getReview).toHaveBeenCalledWith(1);
+    expect(text()).toContain('Card 1 of 1');
+    expect(text()).toContain('New card');
+    expect(text()).toContain('France');
+    expect(text()).not.toContain('Paris');
+  });
+
+  it('shows the empty state when nothing is due', async () => {
+    await render([]);
+    expect(text()).toContain('All caught up');
+    expect(text()).toContain('No cards are due today.');
+  });
+
+  it('reveals the answer, records answers and shows the summary', async () => {
+    await render([card(1, 'France', 'Paris'), card(2, 'Japan', 'Tokyo')]);
+
+    button(/Show answer/)!.click();
+    await fixture.whenStable();
+    expect(text()).toContain('Paris');
+
+    button(/I knew it/)!.click();
+    await fixture.whenStable();
+    expect(api.answerCard).toHaveBeenCalledWith(1, true);
+    expect(text()).toContain('Card 2 of 2');
+    expect(text()).toContain('Last card → box 2');
+
+    button(/Show answer/)!.click();
+    await fixture.whenStable();
+    button(/I didn't/)!.click();
+    await fixture.whenStable();
+    expect(api.answerCard).toHaveBeenCalledWith(2, false);
+    expect(text()).toContain('1 / 2');
+    expect(text()).toContain('You knew 1 and missed 1.');
+  });
+
+  it('supports Space, 1 and 2 as keyboard shortcuts', async () => {
+    await render([card(1, 'France', 'Paris'), card(2, 'Japan', 'Tokyo')]);
+
+    await press('2'); // ignored until the answer is shown
+    expect(api.answerCard).not.toHaveBeenCalled();
+
+    await press(' ');
+    expect(text()).toContain('Paris');
+    await press('2');
+    expect(api.answerCard).toHaveBeenLastCalledWith(1, true);
+
+    await press(' ');
+    await press('1');
+    expect(api.answerCard).toHaveBeenLastCalledWith(2, false);
+  });
+
+  it('keeps the card and shows an error when saving an answer fails', async () => {
+    api.answerCard.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 500, statusText: 'Server Error' })),
+    );
+    await render([card(1, 'France', 'Paris')]);
+    button(/Show answer/)!.click();
+    await fixture.whenStable();
+    button(/I knew it/)!.click();
+    await fixture.whenStable();
+
+    expect(text()).toContain('Card 1 of 1');
+    expect(text()).toContain('Could not save your answer');
+    expect(button(/I knew it/)!.disabled).toBe(false);
+  });
+
+  it('shows an error with retry when loading fails', async () => {
+    api.getReview.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Unknown Error' })),
+    );
+    fixture = TestBed.createComponent(Review);
+    fixture.componentRef.setInput('id', '1');
+    await fixture.whenStable();
+    expect(button(/Try again|Retry/)).toBeTruthy();
+  });
+});
