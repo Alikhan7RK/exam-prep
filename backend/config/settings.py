@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 import os
+import warnings
 from datetime import timedelta
 from pathlib import Path
 
@@ -145,6 +146,8 @@ STORAGES = {
 }
 # Without collectstatic (tests, local development) fall back to the plain file names.
 WHITENOISE_MANIFEST_STRICT = False
+# ...and don't warn that STATIC_ROOT does not exist yet; runserver serves static files itself.
+warnings.filterwarnings('ignore', message=r'No directory at: .*staticfiles', category=UserWarning)
 
 
 # CORS: the frontend origins allowed to call the API (the Angular dev server by default).
