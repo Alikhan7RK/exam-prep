@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { environment } from '../../environments/environment';
+
 import {
   Card,
   CardProgress,
@@ -17,7 +19,7 @@ import {
   UserSettings,
 } from './models';
 
-export const API_URL = 'http://localhost:8000/api';
+export const API_URL = environment.apiUrl;
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
