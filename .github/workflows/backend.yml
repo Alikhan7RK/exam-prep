@@ -22,6 +22,14 @@ jobs:
           cache-dependency-path: backend/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: python manage.py check
+      - name: Deployment checks with production settings
+        env:
+          DJANGO_DEBUG: '0'
+          DJANGO_ALLOWED_HOSTS: exam-prep.example.com
+        run: |
+          # A fresh random key, so the check sees a strong one (nothing secret is stored).
+          export DJANGO_SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key as k; print(k())')"
+          python manage.py check --deploy --fail-level WARNING
       - name: Run tests with coverage
         run: coverage run manage.py test
       - name: Coverage report
