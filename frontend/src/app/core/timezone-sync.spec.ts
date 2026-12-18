@@ -4,8 +4,9 @@ import { of, throwError } from 'rxjs';
 
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
+import { browserTimeZone } from './browser-time-zone';
 import { UserSettings } from './models';
-import { TimezoneSync, browserTimeZone } from './timezone-sync';
+import { TimezoneSync } from './timezone-sync';
 
 describe('TimezoneSync', () => {
   let api: { getSettings: ReturnType<typeof vi.fn>; updateSettings: ReturnType<typeof vi.fn> };

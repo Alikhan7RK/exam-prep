@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, map, switchMap, tap } from 'rxjs';
 
 import { API_URL } from './api.service';
+import { browserTimeZone } from './browser-time-zone';
 
 interface TokenPair {
   access: string;
@@ -41,8 +42,10 @@ export class AuthService {
   }
 
   register(data: RegisterData): Observable<void> {
+    // The browser's time zone decides when the new user's study days start.
+    const timezone = browserTimeZone();
     return this.http
-      .post(`${API_URL}/auth/register/`, data)
+      .post(`${API_URL}/auth/register/`, timezone ? { ...data, timezone } : data)
       .pipe(switchMap(() => this.login(data.username, data.password)));
   }
 

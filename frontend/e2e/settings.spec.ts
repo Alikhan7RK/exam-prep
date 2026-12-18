@@ -60,12 +60,8 @@ test.describe('time zone', () => {
   test.use({ timezoneId: 'Asia/Tokyo' });
 
   test('defaults to the browser time zone and can be changed', async ({ page }) => {
-    // The app saves the browser's zone for a new user right after sign-up.
-    const saved = page.waitForResponse(
-      (r) => r.url().includes('/auth/settings/') && r.request().method() === 'PATCH',
-    );
+    // Signing up sends the browser's time zone along with the new account.
     await register(page);
-    await saved;
     await page.getByRole('link', { name: 'Settings' }).click();
     const zone = page.getByRole('combobox', { name: 'Time zone' });
     await formReady(zone);

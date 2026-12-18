@@ -2,7 +2,7 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ApiService } from '../../core/api.service';
-import { browserTimeZone } from '../../core/timezone-sync';
+import { browserTimeZone } from '../../core/browser-time-zone';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 

@@ -2,15 +2,7 @@ import { Injectable, effect, inject, untracked } from '@angular/core';
 
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
-
-/** The browser's IANA time zone, such as "Asia/Qyzylorda", or '' if it is unknown. */
-export function browserTimeZone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
-  } catch {
-    return '';
-  }
-}
+import { browserTimeZone } from './browser-time-zone';
 
 /**
  * Gives a signed-in user without a saved time zone the browser's one, so their

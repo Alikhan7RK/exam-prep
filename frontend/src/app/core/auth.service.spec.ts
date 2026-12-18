@@ -25,7 +25,10 @@ describe('AuthService', () => {
   }
 
   beforeEach(() => localStorage.clear());
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
 
   it('starts logged out when nothing is stored', () => {
     setup();
@@ -73,12 +76,19 @@ describe('AuthService', () => {
     expect(localStorage.getItem('exam-prep.access')).toBeNull();
   });
 
-  it('registers and then logs in with the same credentials', () => {
+  it('registers with the browser time zone and then logs in with the same credentials', () => {
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
+      timeZone: 'Asia/Qyzylorda',
+    } as Intl.ResolvedDateTimeFormatOptions);
     setup();
     auth.register({ username: 'bob', password: 'pw12345678' }).subscribe();
 
     const register = http.expectOne(`${API_URL}/auth/register/`);
-    expect(register.request.body).toEqual({ username: 'bob', password: 'pw12345678' });
+    expect(register.request.body).toEqual({
+      username: 'bob',
+      password: 'pw12345678',
+      timezone: 'Asia/Qyzylorda',
+    });
     register.flush({ id: 1, username: 'bob' }, { status: 201, statusText: 'Created' });
 
     const login = http.expectOne(`${API_URL}/auth/login/`);
