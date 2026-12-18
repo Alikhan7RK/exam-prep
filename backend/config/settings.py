@@ -16,7 +16,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from .env import env_bool, env_list, secret_key
+from .env import database, env_bool, env_list, secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -89,13 +89,9 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        # DJANGO_DB_NAME lets the E2E tests use a throwaway database.
-        'NAME': os.environ.get('DJANGO_DB_NAME', BASE_DIR / 'db.sqlite3'),
-    }
-}
+# DATABASE_URL (e.g. postgres://user:password@host:5432/exam_prep) selects PostgreSQL;
+# without it the app uses SQLite in backend/db.sqlite3.
+DATABASES = {'default': database(BASE_DIR)}
 
 
 # Password validation

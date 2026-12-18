@@ -6,7 +6,7 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
-from config.env import DEV_SECRET_KEY, env_bool, env_list, secret_key
+from config.env import DEV_SECRET_KEY, database, env_bool, env_list, secret_key
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -63,3 +63,29 @@ class SecretKeyTests(SimpleTestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('DJANGO_SECRET_KEY must be set', result.stderr)
+
+
+class DatabaseTests(SimpleTestCase):
+    def test_sqlite_by_default(self):
+        db = database(BACKEND_DIR, {})
+        self.assertEqual(db['ENGINE'], 'django.db.backends.sqlite3')
+        self.assertEqual(db['NAME'], BACKEND_DIR / 'db.sqlite3')
+
+    def test_sqlite_file_can_be_chosen(self):
+        db = database(BACKEND_DIR, {'DJANGO_DB_NAME': 'e2e.sqlite3'})
+        self.assertEqual(db['NAME'], 'e2e.sqlite3')
+
+    def test_postgres_from_database_url(self):
+        db = database(BACKEND_DIR, {'DATABASE_URL': 'postgres://exam:pw@db.internal:5433/exam_prep'})
+        self.assertEqual(db['ENGINE'], 'django.db.backends.postgresql')
+        self.assertEqual(
+            (db['NAME'], db['USER'], db['PASSWORD'], db['HOST'], db['PORT']),
+            ('exam_prep', 'exam', 'pw', 'db.internal', 5433),
+        )
+        self.assertEqual(db['CONN_MAX_AGE'], 600)
+        self.assertTrue(db['CONN_HEALTH_CHECKS'])
+        self.assertNotIn('sslmode', db.get('OPTIONS', {}))
+
+    def test_ssl_can_be_required(self):
+        environ = {'DATABASE_URL': 'postgres://u:p@h/db', 'DATABASE_SSL_REQUIRE': '1'}
+        self.assertEqual(database(BACKEND_DIR, environ)['OPTIONS']['sslmode'], 'require')

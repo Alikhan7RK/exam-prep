@@ -1,6 +1,7 @@
 """Read settings from environment variables (and an optional backend/.env file)."""
 import os
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 TRUE_VALUES = {'1', 'true', 'yes', 'on'}
@@ -39,4 +40,24 @@ def secret_key(debug, environ=os.environ):
         'DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is off. Generate one with: '
         'python -c "from django.core.management.utils import get_random_secret_key; '
         'print(get_random_secret_key())"'
+    )
+
+
+def database(base_dir, environ=os.environ):
+    """The default database: DATABASE_URL (e.g. PostgreSQL) or else a local SQLite file.
+
+    DJANGO_DB_NAME picks the SQLite file (the E2E tests use a throwaway one).
+    """
+    url = environ.get('DATABASE_URL', '').strip()
+    if not url:
+        return {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': environ.get('DJANGO_DB_NAME', base_dir / 'db.sqlite3'),
+        }
+    return dj_database_url.parse(
+        url,
+        # Reuse connections for 10 minutes, checking they are still alive first.
+        conn_max_age=600,
+        conn_health_checks=True,
+        ssl_require=env_bool('DATABASE_SSL_REQUIRE', False, environ),
     )
