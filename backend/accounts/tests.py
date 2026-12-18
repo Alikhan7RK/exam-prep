@@ -46,6 +46,27 @@ class RegisterTests(AuthTestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('username', response.json())
 
+    def register(self, **extra):
+        return self.client.post(
+            '/api/auth/register/', {'username': 'bob', 'password': PASSWORD, **extra}, format='json'
+        )
+
+    def test_register_saves_the_browser_time_zone(self):
+        response = self.register(timezone='Asia/Qyzylorda')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertNotIn('timezone', response.json())
+        user = User.objects.get(username='bob')
+        self.assertEqual(Profile.for_user(user).timezone, 'Asia/Qyzylorda')
+
+    def test_register_without_time_zone_leaves_it_unset(self):
+        self.assertEqual(self.register().status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Profile.for_user(User.objects.get(username='bob')).timezone, '')
+
+    def test_register_ignores_an_unknown_time_zone(self):
+        response = self.register(timezone='Mars/Olympus_Mons')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Profile.for_user(User.objects.get(username='bob')).timezone, '')
+
 
 class TokenTests(AuthTestCase):
     def setUp(self):

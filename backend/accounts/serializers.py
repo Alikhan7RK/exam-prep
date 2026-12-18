@@ -3,18 +3,33 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from .models import Profile
+from .models import Profile, validate_timezone
 
 User = get_user_model()
 
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, style={'input_type': 'password'})
+    timezone = serializers.CharField(
+        write_only=True,
+        required=False,
+        allow_blank=True,
+        max_length=64,
+        help_text="The browser's IANA time zone; an unknown one is ignored (UTC is used).",
+    )
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'password']
+        fields = ['id', 'username', 'email', 'password', 'timezone']
         extra_kwargs = {'email': {'required': False}}
+
+    def validate_timezone(self, value):
+        # A browser with an odd time zone should not stop anyone from signing up.
+        try:
+            validate_timezone(value)
+        except DjangoValidationError:
+            return ''
+        return value
 
     def validate(self, attrs):
         try:
@@ -24,7 +39,10 @@ class RegisterSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        return User.objects.create_user(**validated_data)
+        timezone = validated_data.pop('timezone', '')
+        user = User.objects.create_user(**validated_data)
+        Profile.objects.create(user=user, timezone=timezone)
+        return user
 
 
 class UserSerializer(serializers.ModelSerializer):
