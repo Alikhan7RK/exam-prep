@@ -1,9 +1,13 @@
+import json
+import logging
+import logging.config
 import os
 import subprocess
 import sys
 from pathlib import Path
 from unittest import mock
 
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.db import OperationalError
 from django.test import SimpleTestCase, TestCase
@@ -17,6 +21,7 @@ from config.env import (
     secret_key,
     security_settings,
 )
+from config.logging import JsonFormatter, logging_config
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -175,3 +180,40 @@ class HealthTests(TestCase):
         with self.settings(**security_settings(False, {})):
             self.assertEqual(self.client.get(self.url).status_code, 200)
             self.assertEqual(self.client.get('/api/schema/').status_code, 301)
+
+
+class LoggingTests(SimpleTestCase):
+    def record(self, msg='Deck %s created', args=(7,), **extra):
+        record = logging.makeLogRecord(
+            {'name': 'decks', 'levelname': 'WARNING', 'msg': msg, 'args': args, **extra}
+        )
+        return json.loads(JsonFormatter().format(record))
+
+    def test_json_lines(self):
+        entry = self.record(status_code=404, request=object())
+        self.assertEqual(entry['level'], 'WARNING')
+        self.assertEqual(entry['logger'], 'decks')
+        self.assertEqual(entry['message'], 'Deck 7 created')
+        self.assertEqual(entry['status_code'], 404)
+        self.assertNotIn('request', entry)
+        self.assertRegex(entry['time'], r'^\d{4}-\d\d-\d\dT.*\+00:00$')
+
+    def test_exceptions_are_included(self):
+        try:
+            raise ValueError('boom')
+        except ValueError:
+            entry = self.record(exc_info=sys.exc_info())
+        self.assertIn('ValueError: boom', entry['exception'])
+
+    def test_format_and_level_from_the_environment(self):
+        config = logging_config(False, {'DJANGO_LOG_LEVEL': 'warning'})
+        self.assertEqual(config['handlers']['console']['formatter'], 'json')
+        self.assertEqual(config['root']['level'], 'WARNING')
+        self.assertEqual(logging_config(True, {})['handlers']['console']['formatter'], 'plain')
+        config = logging_config(True, {'DJANGO_LOG_FORMAT': 'JSON'})
+        self.assertEqual(config['handlers']['console']['formatter'], 'json')
+        self.assertEqual(config['root']['level'], 'INFO')
+
+    def test_config_is_valid(self):
+        logging.config.dictConfig(logging_config(False, {}))
+        logging.config.dictConfig(settings.LOGGING)

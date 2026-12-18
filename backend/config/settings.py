@@ -17,6 +17,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from .env import database, env_bool, env_list, secret_key, security_settings
+from .logging import logging_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -185,6 +186,10 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,
 }
+
+# Console logging; DJANGO_LOG_LEVEL and DJANGO_LOG_FORMAT (json|plain), see config/logging.py.
+LOGGING = logging_config(DEBUG)
+TEST_RUNNER = 'config.test_runner.QuietTestRunner'
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
