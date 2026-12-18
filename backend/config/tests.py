@@ -2,9 +2,11 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from unittest import mock
 
 from django.core.exceptions import ImproperlyConfigured
-from django.test import SimpleTestCase
+from django.db import OperationalError
+from django.test import SimpleTestCase, TestCase
 
 from config.env import (
     DEV_SECRET_KEY,
@@ -145,3 +147,31 @@ class SecuritySettingsTests(SimpleTestCase):
             secure = self.client.get('/api/stats/', headers={'x-forwarded-proto': 'https'})
             self.assertEqual(secure.status_code, 401)
             self.assertIn('max-age=2592000', secure['Strict-Transport-Security'])
+
+
+class HealthTests(TestCase):
+    url = '/api/health/'
+
+    def test_healthy(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'status': 'ok', 'database': 'ok'})
+
+    def test_needs_no_login_even_with_a_bad_token(self):
+        response = self.client.get(self.url, headers={'authorization': 'Bearer not-a-token'})
+        self.assertEqual(response.status_code, 200)
+
+    def test_database_down(self):
+        broken = mock.patch(
+            'config.health.connection.cursor', side_effect=OperationalError('connection refused')
+        )
+        with broken, self.assertLogs('config.health', 'ERROR'):
+            response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {'status': 'error', 'database': 'unavailable'})
+        self.assertNotIn('connection refused', response.content.decode())
+
+    def test_not_redirected_to_https_in_production(self):
+        with self.settings(**security_settings(False, {})):
+            self.assertEqual(self.client.get(self.url).status_code, 200)
+            self.assertEqual(self.client.get('/api/schema/').status_code, 301)
