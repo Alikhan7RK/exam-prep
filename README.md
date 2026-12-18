@@ -78,7 +78,7 @@ multiple-choice quizzes.
 | Backend  | Python 3.12+, Django 6, Django REST Framework, simplejwt, pypdf, drf-spectacular | `backend/`       |
 | Frontend | Angular 21 (standalone components, zoneless), Node 24                   | `frontend/`      |
 | E2E      | Playwright (Chromium)                                                   | `frontend/e2e/`  |
-| Docker   | Docker Compose: Django dev server + nginx serving the Angular build     | `docker-compose.yml` |
+| Docker   | Docker Compose: a quick local stack, and a production stack with PostgreSQL, gunicorn and nginx | `docker-compose.yml`, `docker-compose.prod.yml` |
 
 ## Quick start with Docker
 
@@ -92,10 +92,29 @@ docker compose up --build
 - API: http://localhost:8000/api/ (interactive docs at http://localhost:8000/api/docs/)
 
 The SQLite database is stored in the `backend-data` volume, so your decks
-survive restarts. `docker compose down -v` deletes it. The backend runs
-Django's development server with `DEBUG=1`, so this setup is for trying the
-app locally, not for production. Set `DJANGO_SECRET_KEY` in your shell or a
-`.env` file to override the default key.
+survive restarts. `docker compose down -v` deletes it. The backend runs with
+`DEBUG=1` and a development secret key, so this setup is for trying the app
+locally, not for production.
+
+## Production stack with Docker Compose
+
+`docker-compose.prod.yml` runs the production images: PostgreSQL 17, the API on
+gunicorn (`DEBUG=0`, non-root, migrations applied on start) and the Angular build
+on nginx.
+
+```bash
+cp .env.prod.example .env.prod   # fill in DJANGO_SECRET_KEY and POSTGRES_PASSWORD
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+```
+
+- App: http://localhost:4200
+- API: http://localhost:8000/api/ (health check at `/api/health/`)
+
+`.env.prod` is git-ignored; never commit it. The example turns the HTTPS redirect
+off so the stack works on `http://localhost`. On a real server put an HTTPS proxy
+in front, set `DJANGO_SECURE_SSL_REDIRECT=1` and set `DJANGO_ALLOWED_HOSTS`,
+`CORS_ALLOWED_ORIGINS` and `API_URL` to your domains. The database lives in the
+`postgres-data` volume. Hosted options are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Running locally
 
