@@ -14,22 +14,29 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+from .env import env_bool, env_list, secret_key
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Optional local overrides in backend/.env (see .env.example). Variables that are
+# already set in the environment win over the file.
+load_dotenv(os.environ.get('DJANGO_ENV_FILE', BASE_DIR / '.env'))
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+# Deployment checklist: https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+# DEBUG defaults to on for local development; production must set DJANGO_DEBUG=0
+# (the production Docker image does).
+DEBUG = env_bool('DJANGO_DEBUG', True)
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY', 'django-insecure-dev-only-change-me'
-)
+# Required when DEBUG is off: settings refuse to load without it.
+SECRET_KEY = secret_key(DEBUG)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+# Origins trusted for CSRF-protected forms such as the admin, e.g. https://api.example.com
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 
 # Application definition
@@ -128,10 +135,10 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
-# CORS: allow the Angular dev server to call the API.
-CORS_ALLOWED_ORIGINS = os.environ.get(
+# CORS: the frontend origins allowed to call the API (the Angular dev server by default).
+CORS_ALLOWED_ORIGINS = env_list(
     'CORS_ALLOWED_ORIGINS', 'http://localhost:4200,http://127.0.0.1:4200'
-).split(',')
+)
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -154,7 +161,7 @@ REST_FRAMEWORK = {
     },
 }
 
-AUTH_THROTTLE_ENABLED = os.environ.get('DJANGO_AUTH_THROTTLE', '1') == '1'
+AUTH_THROTTLE_ENABLED = env_bool('DJANGO_AUTH_THROTTLE', True)
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'exam-prep API',
