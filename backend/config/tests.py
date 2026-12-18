@@ -131,6 +131,7 @@ class SecuritySettingsTests(SimpleTestCase):
         self.assertEqual(settings['SECURE_HSTS_SECONDS'], 2592000)
         self.assertTrue(settings['SECURE_HSTS_INCLUDE_SUBDOMAINS'])
         self.assertFalse(settings['SECURE_HSTS_PRELOAD'])
+        self.assertEqual(settings['SILENCED_SYSTEM_CHECKS'], ['security.W021'])
 
     def test_can_be_tuned_from_the_environment(self):
         settings = security_settings(
@@ -144,6 +145,7 @@ class SecuritySettingsTests(SimpleTestCase):
         self.assertFalse(settings['SECURE_SSL_REDIRECT'])
         self.assertEqual(settings['SECURE_HSTS_SECONDS'], 31536000)
         self.assertTrue(settings['SECURE_HSTS_PRELOAD'])
+        self.assertEqual(settings['SILENCED_SYSTEM_CHECKS'], [])
 
     def test_http_requests_are_redirected_to_https(self):
         with self.settings(**security_settings(False, {})):

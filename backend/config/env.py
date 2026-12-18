@@ -81,6 +81,7 @@ def security_settings(debug, environ=os.environ):
     """
     if debug:
         return {}
+    preload = env_bool('DJANGO_SECURE_HSTS_PRELOAD', False, environ)
     return {
         'SECURE_PROXY_SSL_HEADER': ('HTTP_X_FORWARDED_PROTO', 'https'),
         'SECURE_SSL_REDIRECT': env_bool('DJANGO_SECURE_SSL_REDIRECT', True, environ),
@@ -93,5 +94,9 @@ def security_settings(debug, environ=os.environ):
         'SECURE_HSTS_INCLUDE_SUBDOMAINS': env_bool(
             'DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', True, environ
         ),
-        'SECURE_HSTS_PRELOAD': env_bool('DJANGO_SECURE_HSTS_PRELOAD', False, environ),
+        'SECURE_HSTS_PRELOAD': preload,
+        # W021 asks for HSTS preload. Preloading is an opt-in for a domain you own (it can't
+        # be done for a platform subdomain such as *.onrender.com) and is hard to undo, so the
+        # warning is silenced until DJANGO_SECURE_HSTS_PRELOAD=1 turns preload on.
+        'SILENCED_SYSTEM_CHECKS': [] if preload else ['security.W021'],
     }
