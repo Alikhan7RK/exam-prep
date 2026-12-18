@@ -5,13 +5,35 @@ All notable changes to exam-prep, grouped by date. Entries are summarized from t
 ## 2026-12-18
 
 ### Added
-- Time zone per user (`timezone` on `/api/auth/settings/`, any IANA name). The app saves the
-  browser's zone for users who have none, and the settings page shows and changes it.
+- Time zone per user (`timezone` on `/api/auth/settings/`, any IANA name). Registration sends
+  the browser's zone, the app saves it for older users who have none, and the settings page
+  shows and changes it.
+- Backend settings from environment variables or `backend/.env` (documented in
+  `backend/.env.example`). The app refuses to start without `DJANGO_SECRET_KEY` when
+  `DJANGO_DEBUG=0`.
+- PostgreSQL through `DATABASE_URL` (dj-database-url), with SQLite still the local default.
+- gunicorn (`backend/gunicorn.conf.py`) and WhiteNoise for static files.
+- With DEBUG off: HTTPS redirect behind a proxy, secure cookies and HSTS. HSTS preload is an
+  explicit opt-in (`DJANGO_SECURE_HSTS_PRELOAD`).
+- `GET /api/health/` checks the database and needs no login.
+- Console logging with `DJANGO_LOG_LEVEL` and `DJANGO_LOG_FORMAT` (JSON lines by default in
+  production).
+- Frontend environment files; the API URL is set at build time with `API_URL`.
+- Production Dockerfiles: a multi-stage backend image running gunicorn as a non-root user,
+  and a frontend image on unprivileged nginx with SPA routing, gzip and security headers.
+- `docker-compose.prod.yml` with PostgreSQL, the backend and the frontend
+  (`.env.prod.example`).
+- Vercel and Netlify configuration for the frontend, and a deployment guide (DEPLOYMENT.md).
+- CI: builds both Docker images, runs `check --deploy` with production settings, and runs
+  the backend tests on PostgreSQL too.
 
 ### Changed
 - Study days follow the user's time zone instead of UTC: study sessions, streaks, reviewed today
   (goal progress), the activity heatmap and Leitner due dates. A review at 00:30 local time now
   counts for the new day. Users without a time zone still get UTC days.
+- The backend Docker image now runs gunicorn with `DEBUG=0` by default (it used Django's
+  development server). The development `docker-compose.yml` still sets `DJANGO_DEBUG=1`.
+- The frontend image listens on port 8080 instead of 80.
 
 ## 2026-12-17
 

@@ -57,7 +57,7 @@ multiple-choice quizzes.
     the end of a day you haven't studied yet), your longest streak and cards
     reviewed today
   - **Local study days**: a day starts at midnight in your own time zone (saved
-    from the browser when you first sign in, changeable in settings), so a review
+    from the browser when you register, changeable in settings), so a review
     at 00:30 counts for the new day. Without a time zone the server uses UTC.
   - **Activity heatmap**: the last 30 days, GitHub-style, darker for more reviews
     (1–4, 5–9, 10–19 and 20+ cards a day)
@@ -67,15 +67,20 @@ multiple-choice quizzes.
 - **Dark mode**: toggle in the navbar (follows your system setting until you choose)
 - **API docs**: OpenAPI schema and Swagger UI at `/api/docs/`
 - **Django admin** for editing decks, cards and review progress
-- **Tests and CI**: backend unit tests with a coverage report, frontend unit tests
-  (Vitest), Playwright end-to-end tests, the Angular build, and linting (ruff,
-  ESLint, Prettier), all run by GitHub Actions
+- **Tests and CI**: backend unit tests (on SQLite and PostgreSQL) with a coverage
+  report, frontend unit tests (Vitest), Playwright end-to-end tests, the Angular
+  build, linting (ruff, ESLint, Prettier), `check --deploy` and the production
+  Docker images, all run by GitHub Actions
+- **Production ready**: settings from environment variables, PostgreSQL via
+  `DATABASE_URL`, gunicorn + WhiteNoise, HTTPS-only cookies and HSTS, JSON logs,
+  a `/api/health/` endpoint, non-root Docker images and a
+  [deployment guide](DEPLOYMENT.md)
 
 ## Stack
 
 | Part     | Tech                                                                    | Folder           |
 | -------- | ----------------------------------------------------------------------- | ---------------- |
-| Backend  | Python 3.12+, Django 6, Django REST Framework, simplejwt, pypdf, drf-spectacular | `backend/`       |
+| Backend  | Python 3.12+, Django 6, Django REST Framework, simplejwt, pypdf, drf-spectacular; gunicorn, WhiteNoise and PostgreSQL in production | `backend/`       |
 | Frontend | Angular 21 (standalone components, zoneless), Node 24                   | `frontend/`      |
 | E2E      | Playwright (Chromium)                                                   | `frontend/e2e/`  |
 | Docker   | Docker Compose: a quick local stack, and a production stack with PostgreSQL, gunicorn and nginx | `docker-compose.yml`, `docker-compose.prod.yml` |
@@ -143,18 +148,26 @@ coverage run manage.py test
 coverage report        # or: coverage html, then open htmlcov/index.html
 ```
 
-Optional environment variables:
+Settings come from environment variables. For local development you don't need
+any, but you can put them in `backend/.env` (git-ignored): copy
+`backend/.env.example`, which documents every variable. The main ones:
 
 | Variable                 | Default                    | Purpose                                     |
 | ------------------------ | -------------------------- | ------------------------------------------- |
-| `DJANGO_SECRET_KEY`      | dev-only key               | Django secret key                           |
-| `DJANGO_DEBUG`           | `1`                        | `0` turns debug mode off                    |
-| `DJANGO_DB_NAME`         | `backend/db.sqlite3`       | Path of the SQLite database                 |
+| `DJANGO_DEBUG`           | `1`                        | `0` for production (the Docker image's default) |
+| `DJANGO_SECRET_KEY`      | dev-only key with DEBUG on | Required when `DJANGO_DEBUG=0`: the app refuses to start without it |
+| `DJANGO_ALLOWED_HOSTS`   | `localhost,127.0.0.1`      | Host names the API answers to               |
 | `CORS_ALLOWED_ORIGINS`   | Angular dev server         | Comma-separated origins allowed to call the API |
+| `DATABASE_URL`           | *(empty: SQLite)*          | e.g. `postgres://user:pass@host:5432/db`    |
+| `DJANGO_DB_NAME`         | `backend/db.sqlite3`       | Path of the SQLite database                 |
+| `DJANGO_LOG_LEVEL`, `DJANGO_LOG_FORMAT` | `INFO`, plain (JSON with DEBUG off) | Console logging |
 | `DJANGO_AUTH_THROTTLE`   | `1`                        | `0` turns off auth rate limits              |
-| `AUTH_LOGIN_RATE`        | `10/minute`                | Login attempts per IP                       |
-| `AUTH_REGISTER_RATE`     | `20/hour`                  | Registrations per IP                        |
-| `AUTH_REFRESH_RATE`      | `30/minute`                | Token refreshes per IP                      |
+| `AUTH_LOGIN_RATE` etc.   | see `.env.example`         | Auth rate limits per IP                     |
+
+With `DJANGO_DEBUG=0` the app also redirects HTTP to HTTPS (behind a proxy that
+sets `X-Forwarded-Proto`), marks cookies secure and sends HSTS. Check a
+production configuration with `python manage.py check --deploy`. See
+[DEPLOYMENT.md](DEPLOYMENT.md) for hosting it.
 
 Interactive API docs: http://localhost:8000/api/docs/ (schema at `/api/schema/`).
 
@@ -164,14 +177,17 @@ Interactive API docs: http://localhost:8000/api/docs/ (schema at `/api/schema/`)
 cd frontend
 npm install
 npm start              # ng serve
-npm run build          # production build in dist/
+npm run build          # production build in dist/ (set API_URL, see below)
 npm test -- --watch=false   # unit tests (Vitest)
 npm run lint           # ESLint (angular-eslint)
 npm run format         # Prettier (npm run format:check only checks)
 ```
 
-The frontend expects the API at `http://localhost:8000/api`
-(see `frontend/src/app/core/api.service.ts`).
+`ng serve` and the tests use the API at `http://localhost:8000/api`
+(`src/environments/environment.development.ts`). For a production build, set
+the API's URL when building, for example
+`API_URL=https://exam-prep-api.onrender.com/api npm run build`. Without it the
+build also uses `http://localhost:8000/api`.
 
 Open http://localhost:4200, click **Register** to create an account, then
 create a deck from your notes.
@@ -271,7 +287,8 @@ title, so importing a CSV uses the file name unless you send `title`.
 
 | Method                  | Endpoint                     | Auth | Description                                                     |
 | ----------------------- | ---------------------------- | ---- | --------------------------------------------------------------- |
-| POST                    | `/api/auth/register/`        | –    | Create an account (`username`, `password`, optional `email`)    |
+| GET                     | `/api/health/`               | –    | `{"status": "ok", "database": "ok"}`, or 503 if the database is down |
+| POST                    | `/api/auth/register/`        | –    | Create an account (`username`, `password`, optional `email` and `timezone`) |
 | POST                    | `/api/auth/login/`           | –    | Get `access` + `refresh` tokens                                 |
 | POST                    | `/api/auth/refresh/`         | –    | Body `{"refresh": "..."}`: get a new `access` token             |
 | GET                     | `/api/auth/me/`              | ✓    | The current user                                                |
