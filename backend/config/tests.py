@@ -22,6 +22,7 @@ from config.env import (
     security_settings,
 )
 from config.logging import JsonFormatter, logging_config
+from config.test_runner import QuietTestRunner
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -170,7 +171,7 @@ class HealthTests(TestCase):
         broken = mock.patch(
             'config.health.connection.cursor', side_effect=OperationalError('connection refused')
         )
-        with broken, self.assertLogs('config.health', 'ERROR'):
+        with broken, self.assertLogs('config.health', 'ERROR'), self.assertLogs('django.request'):
             response = self.client.get(self.url)
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json(), {'status': 'error', 'database': 'unavailable'})
@@ -215,5 +216,7 @@ class LoggingTests(SimpleTestCase):
         self.assertEqual(config['root']['level'], 'INFO')
 
     def test_config_is_valid(self):
+        # Applying a config replaces the test runner's quieter levels; put them back after.
+        self.addCleanup(QuietTestRunner.quiet_expected_logs)
+        self.addCleanup(logging.config.dictConfig, settings.LOGGING)
         logging.config.dictConfig(logging_config(False, {}))
-        logging.config.dictConfig(settings.LOGGING)
