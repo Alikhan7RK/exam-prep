@@ -61,3 +61,37 @@ def database(base_dir, environ=os.environ):
         conn_health_checks=True,
         ssl_require=env_bool('DATABASE_SSL_REQUIRE', False, environ),
     )
+
+
+def env_int(name, default, environ=os.environ):
+    value = environ.get(name, '').strip()
+    if not value:
+        return default
+    try:
+        return int(value)
+    except ValueError as exc:
+        raise ImproperlyConfigured(f'{name} must be a whole number, not {value!r}.') from exc
+
+
+def security_settings(debug, environ=os.environ):
+    """HTTPS-only settings for production (DEBUG off); nothing changes in development.
+
+    The app is expected to run behind a proxy that terminates HTTPS (Render, Railway,
+    nginx) and sets X-Forwarded-Proto.
+    """
+    if debug:
+        return {}
+    return {
+        'SECURE_PROXY_SSL_HEADER': ('HTTP_X_FORWARDED_PROTO', 'https'),
+        'SECURE_SSL_REDIRECT': env_bool('DJANGO_SECURE_SSL_REDIRECT', True, environ),
+        # Health checks from the platform or Docker arrive over plain HTTP.
+        'SECURE_REDIRECT_EXEMPT': [r'^api/health/$'],
+        'SESSION_COOKIE_SECURE': True,
+        'CSRF_COOKIE_SECURE': True,
+        # Start with 30 days; raise to a year (31536000) once HTTPS is known to work.
+        'SECURE_HSTS_SECONDS': env_int('DJANGO_SECURE_HSTS_SECONDS', 60 * 60 * 24 * 30, environ),
+        'SECURE_HSTS_INCLUDE_SUBDOMAINS': env_bool(
+            'DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', True, environ
+        ),
+        'SECURE_HSTS_PRELOAD': env_bool('DJANGO_SECURE_HSTS_PRELOAD', False, environ),
+    }

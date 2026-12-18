@@ -6,7 +6,15 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
-from config.env import DEV_SECRET_KEY, database, env_bool, env_list, secret_key
+from config.env import (
+    DEV_SECRET_KEY,
+    database,
+    env_bool,
+    env_int,
+    env_list,
+    secret_key,
+    security_settings,
+)
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -89,3 +97,51 @@ class DatabaseTests(SimpleTestCase):
     def test_ssl_can_be_required(self):
         environ = {'DATABASE_URL': 'postgres://u:p@h/db', 'DATABASE_SSL_REQUIRE': '1'}
         self.assertEqual(database(BACKEND_DIR, environ)['OPTIONS']['sslmode'], 'require')
+
+
+class EnvIntTests(SimpleTestCase):
+    def test_parses_whole_numbers(self):
+        self.assertEqual(env_int('N', 5, {'N': ' 42 '}), 42)
+        self.assertEqual(env_int('N', 5, {}), 5)
+        self.assertEqual(env_int('N', 5, {'N': ''}), 5)
+
+    def test_rejects_other_values(self):
+        with self.assertRaisesMessage(ImproperlyConfigured, 'N must be a whole number'):
+            env_int('N', 5, {'N': '1.5'})
+
+
+class SecuritySettingsTests(SimpleTestCase):
+    def test_nothing_changes_in_debug(self):
+        self.assertEqual(security_settings(True, {}), {})
+
+    def test_production_defaults(self):
+        settings = security_settings(False, {})
+        self.assertEqual(settings['SECURE_PROXY_SSL_HEADER'], ('HTTP_X_FORWARDED_PROTO', 'https'))
+        self.assertTrue(settings['SECURE_SSL_REDIRECT'])
+        self.assertTrue(settings['SESSION_COOKIE_SECURE'])
+        self.assertTrue(settings['CSRF_COOKIE_SECURE'])
+        self.assertEqual(settings['SECURE_HSTS_SECONDS'], 2592000)
+        self.assertTrue(settings['SECURE_HSTS_INCLUDE_SUBDOMAINS'])
+        self.assertFalse(settings['SECURE_HSTS_PRELOAD'])
+
+    def test_can_be_tuned_from_the_environment(self):
+        settings = security_settings(
+            False,
+            {
+                'DJANGO_SECURE_SSL_REDIRECT': '0',
+                'DJANGO_SECURE_HSTS_SECONDS': '31536000',
+                'DJANGO_SECURE_HSTS_PRELOAD': '1',
+            },
+        )
+        self.assertFalse(settings['SECURE_SSL_REDIRECT'])
+        self.assertEqual(settings['SECURE_HSTS_SECONDS'], 31536000)
+        self.assertTrue(settings['SECURE_HSTS_PRELOAD'])
+
+    def test_http_requests_are_redirected_to_https(self):
+        with self.settings(**security_settings(False, {})):
+            response = self.client.get('/api/schema/')
+            self.assertEqual(response.status_code, 301)
+            self.assertTrue(response['Location'].startswith('https://'))
+            secure = self.client.get('/api/stats/', headers={'x-forwarded-proto': 'https'})
+            self.assertEqual(secure.status_code, 401)
+            self.assertIn('max-age=2592000', secure['Strict-Transport-Security'])

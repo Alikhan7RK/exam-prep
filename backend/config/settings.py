@@ -16,7 +16,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from .env import database, env_bool, env_list, secret_key
+from .env import database, env_bool, env_list, secret_key, security_settings
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,6 +37,9 @@ ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
 # Origins trusted for CSRF-protected forms such as the admin, e.g. https://api.example.com
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+
+# With DEBUG off: HTTPS redirect behind a proxy, secure cookies and HSTS (see config/env.py).
+globals().update(security_settings(DEBUG))
 
 
 # Application definition
