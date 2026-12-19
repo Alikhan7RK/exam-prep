@@ -2,11 +2,12 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { Navbar } from './components/navbar/navbar';
+import { WakeNotice } from './components/wake-notice/wake-notice';
 import { TimezoneSync } from './core/timezone-sync';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar],
+  imports: [RouterOutlet, Navbar, WakeNotice],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
