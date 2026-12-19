@@ -17,7 +17,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from .env import database, env_bool, env_list, secret_key, security_settings
+from .env import allowed_hosts, database, env_bool, env_list, secret_key, security_settings
 from .logging import logging_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -35,7 +35,8 @@ DEBUG = env_bool('DJANGO_DEBUG', True)
 # Required when DEBUG is off: settings refuse to load without it.
 SECRET_KEY = secret_key(DEBUG)
 
-ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+# On Render the service's onrender.com host name is added automatically.
+ALLOWED_HOSTS = allowed_hosts()
 
 # Origins trusted for CSRF-protected forms such as the admin, e.g. https://api.example.com
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')

@@ -14,6 +14,7 @@ from django.test import SimpleTestCase, TestCase
 
 from config.env import (
     DEV_SECRET_KEY,
+    allowed_hosts,
     database,
     env_bool,
     env_int,
@@ -51,6 +52,31 @@ class EnvListTests(SimpleTestCase):
     def test_default_and_empty(self):
         self.assertEqual(env_list('HOSTS', 'a,b', {}), ['a', 'b'])
         self.assertEqual(env_list('HOSTS', 'a,b', {'HOSTS': ''}), [])
+
+
+class AllowedHostsTests(SimpleTestCase):
+    def test_local_hosts_by_default(self):
+        self.assertEqual(allowed_hosts({}), ['localhost', '127.0.0.1'])
+
+    def test_from_the_environment(self):
+        environ = {'DJANGO_ALLOWED_HOSTS': 'api.example.com'}
+        self.assertEqual(allowed_hosts(environ), ['api.example.com'])
+
+    def test_render_host_name_is_added(self):
+        environ = {
+            'DJANGO_ALLOWED_HOSTS': 'api.example.com',
+            'RENDER_EXTERNAL_HOSTNAME': 'exam-prep-api.onrender.com',
+        }
+        self.assertEqual(
+            allowed_hosts(environ), ['api.example.com', 'exam-prep-api.onrender.com']
+        )
+
+    def test_render_host_name_is_not_repeated(self):
+        environ = {
+            'DJANGO_ALLOWED_HOSTS': 'exam-prep-api.onrender.com',
+            'RENDER_EXTERNAL_HOSTNAME': 'exam-prep-api.onrender.com',
+        }
+        self.assertEqual(allowed_hosts(environ), ['exam-prep-api.onrender.com'])
 
 
 class SecretKeyTests(SimpleTestCase):

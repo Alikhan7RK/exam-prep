@@ -29,6 +29,19 @@ def env_list(name, default='', environ=os.environ):
     return [item.strip() for item in environ.get(name, default).split(',') if item.strip()]
 
 
+def allowed_hosts(environ=os.environ):
+    """DJANGO_ALLOWED_HOSTS, plus the service's own host name on Render.
+
+    Render sets RENDER_EXTERNAL_HOSTNAME (e.g. exam-prep-api.onrender.com) and sends it
+    as the Host of its health checks, so it is always allowed there.
+    """
+    hosts = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1', environ)
+    render_host = environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+    if render_host and render_host not in hosts:
+        hosts.append(render_host)
+    return hosts
+
+
 def secret_key(debug, environ=os.environ):
     """DJANGO_SECRET_KEY; required when DEBUG is off, a fixed dev key otherwise."""
     key = environ.get('DJANGO_SECRET_KEY', '').strip()
