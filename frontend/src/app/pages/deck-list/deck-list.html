@@ -1,7 +1,8 @@
 <div class="header">
-  <h1>Your decks</h1>
+  <h1>Your <span class="hl">decks</span></h1>
   <div class="header-actions">
     <label class="button secondary" [class.disabled]="importing()">
+      <app-icon name="upload" [size]="18" />
       {{ importing() ? 'Importing…' : 'Import deck' }}
       <input
         type="file"
@@ -55,15 +56,26 @@
 
   <ul class="deck-list">
     @for (deck of visibleDecks(); track deck.id) {
-      <li>
+      <li class="deck accent-{{ accent(deck) }}">
         <a [routerLink]="['/decks', deck.id]">
-          <strong>{{ deck.title }}</strong>
+          <strong class="title">{{ deck.title }}</strong>
           @if (deck.description) {
             <span class="description">{{ deck.description }}</span>
           }
-          <span class="meta">
-            {{ deck.card_count }} {{ deck.card_count === 1 ? 'card' : 'cards' }} ·
-            {{ deck.created_at | date: 'mediumDate' }}
+          <span class="facts">
+            <span class="count">
+              <app-icon name="layers" [size]="16" />
+              {{ deck.card_count }} {{ deck.card_count === 1 ? 'card' : 'cards' }}
+            </span>
+            @if (due()[deck.id]; as n) {
+              <span class="badge due">{{ n }} due today</span>
+            } @else if (due()[deck.id] === 0) {
+              <span class="badge quiet">
+                <app-icon name="check" [size]="14" />
+                Up to date
+              </span>
+            }
+            <span class="date">Added {{ deck.created_at | date: 'mediumDate' }}</span>
           </span>
         </a>
         @if (deck.tags.length) {

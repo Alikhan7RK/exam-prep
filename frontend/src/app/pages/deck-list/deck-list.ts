@@ -7,13 +7,15 @@ import { Deck } from '../../core/models';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+import { Icon } from '../../shared/icon';
 import { Loading } from '../../shared/loading';
 
 const SEARCH_DELAY_MS = 300;
+const ACCENTS = ['ink', 'marker', 'due', 'miss', 'leaf'] as const;
 
 @Component({
   selector: 'app-deck-list',
-  imports: [RouterLink, DatePipe, Loading, ErrorMessage, EmptyState],
+  imports: [RouterLink, DatePipe, Loading, ErrorMessage, EmptyState, Icon],
   templateUrl: './deck-list.html',
   styleUrl: './deck-list.css',
 })
@@ -25,6 +27,9 @@ export class DeckList {
   readonly tag = input<string>();
 
   protected readonly decks = signal<Deck[]>([]);
+  /** Cards due today per deck id, filled in after the list loads; missing while unknown. */
+  protected readonly due = signal<Record<number, number>>({});
+  private readonly dueRequested = new Set<number>();
   /** Number of decks on the server (for this filter), and the next page to load. */
   protected readonly total = signal(0);
   protected readonly nextPage = signal<number | null>(null);
@@ -74,6 +79,17 @@ export class DeckList {
   }
 
   constructor() {
+    // Ask each deck's review session how many cards are due; each deck is asked once.
+    effect(() => {
+      for (const deck of this.decks()) {
+        if (deck.card_count === 0 || this.dueRequested.has(deck.id)) continue;
+        this.dueRequested.add(deck.id);
+        this.api.getReview(deck.id).subscribe({
+          next: (session) => this.due.update((d) => ({ ...d, [deck.id]: session.due_count })),
+          error: () => this.dueRequested.delete(deck.id),
+        });
+      }
+    });
     // Send the search to the server once typing pauses.
     effect((onCleanup) => {
       const text = this.query();
@@ -139,5 +155,10 @@ export class DeckList {
         this.loadingMore.set(false);
       },
     });
+  }
+
+  /** A stable accent per deck, so a deck keeps its colour across visits and sorts. */
+  protected accent(deck: Deck): string {
+    return ACCENTS[deck.id % ACCENTS.length];
   }
 }
