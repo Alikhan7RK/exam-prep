@@ -8,9 +8,10 @@ from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.core.exceptions import ImproperlyConfigured
 from django.db import OperationalError
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 
 from config.env import (
     DEV_SECRET_KEY,
@@ -253,6 +254,107 @@ class CorsTests(TestCase):
     def test_other_vercel_apps_do_not_match(self):
         response = preflight(self.client, 'https://someone-else.vercel.app')
         self.assertNotIn('Access-Control-Allow-Origin', response.headers)
+
+
+# The admin pages link static files; tests run without collectstatic's manifest.
+PLAIN_STATIC_FILES = {
+    **settings.STORAGES,
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
+
+
+@override_settings(STORAGES=PLAIN_STATIC_FILES)
+class VercelDomainTests(TestCase):
+    """The API accepts a frontend on Vercel once its URL is set in the environment."""
+
+    def test_settings_read_the_vercel_domain_from_the_environment(self):
+        environ = {
+            key: value
+            for key, value in os.environ.items()
+            if not key.startswith(('DJANGO_', 'CORS_', 'RENDER_'))
+        }
+        environ.update({
+            'DJANGO_ENV_FILE': os.devnull,
+            'DJANGO_DEBUG': '0',
+            'DJANGO_SECRET_KEY': 'test-only-key-for-a-production-settings-check',
+            'RENDER_EXTERNAL_HOSTNAME': 'exam-prep-api.onrender.com',
+            'CORS_ALLOWED_ORIGINS': f'{VERCEL_APP}/',
+            'DJANGO_CSRF_TRUSTED_ORIGINS': VERCEL_APP,
+            'CORS_ALLOWED_ORIGIN_REGEXES': r'^https://exam-prep-[a-z0-9-]+\.vercel\.app$',
+        })
+        script = (
+            'import json, django; from django.conf import settings; django.setup(); '
+            'print(json.dumps({name: getattr(settings, name) for name in ['
+            '"ALLOWED_HOSTS", "CORS_ALLOWED_ORIGINS", "CSRF_TRUSTED_ORIGINS", '
+            '"CORS_ALLOWED_ORIGIN_REGEXES"]}))'
+        )
+        environ['DJANGO_SETTINGS_MODULE'] = 'config.settings'
+        result = subprocess.run(
+            [sys.executable, '-c', script],
+            cwd=BACKEND_DIR,
+            env=environ,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        loaded = json.loads(result.stdout)
+        self.assertEqual(loaded['CORS_ALLOWED_ORIGINS'], [VERCEL_APP])
+        self.assertEqual(loaded['CSRF_TRUSTED_ORIGINS'], [VERCEL_APP])
+        self.assertEqual(
+            loaded['CORS_ALLOWED_ORIGIN_REGEXES'], [r'^https://exam-prep-[a-z0-9-]+\.vercel\.app$']
+        )
+        self.assertIn('exam-prep-api.onrender.com', loaded['ALLOWED_HOSTS'])
+
+    @override_settings(CORS_ALLOWED_ORIGINS=[VERCEL_APP])
+    def test_preflight_from_the_vercel_app_is_allowed(self):
+        response = preflight(self.client, VERCEL_APP)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers['Access-Control-Allow-Origin'], VERCEL_APP)
+        self.assertIn('authorization', response.headers['Access-Control-Allow-Headers'])
+
+    @override_settings(CORS_ALLOWED_ORIGINS=['http://localhost:4200'])
+    def test_the_vercel_app_is_refused_until_it_is_configured(self):
+        response = preflight(self.client, VERCEL_APP)
+        self.assertNotIn('Access-Control-Allow-Origin', response.headers)
+
+    @override_settings(CORS_ALLOWED_ORIGINS=[VERCEL_APP])
+    def test_api_login_from_the_vercel_app_needs_no_csrf_token(self):
+        User.objects.create_user('vercel-user', password='a-strong-pass-123')
+        client = Client(enforce_csrf_checks=True)
+        response = client.post(
+            '/api/auth/login/',
+            {'username': 'vercel-user', 'password': 'a-strong-pass-123'},
+            content_type='application/json',
+            HTTP_ORIGIN=VERCEL_APP,
+            secure=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('access', response.json())
+        self.assertEqual(response.headers['Access-Control-Allow-Origin'], VERCEL_APP)
+
+    def admin_login_from_vercel(self):
+        client = Client(enforce_csrf_checks=True)
+        client.get('/admin/login/', secure=True)
+        return client.post(
+            '/admin/login/',
+            {
+                'username': 'nobody',
+                'password': 'x',
+                'csrfmiddlewaretoken': client.cookies['csrftoken'].value,
+            },
+            HTTP_ORIGIN=VERCEL_APP,
+            secure=True,
+        )
+
+    @override_settings(CSRF_TRUSTED_ORIGINS=[VERCEL_APP])
+    def test_csrf_trusts_the_vercel_origin_when_configured(self):
+        # 200: the form came back with a "wrong password" message, not a CSRF failure.
+        self.assertEqual(self.admin_login_from_vercel().status_code, 200)
+
+    @override_settings(CSRF_TRUSTED_ORIGINS=[])
+    def test_csrf_refuses_the_vercel_origin_otherwise(self):
+        self.assertEqual(self.admin_login_from_vercel().status_code, 403)
 
 
 class LoggingTests(SimpleTestCase):
