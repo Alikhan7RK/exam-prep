@@ -118,19 +118,30 @@
   box-sizing: border-box;
 }
 
-input,
-textarea,
-select {
-  color: inherit;
-  background: var(--surface);
+html {
+  -webkit-text-size-adjust: 100%;
+  accent-color: var(--primary);
+  caret-color: var(--primary);
 }
 
 body {
   margin: 0;
   font-family: var(--font-text);
-  line-height: 1.5;
+  font-size: var(--text-md);
+  line-height: 1.55;
   color: var(--text);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  color: var(--marker-ink);
+  background: var(--marker);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .navbar-host {
@@ -139,43 +150,136 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
+/* Type */
+
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 h1 {
-  margin: 1rem 0;
-  font-size: 1.75rem;
+  margin: var(--space-6) 0 var(--space-4);
+  font-size: var(--text-2xl);
 }
 
 h2 {
-  font-size: 1.2rem;
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--text-xl);
 }
+
+h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* The highlighter swipe: the one lime mark on a page (docs/DESIGN.md). */
+.hl {
+  padding: 0 0.12em;
+  margin: 0 -0.12em;
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--marker) 0.35em,
+    var(--marker) calc(100% - 0.4em),
+    transparent calc(100% - 0.15em)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 0.62em;
+  background-position: 0 88%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  color: inherit;
+}
+
+:root[data-theme='dark'] .hl {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    color-mix(in srgb, var(--marker) 45%, transparent) 0.35em,
+    color-mix(in srgb, var(--marker) 45%, transparent) calc(100% - 0.4em),
+    transparent calc(100% - 0.15em)
+  );
+}
+
+/* Links: ink, no underline; a highlighter band grows in on hover. */
 
 a {
   color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  background-image: linear-gradient(var(--marker), var(--marker));
+  background-repeat: no-repeat;
+  background-size: 0% 0.35em;
+  background-position: 0 92%;
+  transition: background-size var(--dur) var(--ease-out);
 }
+
+a:hover {
+  background-size: 100% 0.35em;
+}
+
+:root[data-theme='dark'] a {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--marker) 40%, transparent),
+    color-mix(in srgb, var(--marker) 40%, transparent)
+  );
+}
+
+/* Links inside running text keep an underline, so they aren't colour-only. */
+p a,
+li a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Buttons */
 
 button,
 .button {
-  display: inline-block;
-  padding: 0.55rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--on-primary);
   background: var(--primary);
+  background-image: none;
   border: 1px solid var(--primary);
-  border-radius: 8px;
+  border-radius: var(--radius);
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
 }
 
 button:hover:not(:disabled),
 .button:hover {
-  background: var(--primary-dark);
+  background-color: var(--primary-strong);
+  border-color: var(--primary-strong);
+  background-size: auto;
+}
+
+button:active:not(:disabled),
+.button:active {
+  transform: translateY(1px);
 }
 
 button:disabled {
@@ -186,66 +290,179 @@ button:disabled {
 button.secondary,
 .button.secondary {
   color: var(--primary);
-  background: var(--surface);
+  background-color: var(--surface);
+  border-color: var(--primary);
 }
 
 button.secondary:hover:not(:disabled),
 .button.secondary:hover {
-  background: var(--primary-soft);
+  color: var(--primary);
+  background-color: var(--primary-soft);
+  border-color: var(--primary);
 }
 
 button.danger {
-  color: var(--danger);
-  background: var(--surface);
-  border-color: var(--danger);
+  color: var(--miss);
+  background-color: var(--surface);
+  border-color: color-mix(in srgb, var(--miss) 55%, transparent);
 }
 
 button.danger:hover:not(:disabled) {
-  color: var(--surface);
-  background: var(--danger);
+  color: var(--miss);
+  background-color: var(--miss-soft);
+  border-color: var(--miss);
 }
 
 button.link {
-  padding: 0.25rem 0.5rem;
+  min-height: 0;
+  padding: var(--space-1) var(--space-2);
   color: var(--muted);
+  font-weight: 600;
   background: none;
   border: none;
 }
 
 button.link:hover:not(:disabled) {
-  color: var(--danger);
-  background: none;
+  color: var(--text);
+  background: var(--primary-soft);
+}
+
+/* Form controls */
+
+input:not([type='checkbox'], [type='radio'], [type='file']),
+textarea,
+select {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='file']):hover,
+textarea:hover,
+select:hover {
+  border-color: var(--muted);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
 code {
-  padding: 0.1rem 0.3rem;
-  background: var(--code-bg);
-  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
   font-size: 0.9em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.35em;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.8;
 }
 
 /* Deck tags */
+
 .tags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
-  margin: 0.25rem 0 0.5rem;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 var(--space-2);
 }
 
 .tag {
   display: inline-block;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  border: none;
-  background: var(--primary-soft);
-  color: var(--primary);
+  padding: 0.1rem 0.6rem;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--primary);
   text-decoration: none;
+  background: var(--primary-soft);
+  border: none;
+  border-radius: var(--radius-pill);
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .tag:hover {
-  text-decoration: underline;
+  background: color-mix(in srgb, var(--primary) 20%, var(--surface));
+  background-size: auto;
+}
+
+/* Small status chips, e.g. "3 due" or "Box 2". */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.1rem 0.5rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge.due {
+  color: var(--due);
+  background: var(--due-soft);
+  border-color: transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Safety net: components also handle reduced motion themselves. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }
