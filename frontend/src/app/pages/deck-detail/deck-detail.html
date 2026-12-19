@@ -2,7 +2,7 @@
   <app-loading label="Loading deck…" />
 } @else if (error()) {
   <app-error-message [message]="error()" (retry)="load()" />
-  <a routerLink="/">Back to decks</a>
+  <a routerLink="/decks">Back to decks</a>
 } @else if (deck(); as deck) {
   <div class="header">
     <div>
@@ -28,7 +28,7 @@
       } @else {
         <div class="tags">
           @for (tag of deck.tags; track tag) {
-            <a class="tag" routerLink="/" [queryParams]="{ tag }">#{{ tag }}</a>
+            <a class="tag" routerLink="/decks" [queryParams]="{ tag }">#{{ tag }}</a>
           }
           <button type="button" class="link" (click)="startTagEdit(deck)">
             {{ deck.tags.length ? 'Edit tags' : '+ Add tags' }}

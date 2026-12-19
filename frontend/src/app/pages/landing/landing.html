@@ -1,0 +1,41 @@
+<section class="hero">
+  <h1>Turn lecture notes into flashcards</h1>
+  <p class="lead">
+    Paste your notes and exam-prep makes a deck of cards you can study, review with spaced
+    repetition and quiz yourself on.
+  </p>
+  <div class="actions">
+    <a class="button" routerLink="/register">Create a free account</a>
+    <a class="button secondary" routerLink="/login">Log in</a>
+  </div>
+</section>
+
+<section aria-labelledby="how-heading">
+  <h2 id="how-heading">How it works</h2>
+  <ol class="steps">
+    @for (step of steps; track step) {
+      <li>{{ step }}</li>
+    }
+  </ol>
+</section>
+
+<section aria-labelledby="features-heading">
+  <h2 id="features-heading">Features</h2>
+  <ul class="features">
+    @for (feature of features; track feature.title) {
+      <li>
+        <span class="icon" aria-hidden="true">{{ feature.icon }}</span>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.text }}</p>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="cta">
+  <h2>Ready for your next exam?</h2>
+  <div class="actions">
+    <a class="button" routerLink="/register">Register</a>
+    <a class="button secondary" routerLink="/login">Log in</a>
+  </div>
+</section>

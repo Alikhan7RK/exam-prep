@@ -42,7 +42,7 @@ export class Register {
     }
     this.loading.set(true);
     this.auth.register({ username, email: email || undefined, password }).subscribe({
-      next: () => this.router.navigateByUrl('/'),
+      next: () => this.router.navigateByUrl('/decks'),
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         if (err.status === 400 && err.error && typeof err.error === 'object') {

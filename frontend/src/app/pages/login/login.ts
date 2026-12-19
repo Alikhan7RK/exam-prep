@@ -34,7 +34,7 @@ export class Login {
     this.error.set('');
     this.auth.login(username, password).subscribe({
       next: () => {
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/decks';
         this.router.navigateByUrl(returnUrl);
       },
       error: (err: HttpErrorResponse) => {

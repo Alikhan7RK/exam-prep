@@ -28,7 +28,7 @@
   @if (tag()) {
     <p class="tag-filter">
       Showing decks tagged <span class="tag">#{{ tag() }}</span>
-      <a routerLink="/">Show all decks</a>
+      <a routerLink="/decks">Show all decks</a>
     </p>
   }
 
@@ -71,7 +71,7 @@
             @for (name of deck.tags; track name) {
               <a
                 class="tag"
-                routerLink="/"
+                routerLink="/decks"
                 [queryParams]="{ tag: name }"
                 [attr.aria-label]="'Show decks tagged ' + name"
                 >#{{ name }}</a

@@ -15,7 +15,7 @@ test('load more decks page by page', async ({ page }) => {
     expect(response.ok()).toBeTruthy();
   }
 
-  await page.goto('/');
+  await page.goto('/decks');
   const decks = page.locator('.deck-list > li > a');
   await expect(decks).toHaveCount(20);
   await expect(page.getByText('Showing 20 of 23 decks')).toBeVisible();

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard } from './core/auth.guard';
+import { Landing } from './pages/landing/landing';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { DeckCreate } from './pages/deck-create/deck-create';
 import { DeckDetail } from './pages/deck-detail/deck-detail';
@@ -13,6 +14,13 @@ import { Settings } from './pages/settings/settings';
 import { Study } from './pages/study/study';
 
 export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    component: Landing,
+    canActivate: [guestGuard],
+    title: 'exam-prep · Flashcards from your lecture notes',
+  },
   { path: 'login', component: Login, canActivate: [guestGuard], title: 'Log in · exam-prep' },
   {
     path: 'register',
@@ -24,7 +32,7 @@ export const routes: Routes = [
     path: '',
     canActivateChild: [authGuard],
     children: [
-      { path: '', component: DeckList, title: 'Decks · exam-prep' },
+      { path: 'decks', component: DeckList, title: 'Decks · exam-prep' },
       { path: 'dashboard', component: Dashboard, title: 'Dashboard · exam-prep' },
       { path: 'settings', component: Settings, title: 'Settings · exam-prep' },
       { path: 'decks/new', component: DeckCreate, title: 'New deck · exam-prep' },

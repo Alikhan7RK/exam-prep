@@ -18,7 +18,7 @@ test('search finds decks that are not loaded yet', async ({ page }) => {
     await create({ title: `Deck ${String(i).padStart(2, '0')}` });
   }
 
-  await page.goto('/');
+  await page.goto('/decks');
   const decks = page.locator('.deck-list > li > a');
   await expect(decks).toHaveCount(20);
   await expect(page.getByText('Organic chemistry')).toBeHidden();

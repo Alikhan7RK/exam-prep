@@ -9,10 +9,13 @@ import { ThemeService } from '../../core/theme.service';
   imports: [RouterLink, RouterLinkActive],
   template: `
     <nav class="navbar">
-      <a routerLink="/" class="brand">📚 exam-prep</a>
+      <a [routerLink]="auth.isLoggedIn() ? '/decks' : '/'" class="brand">📚 exam-prep</a>
       <div class="links">
         @if (auth.isLoggedIn()) {
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+          <a
+            routerLink="/decks"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
             >Decks</a
           >
           <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>

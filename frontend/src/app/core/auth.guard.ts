@@ -11,6 +11,6 @@ export const authGuard: CanActivateFn = (_route, state) => {
   return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
-/** Logged-in users skip the login/register pages. */
+/** Logged-in users skip the landing, login and register pages and go to their decks. */
 export const guestGuard: CanActivateFn = () =>
-  inject(AuthService).isLoggedIn() ? inject(Router).createUrlTree(['/']) : true;
+  inject(AuthService).isLoggedIn() ? inject(Router).createUrlTree(['/decks']) : true;

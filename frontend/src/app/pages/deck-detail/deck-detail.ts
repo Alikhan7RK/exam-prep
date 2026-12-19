@@ -203,7 +203,7 @@ export class DeckDetail {
     if (confirm(`Delete "${deck.title}" and all its cards?`)) {
       this.deleting.set(true);
       this.api.deleteDeck(deck.id).subscribe({
-        next: () => this.router.navigate(['/']),
+        next: () => this.router.navigate(['/decks']),
         error: (err) => {
           this.deleting.set(false);
           this.cardError.set(httpErrorMessage(err, 'Could not delete the deck.'));
