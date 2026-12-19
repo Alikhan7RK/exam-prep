@@ -5,12 +5,14 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { QuizQuestion } from '../../core/models';
 import { ErrorMessage } from '../../shared/error-message';
+import { Flashcard } from '../../shared/flashcard';
 import { httpErrorMessage } from '../../shared/http-error';
+import { Icon } from '../../shared/icon';
 import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-quiz',
-  imports: [RouterLink, Loading, ErrorMessage],
+  imports: [RouterLink, Loading, ErrorMessage, Flashcard, Icon],
   templateUrl: './quiz.html',
   styleUrl: './quiz.css',
 })

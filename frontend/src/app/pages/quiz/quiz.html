@@ -1,47 +1,83 @@
-<a [routerLink]="['/decks', id()]">← Back to deck</a>
-<h1>Quiz</h1>
+<div class="mode">
+  <header class="mode-top">
+    <a class="mode-back" [routerLink]="['/decks', id()]">
+      <app-icon name="arrowLeft" [size]="18" />
+      Back to deck
+    </a>
+    <h1>Quiz</h1>
+  </header>
 
-@if (loading()) {
-  <app-loading label="Building your quiz…" />
-} @else if (error()) {
-  <app-error-message [message]="error()" (retry)="start()" />
-} @else if (finished()) {
-  <div class="result">
-    <p class="score">{{ score() }} / {{ questions().length }}</p>
-    <p>
-      You got {{ Math.round((score() / questions().length) * 100) }}% right.
-      @if (score() === questions().length) {
-        Perfect score! 🎉
-      }
-    </p>
-    <div class="controls">
-      <button type="button" (click)="start()">Try again</button>
-      <a class="button secondary" [routerLink]="['/decks', id(), 'study']">Study cards</a>
+  @if (loading()) {
+    <app-loading label="Building your quiz…" />
+  } @else if (error()) {
+    <app-error-message [message]="error()" (retry)="start()" />
+  } @else if (finished()) {
+    <section class="result" aria-labelledby="result-heading">
+      <h2 id="result-heading">
+        {{ score() === questions().length ? 'Perfect' : 'Quiz' }} <span class="hl">score</span>
+      </h2>
+      <p class="score">{{ score() }} / {{ questions().length }}</p>
+      <p class="verdict">
+        You got {{ Math.round((score() / questions().length) * 100) }}% right.
+        @if (score() === questions().length) {
+          Perfect score!
+        }
+      </p>
+      <div class="controls">
+        <button type="button" (click)="start()">Try again</button>
+        <a class="button secondary" [routerLink]="['/decks', id(), 'study']">Study cards</a>
+      </div>
+    </section>
+  } @else if (current(); as q) {
+    <div class="mode-status">
+      <p class="mode-count">Question {{ index() + 1 }} of {{ questions().length }}</p>
+      <span class="badge">Score {{ score() }}</span>
     </div>
-  </div>
-} @else if (current(); as q) {
-  <p class="progress">
-    Question {{ index() + 1 }} of {{ questions().length }} · Score {{ score() }}
-  </p>
-  <h2 class="question">{{ q.question }}</h2>
+    <div
+      class="mode-progress"
+      role="progressbar"
+      aria-label="Quiz progress"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="questions().length"
+      [attr.aria-valuenow]="index()"
+    >
+      <span class="mode-fill" [style.width.%]="(index() / questions().length) * 100"></span>
+    </div>
 
-  <div class="options">
-    @for (option of q.options; track option) {
-      <button
-        type="button"
-        class="option {{ optionClass(option) }}"
-        [disabled]="selected() !== null"
-        (click)="choose(option)"
-      >
-        {{ option }}
-      </button>
+    @for (item of [q]; track index()) {
+      <app-flashcard class="card-deal" backLabel="Result" [flipped]="selected() !== null">
+        <h2 front class="card-question question">{{ item.question }}</h2>
+        <p back class="card-question-small">{{ item.question }}</p>
+        @if (selected() === item.answer) {
+          <p back class="card-answer feedback right">
+            <app-icon name="check" [size]="28" />
+            Correct!
+          </p>
+        } @else {
+          <p back class="card-answer feedback">Not quite. The answer is: {{ item.answer }}</p>
+        }
+      </app-flashcard>
     }
-  </div>
 
-  @if (selected() !== null) {
-    <p class="feedback">
-      {{ selected() === q.answer ? 'Correct!' : 'Not quite. The answer is: ' + q.answer }}
-    </p>
-    <button type="button" (click)="next()">{{ isLast() ? 'See score' : 'Next question →' }}</button>
+    <div class="options">
+      @for (option of q.options; track option; let i = $index) {
+        <button
+          type="button"
+          class="option {{ optionClass(option) }}"
+          [disabled]="selected() !== null"
+          (click)="choose(option)"
+        >
+          <span class="letter" aria-hidden="true">{{ 'ABCDEF'[i] }}</span>
+          <span class="option-text">{{ option }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="mode-actions quiz-actions">
+      <button type="button" [disabled]="selected() === null" (click)="next()">
+        {{ isLast() ? 'See score' : 'Next question' }}
+        <app-icon name="arrowRight" [size]="18" />
+      </button>
+    </div>
   }
-}
+</div>

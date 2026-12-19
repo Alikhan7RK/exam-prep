@@ -1,51 +1,88 @@
-<a [routerLink]="['/decks', id()]">← Back to deck</a>
-<h1>Study</h1>
+<div class="mode">
+  <header class="mode-top">
+    <a class="mode-back" [routerLink]="['/decks', id()]">
+      <app-icon name="arrowLeft" [size]="18" />
+      Back to deck
+    </a>
+    <h1>Study</h1>
+  </header>
 
-@if (loading()) {
-  <app-loading label="Loading cards…" />
-} @else if (error()) {
-  <app-error-message [message]="error()" (retry)="load()" />
-} @else if (current(); as card) {
-  <p class="progress">Card {{ index() + 1 }} of {{ cards().length }}</p>
-
-  <button
-    type="button"
-    class="flashcard"
-    [class.flipped]="flipped()"
-    (click)="flip()"
-    [attr.aria-label]="flipped() ? 'Show question' : 'Show answer'"
-  >
-    <span class="side-label">{{ flipped() ? 'Answer' : 'Question' }}</span>
-    <span class="text">{{ flipped() ? card.answer : card.question }}</span>
-    <span class="hint">Click to flip</span>
-  </button>
-  @if (!flipped()) {
-    <app-card-hint [hint]="card.hint" [cardId]="card.id" />
-  }
-
-  <div class="controls">
-    <button type="button" (click)="previous()" [disabled]="index() === 0">← Previous</button>
-    <div class="order">
-      <label class="toggle">
-        <input
-          type="checkbox"
-          [checked]="shuffled()"
-          (change)="setShuffled($any($event.target).checked)"
-        />
-        Shuffle
-      </label>
-      @if (shuffled()) {
-        <button type="button" class="link" (click)="reshuffle()">Reshuffle</button>
-      }
+  @if (loading()) {
+    <app-loading label="Loading cards…" />
+  } @else if (error()) {
+    <app-error-message [message]="error()" (retry)="load()" />
+  } @else if (current(); as card) {
+    <div class="mode-status">
+      <p class="mode-count">Card {{ index() + 1 }} of {{ cards().length }}</p>
+      <div class="order">
+        @if (shuffled()) {
+          <button type="button" class="link" (click)="reshuffle()">Reshuffle</button>
+        }
+        <label class="toggle">
+          <input
+            type="checkbox"
+            [checked]="shuffled()"
+            (change)="setShuffled($any($event.target).checked)"
+          />
+          Shuffle
+        </label>
+      </div>
     </div>
-    <button type="button" (click)="next()" [disabled]="index() === cards().length - 1">
-      Next →
-    </button>
-  </div>
-  <app-shortcut-hint [shortcuts]="shortcuts" />
-} @else {
-  <app-empty-state icon="🃏" heading="Nothing to study yet">
-    This deck has no cards to study yet. Add some from your notes on the deck page.
-    <a actions class="button" [routerLink]="['/decks', id()]">Go to the deck</a>
-  </app-empty-state>
-}
+    <div
+      class="mode-progress"
+      role="progressbar"
+      aria-label="Position in the deck"
+      aria-valuemin="1"
+      [attr.aria-valuemax]="cards().length"
+      [attr.aria-valuenow]="index() + 1"
+    >
+      <span class="mode-fill" [style.width.%]="((index() + 1) / cards().length) * 100"></span>
+    </div>
+
+    @for (c of [card]; track c.id) {
+      <app-flashcard
+        class="flashcard card-deal"
+        [flipped]="flipped()"
+        (click)="onCardClick($event)"
+      >
+        <p front class="text card-question">{{ c.question }}</p>
+        <app-card-hint front-foot [hint]="c.hint" [cardId]="c.id" />
+        <p back class="card-question-small">{{ c.question }}</p>
+        <p back class="text card-answer">{{ c.answer }}</p>
+        <span back-foot class="tap">Tap the card to flip it back</span>
+      </app-flashcard>
+    }
+
+    <div class="mode-actions study-actions">
+      <button
+        type="button"
+        class="secondary"
+        (click)="previous()"
+        [disabled]="index() === 0"
+        aria-label="Previous card"
+      >
+        <app-icon name="arrowLeft" [size]="18" />
+        <span class="wide">Previous</span>
+      </button>
+      <button type="button" class="flip" (click)="flip()">
+        {{ flipped() ? 'Show question' : 'Show answer' }} <kbd>Space</kbd>
+      </button>
+      <button
+        type="button"
+        class="secondary"
+        (click)="next()"
+        [disabled]="index() === cards().length - 1"
+        aria-label="Next card"
+      >
+        <span class="wide">Next</span>
+        <app-icon name="arrowRight" [size]="18" />
+      </button>
+    </div>
+    <app-shortcut-hint [shortcuts]="shortcuts" />
+  } @else {
+    <app-empty-state icon="🃏" heading="Nothing to study yet">
+      This deck has no cards to study yet. Add some from your notes on the deck page.
+      <a actions class="button" [routerLink]="['/decks', id()]">Go to the deck</a>
+    </app-empty-state>
+  }
+</div>

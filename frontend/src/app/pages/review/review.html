@@ -1,6 +1,6 @@
-<div class="review">
-  <header class="top">
-    <a class="back" [routerLink]="['/decks', id()]">
+<div class="mode">
+  <header class="mode-top">
+    <a class="mode-back" [routerLink]="['/decks', id()]">
       <app-icon name="arrowLeft" [size]="18" />
       Back to deck
     </a>
@@ -61,8 +61,8 @@
       </div>
     </section>
   } @else if (current(); as card) {
-    <div class="status">
-      <p class="count">Card {{ index() + 1 }} of {{ cards().length }}</p>
+    <div class="mode-status">
+      <p class="mode-count">Card {{ index() + 1 }} of {{ cards().length }}</p>
       @if (card.box) {
         <span class="badge box"
           ><span class="dot" [class]="'dot box-' + card.box"></span>Box {{ card.box }}</span
@@ -72,14 +72,14 @@
       }
     </div>
     <div
-      class="progress"
+      class="mode-progress"
       role="progressbar"
       aria-label="Review progress"
       aria-valuemin="0"
       [attr.aria-valuemax]="cards().length"
       [attr.aria-valuenow]="index()"
     >
-      <span class="fill" [style.width.%]="(index() / cards().length) * 100"></span>
+      <span class="mode-fill" [style.width.%]="(index() / cards().length) * 100"></span>
     </div>
 
     <div class="stage">
@@ -92,20 +92,20 @@
           (animationend)="onLeft($event)"
           aria-hidden="true"
         >
-          <p back class="answer">{{ gone.card.answer }}</p>
+          <p back class="card-answer">{{ gone.card.answer }}</p>
         </app-flashcard>
       }
       @for (c of [card]; track c.id) {
-        <app-flashcard class="current" [flipped]="revealed()">
-          <p front class="question">{{ c.question }}</p>
+        <app-flashcard class="card-deal" [flipped]="revealed()">
+          <p front class="card-question">{{ c.question }}</p>
           <app-card-hint front-foot [hint]="c.hint" [cardId]="c.id" />
-          <p back class="question-small">{{ c.question }}</p>
-          <p back class="answer">{{ c.answer }}</p>
+          <p back class="card-question-small">{{ c.question }}</p>
+          <p back class="card-answer">{{ c.answer }}</p>
         </app-flashcard>
       }
     </div>
 
-    <div class="actions" [class.answering]="revealed()">
+    <div class="mode-actions">
       @if (!revealed()) {
         <button type="button" class="reveal" (click)="reveal()">
           Show answer <kbd>Space</kbd>

@@ -1,47 +1,3 @@
-.review {
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin: var(--space-5) 0 var(--space-4);
-}
-
-.top h1 {
-  order: -1;
-  margin: 0;
-  font-size: var(--text-xl);
-}
-
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--muted);
-}
-
-.back:hover {
-  color: var(--text);
-}
-
-.status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-}
-
-.count {
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 .dot {
   width: 0.6rem;
   height: 0.6rem;
@@ -65,70 +21,8 @@
   background: var(--primary);
 }
 
-/* Progress through today's cards, drawn as a highlighter stroke. */
-.progress {
-  height: 10px;
-  margin-bottom: var(--space-5);
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-}
-
-.fill {
-  display: block;
-  height: 100%;
-  min-width: 10px;
-  background: var(--marker);
-  border-radius: var(--radius-pill);
-  transition: width var(--dur-slow) var(--ease-out);
-}
-
-:host-context([data-theme='dark']) .fill {
-  background: color-mix(in srgb, var(--marker) 80%, transparent);
-}
-
 .stage {
   position: relative;
-}
-
-.question {
-  margin: 0;
-  max-width: 34ch;
-  font-family: var(--font-display);
-  font-size: var(--text-card);
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.question-small {
-  margin: 0;
-  max-width: 50ch;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.answer {
-  margin: 0;
-  max-width: 40ch;
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
-  font-weight: 600;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-/* A new card is dealt in from below. */
-.current {
-  animation: deal 420ms var(--ease-out) 80ms both;
-}
-
-@keyframes deal {
-  from {
-    opacity: 0;
-    transform: translateY(28px) scale(0.97);
-  }
 }
 
 /* The answered card leaves: lifted away when known, shaken and dropped when missed. */
@@ -237,21 +131,8 @@
   }
 }
 
-/* The action row has a fixed height, so swapping buttons moves nothing. */
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  min-height: 56px;
-  margin-top: var(--space-5);
-}
-
-.actions button {
-  min-height: 56px;
-  font-size: var(--text-md);
-}
-
-.actions .reveal {
+/* Show answer spans the row; the two answers share it. */
+.reveal {
   grid-column: 1 / -1;
 }
 
@@ -276,10 +157,6 @@ button.miss:hover:not(:disabled) {
   color: var(--miss);
   background-color: var(--miss-soft);
   border-color: var(--miss);
-}
-
-.actions kbd {
-  margin-left: var(--space-1);
 }
 
 /* "Moved to box 2, next review ..." right after an answer, then it fades out. */
@@ -478,23 +355,6 @@ button.miss:hover:not(:disabled) {
   .figures {
     gap: var(--space-2);
   }
-  .top {
-    margin-top: var(--space-3);
-  }
-  /* The answer buttons stay under the thumb at the bottom of the screen. */
-  .actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    margin-inline: calc(-1 * var(--space-4));
-    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: blur(6px);
-  }
-  .actions kbd,
-  app-shortcut-hint {
-    display: none;
-  }
   /* At the top, clear of the answer buttons under the thumb. */
   .toast-region {
     inset: calc(var(--space-3) + env(safe-area-inset-top)) 0 auto;
@@ -505,13 +365,9 @@ button.miss:hover:not(:disabled) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .current,
   .ghost,
   .ghost::after {
     animation: none;
-  }
-  .fill {
-    transition: none;
   }
   .confetti {
     display: none;

@@ -8,13 +8,15 @@ import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { CardHint } from '../../shared/card-hint';
 import { Loading } from '../../shared/loading';
+import { Flashcard } from '../../shared/flashcard';
+import { Icon } from '../../shared/icon';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
 const SHUFFLE_KEY = 'exam-prep.study-shuffle';
 
 @Component({
   selector: 'app-study',
-  imports: [RouterLink, Loading, ErrorMessage, ShortcutHint, CardHint, EmptyState],
+  imports: [RouterLink, Loading, ErrorMessage, ShortcutHint, CardHint, EmptyState, Flashcard, Icon],
   templateUrl: './study.html',
   styleUrl: './study.css',
   host: { '(window:keydown)': 'onKey($event)' },
@@ -62,6 +64,12 @@ export class Study implements OnInit {
 
   protected flip(): void {
     this.flipped.update((f) => !f);
+  }
+
+  /** Clicking the card flips it, unless the click was on a control inside it (the hint). */
+  protected onCardClick(event: MouseEvent): void {
+    if ((event.target as HTMLElement).closest('button, a')) return;
+    this.flip();
   }
 
   protected next(): void {
