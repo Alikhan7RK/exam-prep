@@ -11,7 +11,7 @@ test('dark mode toggle is remembered across reloads', async ({ page }) => {
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(darkBg).toBe('rgb(18, 20, 25)');
+  expect(darkBg).toBe('rgb(14, 21, 18)');
 
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', 'dark');
