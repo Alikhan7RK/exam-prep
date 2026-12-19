@@ -50,7 +50,11 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": [
+              "@fontsource-variable/bricolage-grotesque/opsz.css",
+              "@fontsource-variable/atkinson-hyperlegible-next/wght.css",
+              "src/styles.css"
+            ]
           },
           "configurations": {
             "production": {
