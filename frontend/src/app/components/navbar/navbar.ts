@@ -3,15 +3,32 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
+import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, Icon],
   template: `
-    <nav class="navbar">
-      <a [routerLink]="auth.isLoggedIn() ? '/decks' : '/'" class="brand">📚 exam-prep</a>
-      <div class="links">
-        @if (auth.isLoggedIn()) {
+    <nav class="navbar" aria-label="Main">
+      <a [routerLink]="auth.isLoggedIn() ? '/decks' : '/'" class="brand">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" class="mark-bg" />
+          <rect
+            x="17"
+            y="13"
+            width="34"
+            height="26"
+            rx="4"
+            class="mark-back"
+            transform="rotate(-8 34 26)"
+          />
+          <rect x="13" y="22" width="38" height="29" rx="4" class="mark-card" />
+          <path d="M20 36.5h24" class="mark-swipe" />
+        </svg>
+        exam-prep
+      </a>
+      @if (auth.isLoggedIn()) {
+        <div class="sections">
           <a
             routerLink="/decks"
             routerLinkActive="active"
@@ -21,69 +38,189 @@ import { ThemeService } from '../../core/theme.service';
           <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
           <a routerLink="/decks/new" routerLinkActive="active">New deck</a>
           <a routerLink="/settings" routerLinkActive="active">Settings</a>
+        </div>
+        <div class="account">
           <span class="user">{{ auth.username() }}</span>
-          <button type="button" class="link" (click)="auth.logout()">Log out</button>
-        } @else {
+          <button type="button" class="link logout" (click)="auth.logout()">
+            <app-icon name="logout" [size]="18" />
+            <span class="logout-text">Log out</span>
+          </button>
+        </div>
+      } @else {
+        <div class="account">
           <a routerLink="/login" routerLinkActive="active">Log in</a>
-          <a routerLink="/register" routerLinkActive="active">Register</a>
-        }
-        <button
-          type="button"
-          class="link theme-toggle"
-          [attr.aria-label]="
-            theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-          "
-          [attr.aria-pressed]="theme.theme() === 'dark'"
-          [title]="theme.theme() === 'dark' ? 'Light mode' : 'Dark mode'"
-          (click)="theme.toggle()"
-        >
-          {{ theme.theme() === 'dark' ? '☀️' : '🌙' }}
-        </button>
-      </div>
+          <a routerLink="/register" class="button register">Register</a>
+        </div>
+      }
+      <button
+        type="button"
+        class="link theme-toggle"
+        [attr.aria-label]="
+          theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        "
+        [attr.aria-pressed]="theme.theme() === 'dark'"
+        [title]="theme.theme() === 'dark' ? 'Light mode' : 'Dark mode'"
+        (click)="theme.toggle()"
+      >
+        <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
+      </button>
     </nav>
   `,
   styles: `
     .navbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      max-width: 760px;
+      gap: var(--space-2) var(--space-5);
+      max-width: 960px;
+      min-height: 64px;
       margin: 0 auto;
-      padding: 0.9rem 1rem;
+      padding: var(--space-2) var(--space-4);
+    }
+    a {
+      background-image: none;
     }
     .brand {
-      font-weight: 700;
-      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-right: auto;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
       color: var(--text);
-      text-decoration: none;
     }
-    .links {
+    .mark {
+      width: 30px;
+      height: 30px;
+    }
+    .mark-bg {
+      fill: var(--primary);
+    }
+    .mark-back {
+      fill: var(--primary-soft);
+      opacity: 0.75;
+    }
+    .mark-card {
+      fill: var(--surface);
+    }
+    .mark-swipe {
+      stroke: var(--marker);
+      stroke-width: 7;
+      stroke-linecap: round;
+    }
+    .sections {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: var(--space-1);
     }
-    .links a {
+    .sections a,
+    .account a:not(.button) {
+      padding: var(--space-2) var(--space-2);
+      font-weight: 600;
       color: var(--muted);
-      text-decoration: none;
-      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: color var(--dur-fast) var(--ease-out);
     }
-    .links a.active,
-    .links a:hover {
-      color: var(--primary);
+    .sections a:hover,
+    .account a:not(.button):hover {
+      color: var(--text);
+    }
+    /* The current section is marked with the highlighter. */
+    .sections a.active,
+    .account a.active {
+      color: var(--text);
+      background-image: linear-gradient(
+        100deg,
+        transparent 0.3em,
+        var(--marker) 0.45em,
+        var(--marker) calc(100% - 0.45em),
+        transparent calc(100% - 0.3em)
+      );
+      background-repeat: no-repeat;
+      background-size: 100% 0.6em;
+      background-position: 0 62%;
+    }
+    :host-context([data-theme='dark']) .sections a.active,
+    :host-context([data-theme='dark']) .account a.active {
+      background-image: linear-gradient(
+        100deg,
+        transparent 0.3em,
+        color-mix(in srgb, var(--marker) 45%, transparent) 0.45em,
+        color-mix(in srgb, var(--marker) 45%, transparent) calc(100% - 0.45em),
+        transparent calc(100% - 0.3em)
+      );
+    }
+    .account {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
     }
     .user {
-      padding-left: 1rem;
-      border-left: 1px solid var(--border);
+      padding-left: var(--space-3);
+      font-weight: 700;
       color: var(--text);
-      font-weight: 600;
+      border-left: 1px solid var(--border);
     }
-    .links button.link {
+    .register {
+      min-height: 38px;
+      padding-block: 0.35rem;
+    }
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
       padding: 0;
-      font-weight: 500;
+      border-radius: var(--radius);
     }
-    .links button.theme-toggle {
-      font-size: 1.1rem;
-      line-height: 1;
+    @media (max-width: 719px) {
+      .navbar {
+        gap: var(--space-1);
+        padding-bottom: 0;
+      }
+      .account {
+        gap: var(--space-1);
+      }
+      .theme-toggle {
+        width: 36px;
+      }
+      .brand {
+        font-size: 1.15rem;
+      }
+      .user {
+        display: none;
+      }
+      .register {
+        padding-inline: var(--space-3);
+      }
+      .account a:not(.button) {
+        padding-inline: var(--space-1);
+      }
+      .logout {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+      }
+      .logout-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      /* Sections move to their own scrollable row under the brand. */
+      .sections {
+        order: 3;
+        width: 100%;
+        margin: 0 calc(-1 * var(--space-2));
+        padding-bottom: var(--space-1);
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .sections a {
+        flex: none;
+      }
     }
   `,
   host: { class: 'navbar-host' },
