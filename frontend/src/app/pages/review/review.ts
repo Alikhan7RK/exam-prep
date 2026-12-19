@@ -60,6 +60,19 @@ export class Review implements OnInit {
     { keys: ['1'], label: "I didn't" },
     { keys: ['2'], label: 'I knew it' },
   ];
+  /** Current study streak, fetched when the session ends. */
+  protected readonly streak = signal<number | null>(null);
+  protected readonly percentCorrect = computed(() => {
+    const total = this.knew() + this.missed();
+    return total ? Math.round((this.knew() / total) * 100) : 0;
+  });
+  /** Paper strips for the end-of-review celebration. */
+  protected readonly confetti = Array.from({ length: 18 }, (_, i) => ({
+    x: (i * 37) % 100,
+    delay: (i * 53) % 420,
+    turn: ((i * 71) % 120) - 60,
+    tone: ['marker', 'ink', 'miss', 'due'][i % 4],
+  }));
   protected readonly current = computed(() => this.cards()[this.index()]);
   protected readonly done = computed(() => !this.loading() && this.index() >= this.cards().length);
 
@@ -115,11 +128,20 @@ export class Review implements OnInit {
         this.sending.set(false);
         this.revealed.set(false);
         this.index.update((i) => i + 1);
+        if (this.done()) this.loadStreak();
       },
       error: (err) => {
         this.sending.set(false);
         this.error.set(httpErrorMessage(err, 'Could not save your answer. Try again.'));
       },
+    });
+  }
+
+  private loadStreak(): void {
+    this.streak.set(null);
+    this.api.getStats().subscribe({
+      next: (stats) => this.streak.set(stats.current_streak),
+      error: () => this.streak.set(null),
     });
   }
 

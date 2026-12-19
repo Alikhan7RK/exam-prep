@@ -4,7 +4,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { ApiService } from '../../core/api.service';
-import { CardProgress, ReviewCard, ReviewSession } from '../../core/models';
+import { CardProgress, ReviewCard, ReviewSession, Stats } from '../../core/models';
 import { Review } from './review';
 
 const card = (id: number, question: string, answer: string): ReviewCard => ({
@@ -24,6 +24,7 @@ describe('Review', () => {
     answerCard: ReturnType<
       typeof vi.fn<(id: number, correct: boolean) => Observable<CardProgress>>
     >;
+    getStats: ReturnType<typeof vi.fn<() => Observable<Stats>>>;
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -50,6 +51,7 @@ describe('Review', () => {
       answerCard: vi.fn((id: number, correct: boolean) =>
         of({ card: id, box: correct ? 2 : 1, next_review: '2026-12-20' }),
       ),
+      getStats: vi.fn(() => of({ current_streak: 4 } as Stats)),
     };
     TestBed.configureTestingModule({
       imports: [Review],
@@ -92,6 +94,11 @@ describe('Review', () => {
     expect(api.answerCard).toHaveBeenCalledWith(2, false);
     expect(text()).toContain('1 / 2');
     expect(text()).toContain('You knew 1 and missed 1.');
+    // The summary: cards reviewed, percent correct and the streak.
+    expect(text()).toContain('50%');
+    expect(text()).toContain('Day streak');
+    expect(api.getStats).toHaveBeenCalled();
+    expect(text()).toMatch(/Day streak\s*4/);
   });
 
   it('supports Space, 1 and 2 as keyboard shortcuts', async () => {
