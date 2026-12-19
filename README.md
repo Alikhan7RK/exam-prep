@@ -48,6 +48,8 @@ shots, to `docs/screenshots/`.
 - **Decks**: create, list, search, sort, duplicate and delete decks of flashcards.
   The list loads 20 decks at a time with a "Load more" button. Search runs on the
   server, so it finds any deck by its title, description or tags, loaded or not.
+  Each deck shows its card count and how many cards are due today, both taken from
+  the list response.
 - **Tags**: tag decks (e.g. `biology, midterm`) when creating them or on the deck
   page, and click a tag to list only the decks with that tag
 - **Generate from notes**: paste notes, or upload a file, and get one card per line:
@@ -93,6 +95,10 @@ shots, to `docs/screenshots/`.
 - **Accuracy**: the deck page shows how many review answers were right and wrong
 - **Empty states** that explain what to do next when there are no decks, no cards
   or no cards due
+- **Cold starts on the free plan**: the decks list and dashboard show placeholder
+  cards in their own layout while the data loads. If the first API call takes longer
+  than 5 seconds, a note says "Waking up the server, this can take up to a minute on
+  the free plan" until the server answers.
 - **Dark mode**: toggle in the navbar (follows your system setting until you choose)
 - **API docs**: OpenAPI schema and Swagger UI at `/api/docs/`
 - **Django admin** for editing decks, cards and review progress
@@ -184,7 +190,7 @@ python manage.py runserver
 Run the tests with `python manage.py test`, and the linter with
 `ruff check .` (after `pip install -r requirements-dev.txt`).
 
-Coverage (backend code, tests and migrations excluded) is 98% as of 2026-12-17.
+Coverage (backend code, tests and migrations excluded) is 98% as of 2026-12-20.
 CI fails if it drops below 95% and writes the full table to the run summary.
 To see it locally:
 
@@ -368,6 +374,17 @@ The decks list is paginated:
 { "count": 23, "next": "http://localhost:8000/api/decks/?page=2", "previous": null, "results": [...] }
 ```
 
+Each deck, in the list and from `/api/decks/<id>/`, includes `card_count` and
+`due_count`: the cards due for review today in your time zone, the same cards
+`/review/` returns. Both counts come from the same database query as the decks, so
+a page costs the same few queries whether it holds 1 deck or 100 (a test checks this
+with `assertNumQueries`):
+
+```json
+{ "id": 1, "title": "Biology", "description": "", "tags": ["biology"], "owner": "alice",
+  "created_at": "2026-12-19T10:00:00Z", "card_count": 12, "due_count": 5 }
+```
+
 Limits: deck titles 200 characters, descriptions 1000, at most 10 tags of 30
 characters each (stored lowercase); card questions 500, answers 2000, hints 300.
 Notes passed to `generate` that produce over-long cards are skipped and counted in
@@ -394,7 +411,7 @@ curl -X POST localhost:8000/api/decks/import/ -H "$AUTH" -F "file=@biology.csv" 
 curl "localhost:8000/api/decks/?tag=biology" -H "$AUTH"
 curl "localhost:8000/api/decks/?search=cell%20midterm" -H "$AUTH"   # every word must match
 curl -X POST localhost:8000/api/decks/1/duplicate/ -H "$AUTH"
-# {"id": 3, "title": "Biology (copy)", "tags": ["biology"], ..., "card_count": 12}
+# {"id": 3, "title": "Biology (copy)", "tags": ["biology"], ..., "card_count": 12, "due_count": 12}
 
 curl localhost:8000/api/decks/1/review/ -H "$AUTH"
 # {"deck": 1, "due_count": 2, "cards": [{"id": 3, "question": "...", "answer": "...", "box": null, "next_review": null}, ...]}

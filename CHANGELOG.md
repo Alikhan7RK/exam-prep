@@ -2,6 +2,24 @@
 
 All notable changes to exam-prep, grouped by date. Entries are summarized from the git history.
 
+## 2026-12-20
+
+### Added
+- `card_count` and `due_count` on every deck in `GET /api/decks/` and
+  `GET /api/decks/<id>/`. `due_count` is the number of cards due today in the user's time
+  zone. Both are `Count` annotations on the decks query, and a test with
+  `assertNumQueries` checks that the list takes the same number of queries for 1 deck or 60.
+- Placeholder cards (skeletons) on the decks list and dashboard while their data loads,
+  in place of the spinner.
+- A "Waking up the server, this can take up to a minute on the free plan" note when the
+  first API call has not been answered after 5 seconds. It goes away once the server
+  answers.
+
+### Changed
+- The decks list reads each deck's due count from the list response and no longer sends
+  one `/api/decks/<id>/review/` request per deck.
+- `card_count` is counted in the decks query instead of one `COUNT` query per deck.
+
 ## 2026-12-19
 
 ### Added
