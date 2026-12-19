@@ -11,6 +11,18 @@ simple rule-based parser (no AI APIs, no keys). You can then study the cards,
 review them with Leitner spaced repetition and test yourself with
 multiple-choice quizzes.
 
+## Screenshots
+
+| Landing page | Your decks |
+| --- | --- |
+| ![The landing page with the features and the Register and Log in buttons](docs/screenshots/landing.png) | ![The deck list with three sample decks and their tags](docs/screenshots/decks.png) |
+| **Review** | **Dashboard** |
+| ![Reviewing a card with the answer shown and the I knew it / I didn't buttons](docs/screenshots/review.png) | ![The dashboard with due cards, the daily goal, the streak, the activity heatmap and cards per Leitner box](docs/screenshots/dashboard.png) |
+
+The screenshots show the `seed_demo` sample data. To retake them, run
+`npm run screenshots` in `frontend/`. It starts both servers on a fresh database,
+seeds the demo account and saves the images to `docs/screenshots/`.
+
 ## Features
 
 - **Accounts**: register and log in with JWT. Each user only sees their own decks.
