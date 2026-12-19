@@ -3,10 +3,10 @@ import { join } from 'node:path';
 
 import { defineConfig, devices } from '@playwright/test';
 
-const backendDir = join(__dirname, '..', 'backend');
+export const backendDir = join(__dirname, '..', 'backend');
 
 /** Python from the backend virtualenv if there is one, else from PATH (CI). */
-function python(): string {
+export function python(): string {
   if (process.env['E2E_PYTHON']) return process.env['E2E_PYTHON'];
   const venv =
     process.platform === 'win32'

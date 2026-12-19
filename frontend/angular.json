@@ -101,7 +101,9 @@
               "src/**/*.ts",
               "src/**/*.html",
               "e2e/**/*.ts",
-              "playwright.config.ts"
+              "screenshots/**/*.ts",
+              "playwright.config.ts",
+              "playwright.screenshots.config.ts"
             ]
           }
         },
