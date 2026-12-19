@@ -348,6 +348,13 @@ button.miss:hover:not(:disabled) {
   }
 }
 
+/* On short screens the bottom is taken by the answer buttons, so the toast goes up top. */
+@media (max-height: 860px) {
+  .toast-region {
+    inset: calc(var(--space-3) + env(safe-area-inset-top)) 0 auto;
+  }
+}
+
 @media (max-width: 600px) {
   .summary {
     padding-inline: var(--space-3);
