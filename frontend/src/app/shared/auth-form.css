@@ -28,7 +28,7 @@ input {
 
 .field-error,
 .error {
-  color: var(--danger);
+  color: var(--miss);
   font-weight: normal;
   font-size: 0.9rem;
 }

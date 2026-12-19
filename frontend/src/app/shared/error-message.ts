@@ -17,9 +17,9 @@ import { Component, input, output } from '@angular/core';
       gap: 1rem;
       margin: 1rem 0;
       padding: 0.75rem 1rem;
-      color: var(--danger);
-      background: var(--danger-soft);
-      border: 1px solid var(--danger-border);
+      color: var(--miss);
+      background: var(--miss-soft);
+      border: 1px solid color-mix(in srgb, var(--miss) 35%, transparent);
       border-radius: 8px;
     }
     button {

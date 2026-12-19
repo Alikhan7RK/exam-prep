@@ -66,17 +66,6 @@
   --shadow-1: 0 1px 2px rgb(23 34 29 / 6%), 0 1px 3px rgb(23 34 29 / 8%);
   --shadow-2: 0 6px 16px -4px rgb(23 34 29 / 14%), 0 2px 4px rgb(23 34 29 / 6%);
   --shadow-3: 0 24px 48px -16px rgb(23 34 29 / 30%), 0 4px 10px rgb(23 34 29 / 8%);
-
-  /* Older names, still used by some components. */
-  --primary-dark: var(--primary-strong);
-  --code-bg: var(--surface-2);
-  --danger: var(--miss);
-  --danger-soft: var(--miss-soft);
-  --danger-border: color-mix(in srgb, var(--miss) 35%, transparent);
-  --success-dark: var(--success);
-  --warning-soft: var(--due-soft);
-  --warning-border: color-mix(in srgb, var(--due) 40%, transparent);
-  --shadow: rgb(23 34 29 / 10%);
 }
 
 /* Set on <html> by ThemeService (and by the inline script in index.html). */
@@ -112,7 +101,6 @@
   --shadow-1: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px rgb(0 0 0 / 30%);
   --shadow-2: 0 6px 16px -4px rgb(0 0 0 / 50%), 0 2px 4px rgb(0 0 0 / 30%);
   --shadow-3: 0 24px 48px -16px rgb(0 0 0 / 70%), 0 4px 10px rgb(0 0 0 / 35%);
-  --shadow: rgb(0 0 0 / 40%);
 }
 
 *,
