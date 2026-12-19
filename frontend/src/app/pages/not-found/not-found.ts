@@ -10,7 +10,7 @@ import { EmptyState } from '../../shared/empty-state';
   imports: [RouterLink, EmptyState],
   template: `
     <h1>Page not found</h1>
-    <app-empty-state icon="🧭" heading="There is nothing at this address">
+    <app-empty-state icon="compass" heading="There is nothing at this address">
       <p>The link may be mistyped, or the page may have moved.</p>
       <div actions>
         @if (auth.isLoggedIn()) {

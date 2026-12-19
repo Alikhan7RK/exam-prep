@@ -12,7 +12,7 @@
   } @else if (cards().length === 0 && error()) {
     <app-error-message [message]="error()" (retry)="load()" />
   } @else if (cards().length === 0) {
-    <app-empty-state icon="🎉" heading="All caught up">
+    <app-empty-state icon="sparkle" heading="All caught up">
       No cards are due today. Come back later! Cards you answer come back after 1 to 14 days,
       depending on how well you know them.
       <a actions class="button secondary" [routerLink]="['/decks', id(), 'study']">Study anyway</a>
