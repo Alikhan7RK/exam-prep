@@ -1,37 +1,62 @@
+:host {
+  display: block;
+  max-width: 680px;
+  margin: 0 auto;
+  padding-top: var(--space-5);
+}
+
+h1 {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-2xl);
+}
+
+/* The form sits on a sheet of paper like the rest of the app's cards. */
 .form {
   display: grid;
-  gap: 1rem;
-  max-width: 640px;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
 }
 
 label {
   display: grid;
-  gap: 0.35rem;
-  font-weight: 600;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+label small {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 input,
 textarea {
-  font: inherit;
-  font-weight: normal;
-  padding: 0.5rem;
-  border: 1px solid var(--input-border);
-  border-radius: 6px;
+  font-weight: 400;
 }
 
 textarea {
   font-family: ui-monospace, monospace;
+  font-size: var(--text-sm);
+  line-height: 1.6;
   resize: vertical;
 }
 
 .hint {
-  margin: -0.5rem 0 0;
+  margin: calc(-1 * var(--space-2)) 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.hint code {
+  white-space: nowrap;
 }
 
 .error {
-  color: var(--danger);
+  color: var(--miss);
 }
 
 .source {
@@ -44,8 +69,8 @@ textarea {
 }
 
 .source legend {
-  font-weight: 600;
-  margin-bottom: 0.35rem;
+  font-weight: 700;
+  margin-bottom: var(--space-2);
   padding: 0;
 }
 
@@ -58,7 +83,13 @@ label.choice {
 }
 
 input[type='file'] {
-  background: var(--surface);
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .form {
+    padding: var(--space-4);
+  }
 }
 
 .file-info {
@@ -67,9 +98,9 @@ input[type='file'] {
 }
 
 .file-types {
-  margin-top: -0.5rem;
+  margin-top: calc(-1 * var(--space-2));
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .file-types ul {

@@ -12,7 +12,7 @@ import { EmptyState } from '../../shared/empty-state';
     <h1>Page not found</h1>
     <app-empty-state icon="compass" heading="There is nothing at this address">
       <p>The link may be mistyped, or the page may have moved.</p>
-      <div actions>
+      <div actions style="display: contents">
         @if (auth.isLoggedIn()) {
           <a class="button" routerLink="/decks">Go to your decks</a>
           <a class="button secondary" routerLink="/dashboard">Dashboard</a>
