@@ -20,11 +20,26 @@ All notable changes to exam-prep, grouped by date. Entries are summarized from t
 - exam-prep favicon (SVG, ICO, Apple touch icon), the deck's name in the deck page's title,
   a meta description and Open Graph / Twitter tags with a preview image. `SITE_URL` (or
   Vercel's production URL) makes the image URL absolute at build time.
-- Screenshots of the landing, decks, review and dashboard pages in the README, taken with
-  `npm run screenshots`.
+- README screenshots taken with `npm run screenshots`.
 - Vercel caches the hashed JS and CSS bundles for a year, and the frontend pins Node 24.
+- Visual redesign "Ink & Highlighter", described in `docs/DESIGN.md`: Bricolage
+  Grotesque and Atkinson Hyperlegible Next (self-hosted), a bottle-green and sage palette
+  with a lime highlighter, light and dark tokens, a spacing, radius and shadow scale, and
+  line icons in place of emoji.
+- Review, study and quiz show an index card that flips in 3D, a progress bar and a fixed
+  action row. Answering in review flies the card off with a green swipe or a pink shake.
+  The "moved to box X" message is a toast that fades out.
+- End-of-review summary with cards reviewed, percent correct, the day streak and a short
+  confetti burst.
+- Deck cards with colour tabs, card counts and a cards-due-today badge. The deck page leads
+  with "Review N due cards" and groups export, duplicate and delete.
+- Dashboard stat tiles and a month-calendar heatmap; a landing hero with an index-card mock.
+- Every animation respects `prefers-reduced-motion`; the card flip becomes a cross-fade.
+- Screenshots of every page in light and dark mode, plus phone shots.
 
 ### Changed
+- The favicon, Apple touch icon, preview image and theme colour use the new palette.
+- The dashboard heatmap runs weekdays across and weeks down, like a month calendar.
 - The deck list moved from `/` to `/decks`. Logged-in users who open `/`, `/login` or
   `/register` go to `/decks`.
 - DEPLOYMENT.md is now a click-by-click guide for the Render Blueprint and Vercel,
