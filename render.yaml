@@ -1,0 +1,53 @@
+# Render Blueprint: the Django API (Docker) and a free PostgreSQL database.
+# Deploy it from the Render Dashboard with New > Blueprint (see DEPLOYMENT.md).
+# Spec: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: exam-prep-db
+    plan: free # 1 GB; free databases expire 30 days after creation
+    region: frankfurt # must match the web service for the internal connection
+    postgresMajorVersion: "17"
+    databaseName: examprep
+    user: examprep
+
+services:
+  - type: web
+    name: exam-prep-api
+    runtime: docker
+    plan: free # sleeps after 15 minutes without traffic; ~1 minute to wake up
+    region: frankfurt
+    rootDir: backend # dockerfilePath and dockerContext are relative to this
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Only redeploy when the backend or this file changes, not for frontend commits.
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: exam-prep-db
+          property: connectionString
+      # Migrations run on every deploy when the container starts
+      # (docker-entrypoint.sh); Render's preDeployCommand needs a paid plan.
+      - key: DJANGO_MIGRATE_ON_START
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "2"
+      # The three below are asked for when the Blueprint is created.
+      # The service's own *.onrender.com host is always allowed, so this is only
+      # for a custom domain (e.g. api.example.com); leave it empty otherwise.
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      # The frontend's URL, e.g. https://exam-prep.vercel.app (no trailing slash).
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # The same frontend URL; trusted for CSRF-protected requests.
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false
