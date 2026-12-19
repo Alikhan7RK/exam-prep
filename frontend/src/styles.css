@@ -47,6 +47,8 @@
   --on-primary: #fff;
   --marker: #d9f45b;
   --marker-ink: #17221d;
+  /* The highlighter as drawn behind text: full strength on paper, dimmer at night. */
+  --marker-band: var(--marker);
   --miss: #c2185b;
   --miss-soft: #fce4ee;
   --due: #8a5300;
@@ -93,6 +95,7 @@
   --on-primary: #0b1f18;
   --marker: #d4f25a;
   --marker-ink: #10180f;
+  --marker-band: color-mix(in srgb, var(--marker) 45%, transparent);
   --miss: #ff7db0;
   --miss-soft: #3a1b29;
   --due: #ffc15e;
@@ -188,8 +191,8 @@ p {
   background-image: linear-gradient(
     100deg,
     transparent 0.2em,
-    var(--marker) 0.35em,
-    var(--marker) calc(100% - 0.4em),
+    var(--marker-band) 0.35em,
+    var(--marker-band) calc(100% - 0.4em),
     transparent calc(100% - 0.15em)
   );
   background-repeat: no-repeat;
@@ -200,23 +203,13 @@ p {
   color: inherit;
 }
 
-:root[data-theme='dark'] .hl {
-  background-image: linear-gradient(
-    100deg,
-    transparent 0.2em,
-    color-mix(in srgb, var(--marker) 45%, transparent) 0.35em,
-    color-mix(in srgb, var(--marker) 45%, transparent) calc(100% - 0.4em),
-    transparent calc(100% - 0.15em)
-  );
-}
-
 /* Links: ink, no underline; a highlighter band grows in on hover. */
 
 a {
   color: var(--primary);
   font-weight: 600;
   text-decoration: none;
-  background-image: linear-gradient(var(--marker), var(--marker));
+  background-image: linear-gradient(var(--marker-band), var(--marker-band));
   background-repeat: no-repeat;
   background-size: 0% 0.35em;
   background-position: 0 92%;
@@ -225,13 +218,6 @@ a {
 
 a:hover {
   background-size: 100% 0.35em;
-}
-
-:root[data-theme='dark'] a {
-  background-image: linear-gradient(
-    color-mix(in srgb, var(--marker) 40%, transparent),
-    color-mix(in srgb, var(--marker) 40%, transparent)
-  );
 }
 
 /* Links inside running text keep an underline, so they aren't colour-only. */

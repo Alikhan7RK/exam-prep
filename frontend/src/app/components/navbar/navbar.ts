@@ -134,23 +134,13 @@ import { Icon } from '../../shared/icon';
       background-image: linear-gradient(
         100deg,
         transparent 0.3em,
-        var(--marker) 0.45em,
-        var(--marker) calc(100% - 0.45em),
+        var(--marker-band) 0.45em,
+        var(--marker-band) calc(100% - 0.45em),
         transparent calc(100% - 0.3em)
       );
       background-repeat: no-repeat;
       background-size: 100% 0.6em;
       background-position: 0 62%;
-    }
-    :host-context([data-theme='dark']) .sections a.active,
-    :host-context([data-theme='dark']) .account a.active {
-      background-image: linear-gradient(
-        100deg,
-        transparent 0.3em,
-        color-mix(in srgb, var(--marker) 45%, transparent) 0.45em,
-        color-mix(in srgb, var(--marker) 45%, transparent) calc(100% - 0.45em),
-        transparent calc(100% - 0.3em)
-      );
     }
     .account {
       display: flex;

@@ -316,6 +316,15 @@ button.miss:hover:not(:disabled) {
   color: color-mix(in srgb, var(--miss) 60%, var(--bg));
 }
 
+/* The toast is inverted, so at night its icons use the daytime inks. */
+:host-context([data-theme='dark']) .toast app-icon {
+  color: #0b5d4b;
+}
+
+:host-context([data-theme='dark']) .toast.missed app-icon {
+  color: #c2185b;
+}
+
 @keyframes toast {
   0% {
     opacity: 0;
