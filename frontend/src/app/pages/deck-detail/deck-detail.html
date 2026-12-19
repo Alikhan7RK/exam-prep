@@ -4,89 +4,136 @@
   <app-error-message [message]="error()" (retry)="load()" />
   <a routerLink="/decks">Back to decks</a>
 } @else if (deck(); as deck) {
-  <div class="header">
-    <div>
-      <h1>{{ deck.title }}</h1>
-      @if (deck.description) {
-        <p class="description">{{ deck.description }}</p>
+  <header class="header">
+    <a class="back" routerLink="/decks">
+      <app-icon name="arrowLeft" [size]="18" />
+      All decks
+    </a>
+    <h1>{{ deck.title }}</h1>
+    @if (deck.description) {
+      <p class="description">{{ deck.description }}</p>
+    }
+    @if (editingTags()) {
+      <form class="tag-form" [formGroup]="tagsForm" (ngSubmit)="saveTags(deck)">
+        <input
+          formControlName="tags"
+          aria-label="Tags, separated by commas"
+          placeholder="e.g. biology, midterm"
+        />
+        <button type="submit" [disabled]="savingTags()">
+          {{ savingTags() ? 'Saving…' : 'Save tags' }}
+        </button>
+        <button type="button" class="secondary" (click)="editingTags.set(false)">Cancel</button>
+      </form>
+      @if (tagsError()) {
+        <app-error-message [message]="tagsError()" [retryable]="false" />
       }
-      @if (editingTags()) {
-        <form class="tag-form" [formGroup]="tagsForm" (ngSubmit)="saveTags(deck)">
-          <input
-            formControlName="tags"
-            aria-label="Tags, separated by commas"
-            placeholder="e.g. biology, midterm"
-          />
-          <button type="submit" [disabled]="savingTags()">
-            {{ savingTags() ? 'Saving…' : 'Save tags' }}
-          </button>
-          <button type="button" class="secondary" (click)="editingTags.set(false)">Cancel</button>
-        </form>
-        @if (tagsError()) {
-          <app-error-message [message]="tagsError()" [retryable]="false" />
+    } @else {
+      <div class="tags">
+        @for (tag of deck.tags; track tag) {
+          <a class="tag" routerLink="/decks" [queryParams]="{ tag }">#{{ tag }}</a>
         }
+        <button type="button" class="link" (click)="startTagEdit(deck)">
+          {{ deck.tags.length ? 'Edit tags' : '+ Add tags' }}
+        </button>
+      </div>
+    }
+  </header>
+
+  <div class="overview">
+    <section class="study-panel" aria-label="Study this deck">
+      @if (dueCount() === 0) {
+        <p class="due-line">
+          <app-icon name="check" [size]="22" />
+          <span><strong>Nothing due today.</strong> Study or quiz yourself any time.</span>
+        </p>
+      } @else if (dueCount(); as n) {
+        <p class="due-line">
+          <span class="due-number">{{ n }}</span>
+          <span>{{ n === 1 ? 'card is' : 'cards are' }} due for review today</span>
+        </p>
       } @else {
-        <div class="tags">
-          @for (tag of deck.tags; track tag) {
-            <a class="tag" routerLink="/decks" [queryParams]="{ tag }">#{{ tag }}</a>
-          }
-          <button type="button" class="link" (click)="startTagEdit(deck)">
-            {{ deck.tags.length ? 'Edit tags' : '+ Add tags' }}
-          </button>
-        </div>
+        <p class="due-line"><span>Checking what is due…</span></p>
       }
-    </div>
-    <div class="header-actions">
-      <button
-        type="button"
-        class="secondary"
-        [disabled]="duplicating()"
-        (click)="duplicateDeck(deck)"
-      >
-        {{ duplicating() ? 'Duplicating…' : 'Duplicate deck' }}
-      </button>
-      <button type="button" class="danger" [disabled]="deleting()" (click)="deleteDeck(deck)">
-        {{ deleting() ? 'Deleting…' : 'Delete deck' }}
-      </button>
-    </div>
+      <div class="study-actions">
+        @if (dueCount() === 0) {
+          <a class="button big" [routerLink]="['/decks', deck.id, 'study']">
+            <app-icon name="notes" />
+            Study
+          </a>
+          <a class="button secondary" [routerLink]="['/decks', deck.id, 'review']">
+            Check for due cards
+          </a>
+        } @else {
+          <a class="button big" [routerLink]="['/decks', deck.id, 'review']">
+            <app-icon name="repeat" />
+            @if (dueCount(); as n) {
+              Review {{ n }} due {{ n === 1 ? 'card' : 'cards' }}
+            } @else {
+              Review due cards
+            }
+          </a>
+          <a class="button secondary" [routerLink]="['/decks', deck.id, 'study']">
+            <app-icon name="notes" [size]="18" />
+            Study
+          </a>
+        }
+        <a class="button secondary" [routerLink]="['/decks', deck.id, 'quiz']">
+          <app-icon name="quiz" [size]="18" />
+          Take quiz
+        </a>
+      </div>
+    </section>
+
+    @if (accuracy(); as acc) {
+      <section class="accuracy" aria-label="Review accuracy">
+        <h2 class="panel-label">Accuracy</h2>
+        @if (acc.accuracy !== null) {
+          <p>
+            <strong class="accuracy-value">{{ acc.accuracy | percent }}</strong> accuracy ·
+            {{ acc.correct }} known, {{ acc.wrong }} missed in reviews
+          </p>
+          <div class="meter" aria-hidden="true">
+            <span [style.width.%]="acc.accuracy * 100"></span>
+          </div>
+        } @else {
+          <p class="muted">No review answers yet. Accuracy appears after your first review.</p>
+        }
+      </section>
+    }
   </div>
 
-  @if (accuracy(); as acc) {
-    <section class="accuracy" aria-label="Review accuracy">
-      @if (acc.accuracy !== null) {
-        <p>
-          <strong class="accuracy-value">{{ acc.accuracy | percent }}</strong> accuracy ·
-          {{ acc.correct }} known, {{ acc.wrong }} missed in reviews
-        </p>
-        <div class="meter" aria-hidden="true">
-          <span [style.width.%]="acc.accuracy * 100"></span>
-        </div>
-      } @else {
-        <p class="muted">No review answers yet. Accuracy appears after your first review.</p>
-      }
-    </section>
-  }
-
-  <div class="actions">
-    <a class="button" [routerLink]="['/decks', deck.id, 'review']">Review due cards</a>
-    <a class="button secondary" [routerLink]="['/decks', deck.id, 'study']">Study</a>
-    <a class="button secondary" [routerLink]="['/decks', deck.id, 'quiz']">Take quiz</a>
-    <span class="spacer"></span>
+  <div class="manage" role="group" aria-label="Manage deck">
     <button
       type="button"
-      class="secondary"
+      class="secondary small"
       [disabled]="exporting() !== null"
       (click)="exportDeck(deck, 'json')"
     >
+      <app-icon name="download" [size]="16" />
       {{ exporting() === 'json' ? 'Exporting…' : 'Export JSON' }}
     </button>
     <button
       type="button"
-      class="secondary"
+      class="secondary small"
       [disabled]="exporting() !== null"
       (click)="exportDeck(deck, 'csv')"
     >
+      <app-icon name="download" [size]="16" />
       {{ exporting() === 'csv' ? 'Exporting…' : 'Export CSV' }}
+    </button>
+    <button
+      type="button"
+      class="secondary small"
+      [disabled]="duplicating()"
+      (click)="duplicateDeck(deck)"
+    >
+      <app-icon name="copy" [size]="16" />
+      {{ duplicating() ? 'Duplicating…' : 'Duplicate deck' }}
+    </button>
+    <button type="button" class="danger small" [disabled]="deleting()" (click)="deleteDeck(deck)">
+      <app-icon name="trash" [size]="16" />
+      {{ deleting() ? 'Deleting…' : 'Delete deck' }}
     </button>
   </div>
 
@@ -98,7 +145,7 @@
     <app-error-message [message]="cardError()" [retryable]="false" />
   }
 
-  <h2>{{ cards().length }} {{ cards().length === 1 ? 'card' : 'cards' }}</h2>
+  <h2 class="cards-heading">{{ cards().length }} {{ cards().length === 1 ? 'card' : 'cards' }}</h2>
   <ol class="cards">
     @for (card of cards(); track card.id) {
       @if (editingId() === card.id) {
@@ -129,19 +176,29 @@
         </li>
       } @else {
         <li>
-          <div>
+          <div class="card-text">
             <strong>{{ card.question }}</strong>
             <p>{{ card.answer }}</p>
             @if (card.hint) {
-              <p class="card-hint-preview">💡 {{ card.hint }}</p>
+              <p class="card-hint-preview"><app-icon name="bulb" [size]="14" /> {{ card.hint }}</p>
             }
           </div>
           <div class="card-actions">
-            <button type="button" class="link" (click)="startEdit(card)" aria-label="Edit card">
-              ✎
+            <button
+              type="button"
+              class="icon-button"
+              (click)="startEdit(card)"
+              aria-label="Edit card"
+            >
+              <app-icon name="pencil" [size]="18" />
             </button>
-            <button type="button" class="link" (click)="deleteCard(card)" aria-label="Delete card">
-              ✕
+            <button
+              type="button"
+              class="icon-button delete"
+              (click)="deleteCard(card)"
+              aria-label="Delete card"
+            >
+              <app-icon name="trash" [size]="18" />
             </button>
           </div>
         </li>

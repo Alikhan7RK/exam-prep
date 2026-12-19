@@ -1,6 +1,6 @@
 import { Page, expect, test } from '@playwright/test';
 
-import { createDeck, register } from './helpers';
+import { createDeck, register, REVIEW_LINK } from './helpers';
 
 /**
  * yyyy-mm-dd of the user's "today" plus `days`. The app saves the browser's time
@@ -37,7 +37,7 @@ test('review due cards with "I knew it" and "I didn\'t"', async ({ page }) => {
   const accuracy = page.getByLabel('Review accuracy');
   await expect(accuracy).toContainText('No review answers yet');
 
-  await page.getByRole('link', { name: 'Review due cards' }).click();
+  await page.getByRole('link', { name: REVIEW_LINK }).click();
   await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible();
 
   // First card: reveal, then "I knew it" -> box 2, due in 2 days.
@@ -83,7 +83,7 @@ test('keyboard shortcuts in review and study mode', async ({ page }) => {
   await createDeck(page, 'Keys', 'One - 1\nTwo - 2\nThree - 3');
 
   // Review: Space shows the answer, 2 = knew it, 1 = didn't.
-  await page.getByRole('link', { name: 'Review due cards' }).click();
+  await page.getByRole('link', { name: REVIEW_LINK }).click();
   await expect(page.getByLabel('Keyboard shortcuts')).toContainText('I knew it');
   await expect(page.getByText('Card 1 of 3')).toBeVisible();
   await page.keyboard.press('2'); // ignored until the answer is shown

@@ -11,12 +11,13 @@ import { saveBlob, slugify } from '../../shared/download';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+import { Icon } from '../../shared/icon';
 import { parseTags, tagsProblem } from '../../shared/tags';
 import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-deck-detail',
-  imports: [RouterLink, ReactiveFormsModule, PercentPipe, Loading, ErrorMessage, EmptyState],
+  imports: [RouterLink, ReactiveFormsModule, PercentPipe, Loading, ErrorMessage, EmptyState, Icon],
   templateUrl: './deck-detail.html',
   styleUrl: './deck-detail.css',
 })
@@ -44,6 +45,8 @@ export class DeckDetail {
   protected readonly duplicating = signal(false);
   /** Review answers for this deck; null while loading or if stats are unavailable. */
   protected readonly accuracy = signal<DeckAccuracy | null>(null);
+  /** Cards due for review today; null until known (or if it could not be loaded). */
+  protected readonly dueCount = signal<number | null>(null);
   protected readonly exporting = signal<ExportFormat | null>(null);
   /** One-time message from the create-deck page (e.g. no cards could be parsed). */
   protected readonly warning = signal<string>(this.takeWarning());
@@ -85,12 +88,22 @@ export class DeckDetail {
         this.deck.set(deck);
         this.cards.set(cards);
         this.loadAccuracy(deck.id);
+        this.loadDueCount(deck.id);
         this.loading.set(false);
       },
       error: (err) => {
         this.error.set(httpErrorMessage(err, 'Could not load this deck.'));
         this.loading.set(false);
       },
+    });
+  }
+
+  private loadDueCount(deckId: number): void {
+    this.dueCount.set(null);
+    this.api.getReview(deckId).subscribe({
+      next: (session) => this.dueCount.set(session.due_count),
+      // Without the count the button just says "Review due cards".
+      error: () => this.dueCount.set(null),
     });
   }
 

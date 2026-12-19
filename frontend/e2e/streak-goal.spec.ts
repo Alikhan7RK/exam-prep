@@ -1,6 +1,6 @@
 import { Page, expect, test } from '@playwright/test';
 
-import { createDeck, formReady, register } from './helpers';
+import { createDeck, formReady, register, REVIEW_LINK } from './helpers';
 
 const tile = (page: Page, label: string) =>
   page.locator('.tile', { has: page.getByText(label, { exact: true }) }).locator('.value');
@@ -34,7 +34,7 @@ test('reviewing cards updates the streak, reviewed today and goal progress', asy
 
   await page.getByRole('link', { name: 'Decks', exact: true }).click();
   await createDeck(page, 'Capitals', 'France - Paris\nJapan - Tokyo\nItaly - Rome\nSpain - Madrid');
-  await page.getByRole('link', { name: 'Review due cards' }).click();
+  await page.getByRole('link', { name: REVIEW_LINK }).click();
   await reviewCards(page, [true, false]);
 
   await page.getByRole('link', { name: 'Dashboard' }).click();
@@ -48,7 +48,7 @@ test('reviewing cards updates the streak, reviewed today and goal progress', asy
   // Reaching the goal (and going past it) caps the bar at the goal.
   await page.getByRole('link', { name: 'Decks', exact: true }).click();
   await page.getByRole('link', { name: /Capitals/ }).click();
-  await page.getByRole('link', { name: 'Review due cards' }).click();
+  await page.getByRole('link', { name: REVIEW_LINK }).click();
   await reviewCards(page, [true, true]);
 
   await page.getByRole('link', { name: 'Dashboard' }).click();

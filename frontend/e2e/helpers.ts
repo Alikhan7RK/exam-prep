@@ -2,6 +2,9 @@ import { Locator, Page, expect } from '@playwright/test';
 
 export const PASSWORD = 'E2e-Strong-Pass-42';
 
+/** The deck page's main button: "Review 3 due cards", or "Review due cards" before the count loads. */
+export const REVIEW_LINK = /^Review (\d+ )?due cards?$/;
+
 /** A username that is unique for every call. */
 export function uniqueUsername(prefix = 'user'): string {
   return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 10_000)}`;

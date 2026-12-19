@@ -1,6 +1,6 @@
 import { Page, expect, test } from '@playwright/test';
 
-import { createDeck, register } from './helpers';
+import { createDeck, register, REVIEW_LINK } from './helpers';
 
 const tile = (page: Page, label: string) =>
   page.locator('.tile', { has: page.getByText(label, { exact: true }) }).locator('.value');
@@ -44,7 +44,7 @@ test('edit and delete cards, then the dashboard shows the right counts', async (
   await expect(cards.nth(0)).toContainText('Formula of water?');
 
   // Review one card correctly so it moves to box 2.
-  await page.getByRole('link', { name: 'Review due cards' }).click();
+  await page.getByRole('link', { name: REVIEW_LINK }).click();
   await page.getByRole('button', { name: 'Show answer' }).click();
   await page.getByRole('button', { name: /I knew it/ }).click();
   await expect(page.getByText('Card 2 of 2')).toBeVisible();
