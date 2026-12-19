@@ -209,6 +209,55 @@ label.button.disabled {
   margin-top: var(--space-5);
 }
 
+/* Placeholder cards while the first page loads: the same card, blank. */
+.skeleton-deck {
+  box-shadow: none;
+}
+
+.skeleton-deck::before {
+  background: var(--border);
+}
+
+.skeleton-deck:hover {
+  transform: none;
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.title-line {
+  height: 1.25rem;
+}
+
+.text-line {
+  width: 85%;
+}
+
+.skeleton-facts {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.fact {
+  width: 4.5rem;
+}
+
+.badge-line {
+  width: 6rem;
+}
+
+.date-line {
+  width: 40%;
+  height: 0.75rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .deck:hover,
   .deck:focus-within {

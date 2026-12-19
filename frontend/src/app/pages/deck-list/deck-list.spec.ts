@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
 import { Deck } from '../../core/models';
@@ -55,5 +55,15 @@ describe('DeckList', () => {
     expect(item('Chemistry')).not.toContain('due today');
     expect(item('Empty')).toContain('0 cards');
     expect(item('Empty')).not.toContain('Up to date');
+  });
+
+  it('shows placeholder deck cards instead of a spinner while the first page loads', async () => {
+    api.getDecks.mockReturnValue(NEVER);
+    fixture = TestBed.createComponent(DeckList);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('Loading decks');
+    expect(el.querySelectorAll('.skeleton-deck')).toHaveLength(6);
+    expect(el.querySelector('.spinner')).toBeNull();
   });
 });

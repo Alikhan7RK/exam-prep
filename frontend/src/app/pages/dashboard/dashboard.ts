@@ -7,14 +7,13 @@ import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { Icon } from '../../shared/icon';
-import { Loading } from '../../shared/loading';
 import { ActivityHeatmap } from './activity-heatmap';
 
 const INTERVAL_DAYS: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14 };
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, Loading, ErrorMessage, EmptyState, ActivityHeatmap, Icon],
+  imports: [RouterLink, ErrorMessage, EmptyState, ActivityHeatmap, Icon],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })

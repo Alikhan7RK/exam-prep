@@ -227,6 +227,53 @@ h1 {
   color: var(--miss);
 }
 
+/* Placeholder layout while the stats load: the same tiles and panels, blank. */
+.skeleton-tile {
+  gap: var(--space-2);
+  box-shadow: none;
+}
+
+.value-line {
+  width: 3rem;
+  height: 2.25rem;
+}
+
+.label-line {
+  width: 70%;
+}
+
+.goal-line {
+  width: 55%;
+  margin-bottom: var(--space-3);
+}
+
+.track-line {
+  height: 12px;
+}
+
+.heading-line {
+  width: 60%;
+  height: 1.25rem;
+  margin-bottom: var(--space-4);
+}
+
+.calendar-block {
+  width: 100%;
+  max-width: 22rem;
+  height: 12rem;
+  border-radius: var(--radius);
+}
+
+.bar-line {
+  width: 100%;
+  height: 1.5rem;
+  margin-top: var(--space-3);
+}
+
+.bar-line:nth-of-type(odd) {
+  width: 80%;
+}
+
 @media (max-width: 760px) {
   .today-row {
     grid-template-columns: 1fr;

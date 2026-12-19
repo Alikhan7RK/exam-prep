@@ -8,14 +8,13 @@ import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { Icon } from '../../shared/icon';
-import { Loading } from '../../shared/loading';
 
 const SEARCH_DELAY_MS = 300;
 const ACCENTS = ['ink', 'marker', 'due', 'miss', 'leaf'] as const;
 
 @Component({
   selector: 'app-deck-list',
-  imports: [RouterLink, DatePipe, Loading, ErrorMessage, EmptyState, Icon],
+  imports: [RouterLink, DatePipe, ErrorMessage, EmptyState, Icon],
   templateUrl: './deck-list.html',
   styleUrl: './deck-list.css',
 })
@@ -25,6 +24,9 @@ export class DeckList {
 
   /** Bound from the `?tag=` query parameter: only decks with this tag are listed. */
   readonly tag = input<string>();
+
+  /** Title widths (%) of the placeholder cards shown while the first page loads. */
+  protected readonly skeletonTitles = [72, 54, 64, 46, 60, 50];
 
   protected readonly decks = signal<Deck[]>([]);
   /** Number of decks on the server (for this filter), and the next page to load. */

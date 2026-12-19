@@ -22,7 +22,24 @@
 }
 
 @if (loading()) {
-  <app-loading label="Loading decks…" />
+  <div role="status">
+    <span class="visually-hidden">Loading decks…</span>
+    <ul class="deck-list" aria-hidden="true">
+      @for (width of skeletonTitles; track $index) {
+        <li class="deck skeleton-deck">
+          <div class="skeleton-body">
+            <span class="skeleton title-line" [style.width.%]="width"></span>
+            <span class="skeleton text-line"></span>
+            <span class="skeleton-facts">
+              <span class="skeleton fact"></span>
+              <span class="skeleton pill badge-line"></span>
+            </span>
+            <span class="skeleton date-line"></span>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
 } @else if (error()) {
   <app-error-message [message]="error()" (retry)="load()" />
 } @else {

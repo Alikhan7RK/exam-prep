@@ -1,7 +1,45 @@
 <h1>Dashboard</h1>
 
 @if (loading()) {
-  <app-loading label="Loading stats…" />
+  <div role="status">
+    <span class="visually-hidden">Loading stats…</span>
+    <div class="skeleton-page" aria-hidden="true">
+      <div class="tiles">
+        @for (tile of [1, 2, 3, 4]; track tile) {
+          <div class="tile skeleton-tile">
+            <span class="skeleton value-line"></span>
+            <span class="skeleton label-line"></span>
+          </div>
+        }
+      </div>
+      <div class="today-row">
+        <div class="today">
+          <div class="goal">
+            <span class="skeleton goal-line"></span>
+            <span class="skeleton pill track-line"></span>
+          </div>
+          <div class="tiles streak">
+            @for (tile of [1, 2, 3]; track tile) {
+              <div class="tile skeleton-tile">
+                <span class="skeleton value-line"></span>
+                <span class="skeleton label-line"></span>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="panel activity">
+          <span class="skeleton heading-line"></span>
+          <span class="skeleton calendar-block"></span>
+        </div>
+      </div>
+      <div class="panel">
+        <span class="skeleton heading-line"></span>
+        @for (row of [1, 2, 3, 4, 5]; track row) {
+          <span class="skeleton bar-line"></span>
+        }
+      </div>
+    </div>
+  </div>
 } @else if (error()) {
   <app-error-message [message]="error()" (retry)="load()" />
 } @else if (stats(); as s) {
