@@ -1,208 +1,268 @@
 # Deploying exam-prep
 
-exam-prep has three parts:
+This guide puts exam-prep online for free:
 
-| Part     | What it is                                 | Where it can run                                   |
-| -------- | ------------------------------------------ | -------------------------------------------------- |
-| API      | Django on gunicorn (`backend/Dockerfile`)  | Render or Railway (Docker), any Docker host        |
-| Database | PostgreSQL                                 | Render, Railway, Neon or Supabase                  |
-| Frontend | Static Angular build                       | Vercel or Netlify, or nginx (`frontend/Dockerfile`) |
+| Part     | Where      | How                                                            |
+| -------- | ---------- | -------------------------------------------------------------- |
+| API      | Render     | `render.yaml` Blueprint builds `backend/Dockerfile` (gunicorn) |
+| Database | Render     | Free PostgreSQL, created by the same Blueprint                 |
+| Frontend | Vercel     | `frontend/vercel.json`, the API URL set at build time          |
 
-The browser loads the frontend from one domain and calls the API on another, so
-the API must allow the frontend's origin (CORS). The API URL is built into the
-frontend at build time.
+It takes about 15 minutes. You need a GitHub account with this repository, a
+[Render](https://render.com) account and a [Vercel](https://vercel.com) account.
+Both can be created with "Sign up with GitHub".
 
-The steps below deploy the API and database on **Render** and the frontend on
-**Vercel** or **Netlify**. **Railway** is covered as an alternative. Free tiers
-and their limits change often: check each provider's pricing page before relying
-on them.
+The names below are the ones in `render.yaml`: the API is `exam-prep-api` and
+the database `exam-prep-db`. The Vercel project is called `exam-prep`. If a name
+is taken, the provider adds a suffix to the URL, so always copy URLs from the
+dashboards rather than typing them.
 
-## 1. Before you start
+Dashboards change their wording from time to time. If a button is named slightly
+differently from what is written here, look for the closest match.
 
-- Push the repository to GitHub. All three providers deploy from a GitHub repo.
-- Generate a secret key for Django and keep it somewhere safe (not in git):
+> **Free tier limits:**
+> - **Render free database:** it expires 30 days after it is created, with 14
+>   more days to upgrade before it is deleted with its data. It has no backups.
+> - **Render free web service:** it sleeps after 15 minutes without traffic, and
+>   the first request after that takes about a minute.
+> - **Vercel's Hobby plan:** for personal, non-commercial projects.
 
-  ```bash
-  python -c "import secrets; print(secrets.token_urlsafe(50))"
-  ```
+## Step 1: API and database on Render (Blueprint)
 
-- Decide on names. This guide uses `exam-prep-api` (API) and `exam-prep`
-  (frontend), so the URLs look like `https://exam-prep-api.onrender.com` and
-  `https://exam-prep.vercel.app`. Use your own names, and copy the real URLs
-  from each provider's dashboard.
+1. Go to <https://dashboard.render.com> and log in.
+2. Click **New** (top right), then **Blueprint**.
+3. Under **Connect a repository**, find **exam-prep**.
+   - If it isn't listed, click **Configure GitHub** / **Connect GitHub**. Give
+     Render access to the `exam-prep` repository, then come back.
+4. Click **Connect** next to the repository.
+5. Fill in the form:
+   - **Blueprint Name**: `exam-prep`
+   - **Branch**: `main`
+   - **Blueprint Path**: leave the default, `render.yaml`
+6. Render lists what it will create: the database **exam-prep-db** (free) and the
+   web service **exam-prep-api** (free). It asks for the three values the
+   Blueprint leaves to you. Paste these:
 
-## 2. Environment variables for the API
+   | Variable | What to paste |
+   | -------- | ------------- |
+   | `DJANGO_ALLOWED_HOSTS` | Leave it **empty**. The API's `*.onrender.com` host is allowed automatically. Only add a custom domain here, such as `api.example.com`. |
+   | `CORS_ALLOWED_ORIGINS` | `https://exam-prep.vercel.app` |
+   | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://exam-prep.vercel.app` |
 
-The backend reads all its settings from environment variables. `backend/.env.example`
-describes every one. For a hosted deployment, set these:
+   You don't know the Vercel URL yet. `https://exam-prep.vercel.app` is what it
+   will be if the name is free; step 3 fixes it if it differs.
 
-| Variable | Required | Example | Notes |
-| -------- | -------- | ------- | ----- |
-| `DJANGO_SECRET_KEY` | yes | *(the key from step 1)* | The app refuses to start without it when `DJANGO_DEBUG=0`. |
-| `DATABASE_URL` | yes | `postgres://user:pass@host:5432/db` | Copy it from the database's dashboard. Without it the app falls back to SQLite inside the container, which is lost on every deploy. |
-| `DJANGO_ALLOWED_HOSTS` | yes | `exam-prep-api.onrender.com` | The API's own host name, without `https://`. Comma-separated if there are several. |
-| `CORS_ALLOWED_ORIGINS` | yes | `https://exam-prep.vercel.app` | The frontend's origin: scheme, no trailing slash. |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | for the admin | `https://exam-prep-api.onrender.com` | Needed to log in to `/admin/` over HTTPS. |
-| `DATABASE_SSL_REQUIRE` | sometimes | `1` | Set it when the database is reached over the internet (Neon, Supabase, Render's *external* URL). It isn't needed for Render's internal URL. |
-| `DJANGO_DEBUG` | no | `0` | Already `0` in the Docker image. Never set it to `1` in production. |
-| `DJANGO_SECURE_HSTS_SECONDS` | no | `2592000` | HSTS lasts 30 days by default. Raise it to `31536000` once HTTPS works. |
-| `WEB_CONCURRENCY` | no | `2` | Number of gunicorn workers. 2 suits a small instance. |
-| `DJANGO_LOG_LEVEL` | no | `INFO` | Logs are JSON lines on the console. Set `DJANGO_LOG_FORMAT=plain` for plain text. |
+   You don't paste anything else. The Blueprint does the rest:
+   - It generates `DJANGO_SECRET_KEY`.
+   - It fills in `DATABASE_URL` from the new database.
+   - It sets `DJANGO_DEBUG=0`.
+   - It sets the health check to `/api/health/`.
+7. Click **Deploy Blueprint** (on some accounts the button says **Apply**).
+8. Open the **exam-prep-api** service and click **Logs**. The first build takes a
+   few minutes. The service is live when the logs show the migrations followed by
+   `Listening at: http://0.0.0.0:...`, and the service shows **Live**.
+   - Migrations run on every deploy when the container starts. Render's
+     "pre-deploy command" needs a paid plan, so it isn't used.
+9. Copy the service URL shown under the service name at the top of the page, for
+   example `https://exam-prep-api.onrender.com`. Check it in a browser:
+   - `https://exam-prep-api.onrender.com/api/health/` shows
+     `{"status": "ok", "database": "ok"}`
+   - `https://exam-prep-api.onrender.com/api/docs/` shows the API docs
 
-- **`PORT`:** the platform sets it, and gunicorn listens on it.
-- **Migrations:** they run automatically when the container starts. Set
-  `DJANGO_MIGRATE_ON_START=0` to run them yourself.
-- **HTTPS:** the app expects the platform's proxy to terminate HTTPS and set
-  `X-Forwarded-Proto`. Render and Railway both do. Plain HTTP requests are
-  redirected to HTTPS, except `/api/health/`.
+## Step 2: Frontend on Vercel
 
-## 3. API and database on Render
+1. Go to <https://vercel.com/new> (or **Add New… → Project** on the dashboard).
+2. Under **Import Git Repository**, click **Import** next to **exam-prep**.
+   - If it isn't listed, click **Adjust GitHub App Permissions** and give Vercel
+     access to the repository.
+3. On **Configure Project**:
+   - **Project Name**: `exam-prep`
+   - **Root Directory**: click **Edit**, choose **frontend** and click
+     **Continue**. This step matters: `frontend/vercel.json` sets the build
+     command (`npm run build`), the output folder (`dist/frontend/browser`), the
+     fallback that makes routes such as `/decks/3` work on reload, and the cache
+     headers.
+   - **Framework Preset**: leave whatever Vercel picks; `vercel.json` takes
+     precedence.
+   - **Build and Output Settings**: leave them alone.
+   - **Environment Variables**: add one:
 
-### 3a. Create the database
+     | Key | Value |
+     | --- | ----- |
+     | `API_URL` | The Render URL from step 1.9 followed by `/api`, for example `https://exam-prep-api.onrender.com/api` |
 
-1. In the Render dashboard choose **New → Postgres**.
-2. Name it `exam-prep-db`, pick the region you will use for the API, and pick
-   the free plan if you want it. Render's free databases expire after a fixed
-   period, so check the current limits and upgrade or back up before then.
-3. When it is ready, copy the **Internal Database URL**.
+4. Click **Deploy** and wait for "Congratulations". Click **Continue to Dashboard**.
+5. Copy the site's address under **Domains**, for example
+   `https://exam-prep.vercel.app`.
 
-### 3b. Create the web service
+How the API URL works:
 
-1. Choose **New → Web Service** and connect the GitHub repository.
-2. Set **Language/Runtime** to **Docker** and **Root Directory** to `backend`.
-   Render then builds `backend/Dockerfile`.
-3. Pick the same region as the database, and an instance type. Free instances
-   sleep when idle, so the first request after a pause takes a while.
-4. Under **Environment**, add the variables from section 2:
+- `API_URL` is built into the app by `npm run build` (`frontend/scripts/build.mjs`).
+  If you change it later, you must redeploy the frontend.
+- A build without `API_URL` calls `http://localhost:8000/api`.
+- Link previews (Open Graph) use Vercel's production URL automatically. If you add
+  a custom domain, also set `SITE_URL=https://your-domain` so previews use it.
 
+## Step 3: Connect the frontend to the API
+
+If the Vercel address from step 2.5 is exactly `https://exam-prep.vercel.app`,
+skip this step. Otherwise:
+
+1. In Render, open **exam-prep-api** and click **Environment** in the left menu.
+2. Click **Edit** and set both variables to the Vercel address. Use only the
+   scheme and host, with no path:
+   - `CORS_ALLOWED_ORIGINS` = `https://your-project.vercel.app`
+   - `DJANGO_CSRF_TRUSTED_ORIGINS` = `https://your-project.vercel.app`
+3. Click **Save, rebuild, and deploy** (or **Save Changes**, then **Manual Deploy
+   → Deploy latest commit**).
+
+To allow several frontends, separate them with commas, for example a custom
+domain and the `vercel.app` one.
+
+To also allow Vercel's preview deployments, add the variable
+`CORS_ALLOWED_ORIGIN_REGEXES` with this value:
+`^https://exam-prep-[a-z0-9-]+\.vercel\.app$`. Preview URLs are
+`exam-prep-<branch or hash>-<your account>.vercel.app`, so this allows every
+deployment of this project and no one else's.
+
+## Step 4: Add the demo account (run seed_demo once)
+
+`seed_demo` creates the user **demo** (password **exam-prep-demo**) with three
+sample decks, card progress and a study streak. Running it again resets that
+account. Other users are never touched.
+
+Free Render services have no shell. Instead, run the command on your own computer
+against the database's external address:
+
+1. In Render, open **exam-prep-db**. Click **Connect** (top right), choose the
+   **External** tab, and copy the **External Database URL**. It starts with
+   `postgresql://` and ends with `.render.com/examprep`. It contains the database
+   password, so don't paste it anywhere public.
+2. In a terminal, from the repository, with the backend's virtualenv set up (see
+   the README):
+
+   PowerShell (Windows):
+
+   ```powershell
+   cd backend
+   $env:DATABASE_URL = "<External Database URL>"
+   $env:DATABASE_SSL_REQUIRE = "1"
+   .venv\Scripts\python manage.py seed_demo
+   Remove-Item Env:DATABASE_URL, Env:DATABASE_SSL_REQUIRE
    ```
-   DJANGO_SECRET_KEY=<your key>
-   DATABASE_URL=<Internal Database URL from 3a>
-   DJANGO_ALLOWED_HOSTS=exam-prep-api.onrender.com
-   CORS_ALLOWED_ORIGINS=https://exam-prep.vercel.app
-   DJANGO_CSRF_TRUSTED_ORIGINS=https://exam-prep-api.onrender.com
-   ```
 
-   You don't know the frontend URL yet. Put in your best guess and fix it in
-   step 6.
-5. Under **Advanced**, set **Health Check Path** to `/api/health/`.
-6. Create the service and wait for the first deploy. The logs show the
-   migrations, then gunicorn starting.
-7. Check it:
+   bash (macOS/Linux):
 
    ```bash
-   curl https://exam-prep-api.onrender.com/api/health/
-   # {"status":"ok","database":"ok"}
+   cd backend
+   DATABASE_URL="<External Database URL>" DATABASE_SSL_REQUIRE=1 \
+     .venv/bin/python manage.py seed_demo
    ```
 
-   The API docs are at `https://exam-prep-api.onrender.com/api/docs/`.
+   It prints `Demo user "demo" is ready with 3 decks and 26 cards.`
+3. Log in to the Vercel site as `demo` / `exam-prep-demo`.
 
-### 3c. Create an admin user (optional)
+On a public site, anyone can use the demo account. To use a different password,
+add `--password 'something-else'`.
 
-Free Render services have no shell. Instead, run `createsuperuser` on your own
-machine against the database's **External Database URL**:
+On a paid Render instance you can run it in the service's **Shell** tab instead:
+`python manage.py seed_demo`.
 
-```bash
-cd backend
-DATABASE_URL="<External Database URL>" DATABASE_SSL_REQUIRE=1 \
-  python manage.py createsuperuser
-```
+### An admin user (optional)
 
-## 4. Alternative: API and database on Railway
+Create one the same way, with `createsuperuser` in place of `seed_demo`. Then log
+in at `https://exam-prep-api.onrender.com/admin/`.
 
-Railway gives new accounts trial credit and then needs a paid plan, so check its
-current pricing first.
+## Step 5: Check that it all works
 
-1. Create a project with **New Project → Deploy from GitHub repo**.
-2. In the service's settings, set **Root Directory** to `/backend`. Railway
-   finds `backend/Dockerfile` and builds it.
-3. Add a database with **New → Database → PostgreSQL**.
-4. In the API service's **Variables**:
-   - Add `DATABASE_URL` as a reference to the Postgres service's
-     `DATABASE_URL` variable. In the raw editor that is
-     `DATABASE_URL=${{Postgres.DATABASE_URL}}`.
-   - Add the other variables from section 2.
-5. Under **Settings → Networking**, click **Generate Domain**. Use that host
-   name for `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`.
-6. Under **Settings → Deploy**, set the healthcheck path to `/api/health/`.
-7. Check it with `curl https://<your-domain>/api/health/`.
+1. Open the Vercel site. You should see the landing page.
+2. Click **Create a free account**, register, and create a deck from a few lines
+   of notes.
+   - The first request may take up to a minute while the free API wakes up.
+3. Log out and log in as `demo` to see the sample decks and the dashboard.
 
-## 5. Other PostgreSQL providers
+## Environment variables
 
-Neon and Supabase have free PostgreSQL tiers that work with any API host. Copy
-the connection string into `DATABASE_URL` and set `DATABASE_SSL_REQUIRE=1`.
+`backend/.env.example` describes every backend variable. These are the ones that
+matter for this deployment:
 
-## 6. Frontend on Vercel or Netlify
+| Variable | Where | Set by | Notes |
+| -------- | ----- | ------ | ----- |
+| `DJANGO_SECRET_KEY` | Render | Blueprint (generated) | The app refuses to start without it when `DJANGO_DEBUG=0`. |
+| `DATABASE_URL` | Render | Blueprint (from `exam-prep-db`) | The internal address; no SSL needed. |
+| `DJANGO_DEBUG` | Render | Blueprint (`0`) | Never `1` in production. |
+| `DJANGO_MIGRATE_ON_START` | Render | Blueprint (`1`) | Migrations run when the container starts. |
+| `WEB_CONCURRENCY` | Render | Blueprint (`2`) | gunicorn workers. |
+| `DJANGO_ALLOWED_HOSTS` | Render | you (optional) | Extra host names, such as a custom domain. `RENDER_EXTERNAL_HOSTNAME` is always allowed. |
+| `CORS_ALLOWED_ORIGINS` | Render | you | The Vercel site, e.g. `https://exam-prep.vercel.app`. A trailing slash is ignored. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Render | you | The same address. The API itself uses JWTs, not cookies, so this only matters for cookie-based forms. |
+| `CORS_ALLOWED_ORIGIN_REGEXES` | Render | you (optional) | For Vercel preview deployments, see step 3. |
+| `DJANGO_SECURE_HSTS_SECONDS` | Render | you (optional) | 30 days by default; raise it to `31536000` once HTTPS works. |
+| `API_URL` | Vercel | you | The API's base URL including `/api`. Read at build time. |
+| `SITE_URL` | Vercel | you (optional) | Only with a custom domain, for link previews. |
 
-The frontend needs one setting, **`API_URL`**. It is the API's base URL
-including `/api`, for example `https://exam-prep-api.onrender.com/api`.
-`npm run build` builds it into the app, so changing it later needs a redeploy.
+## Troubleshooting
 
-### Vercel
+| Symptom | Likely cause |
+| ------- | ------------ |
+| The Blueprint deploy fails on the health check | Look at the service's **Logs**. A `DJANGO_SECRET_KEY must be set` error means the variable is missing. A `400` on `/api/health/` means the request came in on a host that isn't allowed: add it to `DJANGO_ALLOWED_HOSTS`. |
+| The browser console shows a CORS error | `CORS_ALLOWED_ORIGINS` on Render doesn't match the address in the browser bar. Fix it as in step 3. |
+| The frontend calls `http://localhost:8000/api` | `API_URL` wasn't set on Vercel when it built. Add it, then **Deployments → ⋯ → Redeploy**. |
+| Login takes a long time and then works | The free API was asleep. This is normal on the free plan. |
+| Reloading `/decks/3` gives Vercel's 404 page | The Root Directory isn't `frontend`, so `vercel.json` wasn't used. Fix it under **Settings → Build and Deployment**, then redeploy. |
+| `/api/health/` returns 503 | The database can't be reached. It may have expired (free plan, 30 days); check **exam-prep-db** in Render. |
+| `seed_demo` can't connect from your computer | Use the **External** URL with `DATABASE_SSL_REQUIRE=1`, not the internal one. |
 
-1. **Add New → Project**, then import the repository.
-2. Set **Root Directory** to `frontend`. `frontend/vercel.json` already sets the
-   build command (`npm run build`), the output directory
-   (`dist/frontend/browser`) and the rewrite that makes routes like
-   `/decks/3` work on reload.
-3. Under **Environment Variables**, add `API_URL` with the value above.
-4. Deploy, then copy the site's URL, for example `https://exam-prep.vercel.app`.
+## Other ways to deploy
 
-### Netlify
+### Without the Blueprint (Render, by hand)
 
-1. **Add new site → Import an existing project**, then pick the repository.
-2. Set **Base directory** to `frontend`. `frontend/netlify.toml` sets the build
-   command, the publish directory, Node 24 and the SPA redirect.
-3. Under **Site configuration → Environment variables**, add `API_URL`.
-4. Deploy, then copy the site's URL, for example `https://exam-prep.netlify.app`.
+1. Click **New → Postgres** and create the database.
+2. Click **New → Web Service** and pick the repository. Set **Language** to
+   **Docker**, **Root Directory** to `backend` and **Health Check Path** to
+   `/api/health/`.
+3. Add the variables from the table above. For `DATABASE_URL`, paste the
+   database's **Internal Database URL**.
 
-### Connect the two
+### Railway
 
-Set the API's `CORS_ALLOWED_ORIGINS` to the frontend's exact URL, for example
-`https://exam-prep.vercel.app`, then redeploy or restart the API. List every
-origin you use, comma-separated, such as a custom domain as well as the
-`vercel.app` one.
+1. Click **New Project → Deploy from GitHub repo** and set **Root Directory** to
+   `/backend`.
+2. Add **New → Database → PostgreSQL**, and set
+   `DATABASE_URL=${{Postgres.DATABASE_URL}}` on the API.
+3. Click **Generate Domain** and put that host in `DJANGO_ALLOWED_HOSTS`.
+4. Set the healthcheck path to `/api/health/`.
 
-Open the frontend, register an account and create a deck. If that works, the
-deployment is done.
+Railway has trial credit, then needs a paid plan.
 
-## 7. Self-hosting with Docker Compose
+### Netlify instead of Vercel
 
-On your own server, `docker-compose.prod.yml` runs PostgreSQL, the API and the
-frontend:
+Set **Base directory** to `frontend`; `frontend/netlify.toml` covers the rest.
+Add `API_URL` under **Site configuration → Environment variables**.
+
+### Neon or Supabase for the database
+
+Copy their connection string into `DATABASE_URL` and set `DATABASE_SSL_REQUIRE=1`.
+
+### Your own server
+
+`docker-compose.prod.yml` runs PostgreSQL, the API and the frontend. Put an HTTPS
+proxy such as Caddy in front of it.
 
 ```bash
 cp .env.prod.example .env.prod   # fill in the secrets and your domains
 docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml exec backend python manage.py seed_demo
 ```
-
-Put an HTTPS reverse proxy in front of ports 8000 (API) and 4200 (frontend),
-such as Caddy or Traefik. Then set `DJANGO_SECURE_SSL_REDIRECT=1`, and set
-`DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` and `API_URL` to your domains.
-Back up the `postgres-data` volume, for example with `pg_dump`.
-
-## 8. Troubleshooting
-
-| Symptom | Likely cause |
-| ------- | ------------ |
-| The API won't start: `DJANGO_SECRET_KEY must be set` | `DJANGO_SECRET_KEY` is missing. |
-| `400 Bad Request` from the API | The host name is not in `DJANGO_ALLOWED_HOSTS`. |
-| The browser console shows CORS errors | `CORS_ALLOWED_ORIGINS` doesn't match the frontend's URL exactly (scheme, no trailing slash). |
-| The frontend calls `http://localhost:8000/api` | `API_URL` wasn't set when the frontend was built. Set it and redeploy. |
-| Endless redirects | The proxy doesn't send `X-Forwarded-Proto`. Fix the proxy, or set `DJANGO_SECURE_SSL_REDIRECT=0` if the proxy redirects to HTTPS itself. |
-| `/api/health/` returns 503 | The database can't be reached. Check `DATABASE_URL`, and set `DATABASE_SSL_REQUIRE=1` for external URLs. |
-| Data disappears after a deploy | `DATABASE_URL` is not set, so the app is using SQLite inside the container. |
-| Reloading `/decks/3` gives 404 | The SPA rewrite is missing. Make sure the root/base directory is `frontend`, so `vercel.json` or `netlify.toml` is used. |
 
 ## Before you go live
 
-Work through this list before the first real users arrive:
-
-- `DJANGO_DEBUG` is `0`.
-- `DJANGO_SECRET_KEY` is long, random and not committed anywhere.
-- `DATABASE_URL` points to PostgreSQL, and backups are set up.
 - `https://<api>/api/health/` returns `{"status": "ok", "database": "ok"}`.
-- CORS allows only your frontend origins.
+- `DJANGO_DEBUG` is `0`, and `DJANGO_SECRET_KEY` is random and not committed
+  anywhere.
+- CORS allows only your frontend addresses.
 - The frontend was built with the right `API_URL`.
+- You know when the free database expires, and you have a backup plan, such as
+  `pg_dump` with the External Database URL.
 - `python manage.py check --deploy` reports no issues with your production
-  variables (CI runs it on every push).
+  variables. CI runs it on every push.
