@@ -25,6 +25,9 @@ seeds the demo account and saves the images to `docs/screenshots/`.
 
 ## Features
 
+- **Landing page** at `/` for visitors, with what the app does and Register / Log in
+  buttons. Logged-in users go straight to their decks at `/decks`. Unknown addresses
+  show a 404 page.
 - **Accounts**: register and log in with JWT. Each user only sees their own decks.
   Login, register, token refresh and password changes are rate-limited per IP.
 - **Settings page**: change your daily review goal, your time zone and your password
@@ -87,6 +90,22 @@ seeds the demo account and saves the images to `docs/screenshots/`.
   `DATABASE_URL`, gunicorn + WhiteNoise, HTTPS-only cookies and HSTS, JSON logs,
   a `/api/health/` endpoint, non-root Docker images and a
   [deployment guide](DEPLOYMENT.md)
+- **One-click hosting**: a Render Blueprint (`render.yaml`) for the API and a free
+  PostgreSQL database, and `frontend/vercel.json` for the frontend. Favicon, a page
+  title per route and Open Graph tags for link previews.
+- **Demo data**: `python manage.py seed_demo` creates the user `demo` (password
+  `exam-prep-demo`) with three sample decks, card progress and a study streak
+
+## Deploy
+
+**API and database on Render, frontend on Vercel.** [DEPLOYMENT.md](DEPLOYMENT.md)
+walks through it click by click.
+
+1. Render: **New → Blueprint**, pick this repository, and paste the Vercel URL into
+   `CORS_ALLOWED_ORIGINS` and `DJANGO_CSRF_TRUSTED_ORIGINS`.
+2. Vercel: import the repository with **Root Directory** `frontend`, and set
+   `API_URL` to `https://<your-api>.onrender.com/api`.
+3. Run `seed_demo` once against the database's external URL for a demo account.
 
 ## Stack
 
@@ -144,6 +163,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser   # optional, for /admin/
+python manage.py seed_demo         # optional: user "demo" / "exam-prep-demo" with sample decks
 python manage.py runserver
 ```
 
@@ -168,8 +188,10 @@ any, but you can put them in `backend/.env` (git-ignored): copy
 | ------------------------ | -------------------------- | ------------------------------------------- |
 | `DJANGO_DEBUG`           | `1`                        | `0` for production (the Docker image's default) |
 | `DJANGO_SECRET_KEY`      | dev-only key with DEBUG on | Required when `DJANGO_DEBUG=0`: the app refuses to start without it |
-| `DJANGO_ALLOWED_HOSTS`   | `localhost,127.0.0.1`      | Host names the API answers to               |
-| `CORS_ALLOWED_ORIGINS`   | Angular dev server         | Comma-separated origins allowed to call the API |
+| `DJANGO_ALLOWED_HOSTS`   | `localhost,127.0.0.1`      | Host names the API answers to (on Render, `RENDER_EXTERNAL_HOSTNAME` is added automatically) |
+| `CORS_ALLOWED_ORIGINS`   | Angular dev server         | Comma-separated origins allowed to call the API (a trailing slash is ignored) |
+| `CORS_ALLOWED_ORIGIN_REGEXES` | *(empty)*             | Regexes for more origins, e.g. Vercel preview URLs |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | *(empty)*             | Origins trusted for CSRF-protected forms    |
 | `DATABASE_URL`           | *(empty: SQLite)*          | e.g. `postgres://user:pass@host:5432/db`    |
 | `DJANGO_DB_NAME`         | `backend/db.sqlite3`       | Path of the SQLite database                 |
 | `DJANGO_LOG_LEVEL`, `DJANGO_LOG_FORMAT` | `INFO`, plain (JSON with DEBUG off) | Console logging |
@@ -199,7 +221,10 @@ npm run format         # Prettier (npm run format:check only checks)
 (`src/environments/environment.development.ts`). For a production build, set
 the API's URL when building, for example
 `API_URL=https://exam-prep-api.onrender.com/api npm run build`. Without it the
-build also uses `http://localhost:8000/api`.
+build also uses `http://localhost:8000/api`. `SITE_URL` (or Vercel's production
+URL) makes the Open Graph image URL absolute for link previews.
+
+`npm run screenshots` retakes the README screenshots with the `seed_demo` data.
 
 Open http://localhost:4200, click **Register** to create an account, then
 create a deck from your notes.
