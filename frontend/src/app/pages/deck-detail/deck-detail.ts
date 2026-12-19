@@ -1,6 +1,7 @@
 import { PercentPipe } from '@angular/common';
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
@@ -22,11 +23,20 @@ import { Loading } from '../../shared/loading';
 export class DeckDetail {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
+  private readonly title = inject(Title);
 
   /** Bound from the `:id` route parameter. */
   readonly id = input.required<string>();
 
   protected readonly deck = signal<Deck | null>(null);
+
+  /** The browser tab shows the deck's name once it has loaded (and after a rename). */
+  private readonly deckTitle = effect(() => {
+    const deck = this.deck();
+    if (deck) {
+      this.title.setTitle(`${deck.title} · exam-prep`);
+    }
+  });
   protected readonly cards = signal<Card[]>([]);
   protected readonly error = signal('');
   protected readonly loading = signal(true);

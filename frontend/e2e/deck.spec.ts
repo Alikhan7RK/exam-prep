@@ -14,6 +14,7 @@ test('register, create a deck from pasted notes and see its cards', async ({ pag
   await expect(page.getByText('No decks yet')).toBeVisible();
 
   await createDeck(page, 'Biology 101', NOTES);
+  await expect(page).toHaveTitle('Biology 101 · exam-prep');
 
   await expect(page.getByRole('heading', { name: '3 cards' })).toBeVisible();
   const cards = page.locator('ol.cards > li');
