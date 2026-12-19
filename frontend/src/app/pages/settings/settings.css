@@ -1,70 +1,98 @@
+:host {
+  display: block;
+  max-width: 680px;
+  margin: 0 auto;
+  padding-top: var(--space-5);
+}
+
+h1 {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-2xl);
+}
+
 .panel {
-  max-width: 32rem;
-  margin: 1rem 0 1.5rem;
-  padding: 1rem 1.25rem;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-5);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
 }
 
 .panel h2 {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xl);
 }
 
 .caption {
-  margin: 0 0 1rem;
+  max-width: 52ch;
+  margin: 0 0 var(--space-4);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .form {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-4);
 }
 
 label {
   display: grid;
-  gap: 0.35rem;
-  font-weight: 600;
+  gap: var(--space-1);
+  font-weight: 700;
 }
 
 input,
 select {
-  font: inherit;
-  font-weight: normal;
-  padding: 0.5rem;
-  border: 1px solid var(--input-border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  max-width: 14rem;
+  font-weight: 400;
+}
+
+input {
+  max-width: 20rem;
+}
+
+select {
+  max-width: 24rem;
 }
 
 .error {
   margin: 0;
-  color: var(--danger);
-  font-size: 0.9rem;
+  color: var(--miss);
+  font-size: var(--text-sm);
+}
+
+ul.error {
+  padding-left: var(--space-4);
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .saved {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
   color: var(--success);
-  font-weight: 600;
-}
-
-ul.error {
-  padding-left: 1.1rem;
-}
-
-select {
-  max-width: 20rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  background: var(--success-soft);
+  border-radius: var(--radius-pill);
 }
 
 .hint {
   margin: 0;
+}
+
+@media (max-width: 480px) {
+  .panel {
+    padding: var(--space-4);
+  }
+  input,
+  select {
+    max-width: none;
+  }
 }
