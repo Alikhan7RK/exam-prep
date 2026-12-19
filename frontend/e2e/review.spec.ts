@@ -53,7 +53,7 @@ test('review due cards with "I knew it" and "I didn\'t"', async ({ page }) => {
   const knew = await answer(page, /I knew it/);
   expect(knew).toMatchObject({ box: 2, next_review: isoDatePlus(2) });
   await expect(
-    page.getByText(`Last card → box 2, next review ${mediumDate(knew.next_review)}`),
+    page.getByText(`Moved to box 2, next review ${mediumDate(knew.next_review)}`),
   ).toBeVisible();
 
   // Second card: "I didn't" -> box 1, due tomorrow.
@@ -91,11 +91,11 @@ test('keyboard shortcuts in review and study mode', async ({ page }) => {
   await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: /I knew it/ })).toBeVisible();
   await page.keyboard.press('2');
-  await expect(page.getByText('Last card → box 2')).toBeVisible();
+  await expect(page.getByText('Moved to box 2')).toBeVisible();
   await expect(page.getByText('Card 2 of 3')).toBeVisible();
   await page.keyboard.press('Space');
   await page.keyboard.press('1');
-  await expect(page.getByText('Last card → box 1')).toBeVisible();
+  await expect(page.getByText('Moved to box 1')).toBeVisible();
 
   // Study: Space flips, arrows move.
   await page.goto(page.url().replace('/review', '/study'));

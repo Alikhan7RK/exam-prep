@@ -44,7 +44,13 @@ export class Review implements OnInit {
   protected readonly error = signal('');
   protected readonly knew = signal(0);
   protected readonly missed = signal(0);
-  protected readonly lastResult = signal<CardProgress | null>(null);
+  /** Where the card just answered went; shown briefly as a toast. */
+  protected readonly toast = signal<{
+    progress: CardProgress;
+    correct: boolean;
+    key: number;
+  } | null>(null);
+  private toastTimer?: ReturnType<typeof setTimeout>;
   /** The card just answered, animating out over the next one. */
   protected readonly leaving = signal<{ card: ReviewCard; correct: boolean } | null>(null);
   private leavingTimer?: ReturnType<typeof setTimeout>;
@@ -71,7 +77,7 @@ export class Review implements OnInit {
         this.knew.set(0);
         this.missed.set(0);
         this.revealed.set(false);
-        this.lastResult.set(null);
+        this.toast.set(null);
         this.loading.set(false);
       },
       error: (err) => {
@@ -105,7 +111,7 @@ export class Review implements OnInit {
       next: (progress) => {
         (correct ? this.knew : this.missed).update((n) => n + 1);
         this.animateOut(card, correct);
-        this.lastResult.set(progress);
+        this.showToast(progress, correct);
         this.sending.set(false);
         this.revealed.set(false);
         this.index.update((i) => i + 1);
@@ -115,6 +121,13 @@ export class Review implements OnInit {
         this.error.set(httpErrorMessage(err, 'Could not save your answer. Try again.'));
       },
     });
+  }
+
+  private showToast(progress: CardProgress, correct: boolean): void {
+    clearTimeout(this.toastTimer);
+    this.toast.set({ progress, correct, key: Date.now() });
+    // The fade-out animation clears it; this is the fallback.
+    this.toastTimer = setTimeout(() => this.toast.set(null), 4000);
   }
 
   /** Leave the answered card on screen for its exit animation (skipped with reduced motion). */

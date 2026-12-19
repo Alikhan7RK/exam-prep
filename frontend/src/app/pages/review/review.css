@@ -282,10 +282,63 @@ button.miss:hover:not(:disabled) {
   margin-left: var(--space-1);
 }
 
-.last {
-  text-align: center;
-  color: var(--muted);
-  font-size: var(--text-sm);
+/* "Moved to box 2, next review ..." right after an answer, then it fades out. */
+.toast-region {
+  position: fixed;
+  inset: auto 0 var(--space-6);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--bg);
+  background: var(--text);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  animation: toast 3600ms var(--ease-out) forwards;
+}
+
+.toast app-icon {
+  color: var(--marker);
+}
+
+.toast.missed app-icon {
+  color: color-mix(in srgb, var(--miss) 60%, var(--bg));
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  7%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes toast-still {
+  0%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .done {
@@ -322,6 +375,13 @@ button.miss:hover:not(:disabled) {
   app-shortcut-hint {
     display: none;
   }
+  /* At the top, clear of the answer buttons under the thumb. */
+  .toast-region {
+    inset: calc(var(--space-3) + env(safe-area-inset-top)) 0 auto;
+  }
+  .toast {
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -332,5 +392,9 @@ button.miss:hover:not(:disabled) {
   }
   .fill {
     transition: none;
+  }
+  /* No slide; it still has to stay long enough to read (beats the global safety net). */
+  .toast {
+    animation: toast-still 3600ms linear forwards !important;
   }
 }

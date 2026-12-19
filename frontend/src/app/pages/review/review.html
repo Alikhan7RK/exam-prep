@@ -90,13 +90,19 @@
     </div>
 
     <app-shortcut-hint [shortcuts]="shortcuts" />
-
-    @if (lastResult(); as result) {
-      <p class="last">
-        Last card → box {{ result.box }}, next review {{ result.next_review | date: 'mediumDate' }}
-      </p>
-    }
   }
+
+  <div class="toast-region" role="status" aria-live="polite">
+    @if (toast(); as t) {
+      @for (shown of [t]; track shown.key) {
+        <p class="toast" [class.missed]="!shown.correct" (animationend)="toast.set(null)">
+          <app-icon [name]="shown.correct ? 'check' : 'repeat'" [size]="18" />
+          Moved to box {{ shown.progress.box }}, next review
+          {{ shown.progress.next_review | date: 'mediumDate' }}
+        </p>
+      }
+    }
+  </div>
 
   @if (error() && cards().length > 0) {
     <app-error-message [message]="error()" [retryable]="false" />

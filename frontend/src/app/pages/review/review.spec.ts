@@ -83,7 +83,7 @@ describe('Review', () => {
     await fixture.whenStable();
     expect(api.answerCard).toHaveBeenCalledWith(1, true);
     expect(text()).toContain('Card 2 of 2');
-    expect(text()).toContain('Last card → box 2');
+    expect(text()).toContain('Moved to box 2, next review');
 
     button(/Show answer/)!.click();
     await fixture.whenStable();
