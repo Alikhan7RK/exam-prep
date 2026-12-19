@@ -17,6 +17,9 @@ test('a card hint is hidden until asked for in study and review mode', async ({ 
     await expect(page.getByText('City of light')).toBeHidden();
     await page.getByRole('button', { name: /Show hint/ }).click();
     await expect(page.getByRole('note')).toContainText('City of light');
-    await page.getByRole('link', { name: '← Back to deck' }).click();
+    await page
+      .getByRole('link', { name: /Back to deck/ })
+      .first()
+      .click();
   }
 });

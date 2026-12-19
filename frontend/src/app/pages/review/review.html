@@ -1,67 +1,104 @@
-<a [routerLink]="['/decks', id()]">← Back to deck</a>
-<h1>Review</h1>
+<div class="review">
+  <header class="top">
+    <a class="back" [routerLink]="['/decks', id()]">
+      <app-icon name="arrowLeft" [size]="18" />
+      Back to deck
+    </a>
+    <h1>Review</h1>
+  </header>
 
-@if (loading()) {
-  <app-loading label="Loading due cards…" />
-} @else if (cards().length === 0 && error()) {
-  <app-error-message [message]="error()" (retry)="load()" />
-} @else if (cards().length === 0) {
-  <app-empty-state icon="🎉" heading="All caught up">
-    No cards are due today. Come back later! Cards you answer come back after 1 to 14 days,
-    depending on how well you know them.
-    <a actions class="button secondary" [routerLink]="['/decks', id(), 'study']">Study anyway</a>
-    <a actions class="button secondary" routerLink="/dashboard">See your progress</a>
-  </app-empty-state>
-} @else if (done()) {
-  <div class="done">
-    <p class="big">{{ knew() }} / {{ cards().length }}</p>
-    <p>You knew {{ knew() }} and missed {{ missed() }}. Missed cards come back tomorrow.</p>
-    <div class="buttons">
-      <button type="button" (click)="load()">Check for more</button>
-      <a class="button secondary" [routerLink]="['/decks', id()]">Back to deck</a>
+  @if (loading()) {
+    <app-loading label="Loading due cards…" />
+  } @else if (cards().length === 0 && error()) {
+    <app-error-message [message]="error()" (retry)="load()" />
+  } @else if (cards().length === 0) {
+    <app-empty-state icon="🎉" heading="All caught up">
+      No cards are due today. Come back later! Cards you answer come back after 1 to 14 days,
+      depending on how well you know them.
+      <a actions class="button secondary" [routerLink]="['/decks', id(), 'study']">Study anyway</a>
+      <a actions class="button secondary" routerLink="/dashboard">See your progress</a>
+    </app-empty-state>
+  } @else if (done()) {
+    <div class="done">
+      <p class="big">{{ knew() }} / {{ cards().length }}</p>
+      <p>You knew {{ knew() }} and missed {{ missed() }}. Missed cards come back tomorrow.</p>
+      <div class="buttons">
+        <button type="button" (click)="load()">Check for more</button>
+        <a class="button secondary" [routerLink]="['/decks', id()]">Back to deck</a>
+      </div>
     </div>
-  </div>
-} @else if (current(); as card) {
-  <p class="progress">
-    Card {{ index() + 1 }} of {{ cards().length }} ·
-    <span class="box">{{ card.box ? 'Box ' + card.box : 'New card' }}</span>
-  </p>
+  } @else if (current(); as card) {
+    <div class="status">
+      <p class="count">Card {{ index() + 1 }} of {{ cards().length }}</p>
+      @if (card.box) {
+        <span class="badge box"
+          ><span class="dot" [class]="'dot box-' + card.box"></span>Box {{ card.box }}</span
+        >
+      } @else {
+        <span class="badge box"><app-icon name="sparkle" [size]="14" />New card</span>
+      }
+    </div>
+    <div
+      class="progress"
+      role="progressbar"
+      aria-label="Review progress"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="cards().length"
+      [attr.aria-valuenow]="index()"
+    >
+      <span class="fill" [style.width.%]="(index() / cards().length) * 100"></span>
+    </div>
 
-  <div class="flashcard">
-    <span class="side-label">Question</span>
-    <span class="text">{{ card.question }}</span>
-    @if (revealed()) {
-      <hr />
-      <span class="side-label">Answer</span>
-      <span class="text">{{ card.answer }}</span>
+    <div class="stage">
+      @if (leaving(); as gone) {
+        <app-flashcard
+          class="ghost"
+          [class.knew]="gone.correct"
+          [class.missed]="!gone.correct"
+          [flipped]="true"
+          (animationend)="onLeft($event)"
+          aria-hidden="true"
+        >
+          <p back class="answer">{{ gone.card.answer }}</p>
+        </app-flashcard>
+      }
+      @for (c of [card]; track c.id) {
+        <app-flashcard class="current" [flipped]="revealed()">
+          <p front class="question">{{ c.question }}</p>
+          <app-card-hint front-foot [hint]="c.hint" [cardId]="c.id" />
+          <p back class="question-small">{{ c.question }}</p>
+          <p back class="answer">{{ c.answer }}</p>
+        </app-flashcard>
+      }
+    </div>
+
+    <div class="actions" [class.answering]="revealed()">
+      @if (!revealed()) {
+        <button type="button" class="reveal" (click)="reveal()">
+          Show answer <kbd>Space</kbd>
+        </button>
+      } @else {
+        <button type="button" class="miss" [disabled]="sending()" (click)="answer(false)">
+          <app-icon name="x" [size]="18" />
+          I didn't <kbd>1</kbd>
+        </button>
+        <button type="button" class="hit" [disabled]="sending()" (click)="answer(true)">
+          <app-icon name="check" [size]="18" />
+          I knew it <kbd>2</kbd>
+        </button>
+      }
+    </div>
+
+    <app-shortcut-hint [shortcuts]="shortcuts" />
+
+    @if (lastResult(); as result) {
+      <p class="last">
+        Last card → box {{ result.box }}, next review {{ result.next_review | date: 'mediumDate' }}
+      </p>
     }
-  </div>
-  @if (!revealed()) {
-    <app-card-hint [hint]="card.hint" [cardId]="card.id" />
   }
 
-  <div class="buttons">
-    @if (!revealed()) {
-      <button type="button" (click)="reveal()">Show answer <kbd>Space</kbd></button>
-    } @else {
-      <button type="button" class="miss" [disabled]="sending()" (click)="answer(false)">
-        ✗ I didn't <kbd>1</kbd>
-      </button>
-      <button type="button" class="hit" [disabled]="sending()" (click)="answer(true)">
-        ✓ I knew it <kbd>2</kbd>
-      </button>
-    }
-  </div>
-
-  <app-shortcut-hint [shortcuts]="shortcuts" />
-
-  @if (lastResult(); as result) {
-    <p class="last">
-      Last card → box {{ result.box }}, next review {{ result.next_review | date: 'mediumDate' }}
-    </p>
+  @if (error() && cards().length > 0) {
+    <app-error-message [message]="error()" [retryable]="false" />
   }
-}
-
-@if (error() && cards().length > 0) {
-  <app-error-message [message]="error()" [retryable]="false" />
-}
+</div>

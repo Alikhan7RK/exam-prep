@@ -70,7 +70,10 @@ test('review due cards with "I knew it" and "I didn\'t"', async ({ page }) => {
   await expect(page.getByText('No cards are due today.')).toBeVisible();
 
   // The deck page now shows the review accuracy.
-  await page.getByRole('link', { name: '← Back to deck' }).click();
+  await page
+    .getByRole('link', { name: /Back to deck/ })
+    .first()
+    .click();
   await expect(accuracy).toContainText('50% accuracy');
   await expect(accuracy).toContainText('1 known, 1 missed');
 });

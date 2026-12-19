@@ -1,14 +1,20 @@
 import { Component, input, linkedSignal } from '@angular/core';
 
+import { Icon } from './icon';
+
 /** A card's optional hint, hidden until the user asks for it. */
 @Component({
   selector: 'app-card-hint',
+  imports: [Icon],
   template: `
     @if (hint()) {
       @if (shown()) {
         <p class="card-hint" role="note"><span class="label">Hint:</span> {{ hint() }}</p>
       } @else {
-        <button type="button" class="link" (click)="shown.set(true)">💡 Show hint</button>
+        <button type="button" class="link" (click)="shown.set(true)">
+          <app-icon name="bulb" [size]="18" />
+          Show hint
+        </button>
       }
     }
   `,
@@ -16,15 +22,16 @@ import { Component, input, linkedSignal } from '@angular/core';
     :host {
       display: block;
       text-align: center;
-      margin: 0.75rem 0;
-      min-height: 1.75rem;
+      margin: var(--space-2) 0;
+      min-height: 2.25rem;
     }
     .card-hint {
       margin: 0;
-      padding: 0.4rem 0.75rem;
+      padding: var(--space-1) var(--space-3);
       display: inline-block;
-      border-radius: 6px;
-      background: var(--primary-soft);
+      border-radius: var(--radius-sm);
+      background: var(--due-soft);
+      color: var(--text);
     }
     .label {
       font-weight: 600;

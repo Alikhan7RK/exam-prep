@@ -8,12 +8,24 @@ import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { CardHint } from '../../shared/card-hint';
+import { Flashcard } from '../../shared/flashcard';
+import { Icon } from '../../shared/icon';
 import { Loading } from '../../shared/loading';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
 @Component({
   selector: 'app-review',
-  imports: [RouterLink, DatePipe, Loading, ErrorMessage, ShortcutHint, CardHint, EmptyState],
+  imports: [
+    RouterLink,
+    DatePipe,
+    Loading,
+    ErrorMessage,
+    ShortcutHint,
+    CardHint,
+    EmptyState,
+    Flashcard,
+    Icon,
+  ],
   templateUrl: './review.html',
   styleUrl: './review.css',
   host: { '(window:keydown)': 'onKey($event)' },
@@ -33,6 +45,9 @@ export class Review implements OnInit {
   protected readonly knew = signal(0);
   protected readonly missed = signal(0);
   protected readonly lastResult = signal<CardProgress | null>(null);
+  /** The card just answered, animating out over the next one. */
+  protected readonly leaving = signal<{ card: ReviewCard; correct: boolean } | null>(null);
+  private leavingTimer?: ReturnType<typeof setTimeout>;
 
   protected readonly shortcuts: Shortcut[] = [
     { keys: ['Space'], label: 'show answer' },
@@ -89,6 +104,7 @@ export class Review implements OnInit {
     this.api.answerCard(card.id, correct).subscribe({
       next: (progress) => {
         (correct ? this.knew : this.missed).update((n) => n + 1);
+        this.animateOut(card, correct);
         this.lastResult.set(progress);
         this.sending.set(false);
         this.revealed.set(false);
@@ -100,4 +116,26 @@ export class Review implements OnInit {
       },
     });
   }
+
+  /** Leave the answered card on screen for its exit animation (skipped with reduced motion). */
+  private animateOut(card: ReviewCard, correct: boolean): void {
+    clearTimeout(this.leavingTimer);
+    if (prefersReducedMotion()) {
+      this.leaving.set(null);
+      return;
+    }
+    this.leaving.set({ card, correct });
+    // In case animationend never fires (e.g. a background tab).
+    this.leavingTimer = setTimeout(() => this.leaving.set(null), 900);
+  }
+
+  protected onLeft(event: AnimationEvent): void {
+    if (event.target === event.currentTarget && !event.pseudoElement) {
+      this.leaving.set(null);
+    }
+  }
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
