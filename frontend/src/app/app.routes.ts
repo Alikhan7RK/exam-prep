@@ -6,6 +6,7 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { DeckCreate } from './pages/deck-create/deck-create';
 import { DeckDetail } from './pages/deck-detail/deck-detail';
 import { DeckList } from './pages/deck-list/deck-list';
+import { NotFound } from './pages/not-found/not-found';
 import { Login } from './pages/login/login';
 import { Quiz } from './pages/quiz/quiz';
 import { Register } from './pages/register/register';
@@ -42,5 +43,5 @@ export const routes: Routes = [
       { path: 'decks/:id/quiz', component: Quiz, title: 'Quiz · exam-prep' },
     ],
   },
-  { path: '**', redirectTo: '' },
+  { path: '**', component: NotFound, title: 'Page not found · exam-prep' },
 ];

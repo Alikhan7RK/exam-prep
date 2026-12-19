@@ -1,0 +1,29 @@
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { AuthService } from '../../core/auth.service';
+import { EmptyState } from '../../shared/empty-state';
+
+/** Shown for any URL that matches no route. */
+@Component({
+  selector: 'app-not-found',
+  imports: [RouterLink, EmptyState],
+  template: `
+    <h1>Page not found</h1>
+    <app-empty-state icon="🧭" heading="There is nothing at this address">
+      <p>The link may be mistyped, or the page may have moved.</p>
+      <div actions>
+        @if (auth.isLoggedIn()) {
+          <a class="button" routerLink="/decks">Go to your decks</a>
+          <a class="button secondary" routerLink="/dashboard">Dashboard</a>
+        } @else {
+          <a class="button" routerLink="/">Go to the home page</a>
+          <a class="button secondary" routerLink="/login">Log in</a>
+        }
+      </div>
+    </app-empty-state>
+  `,
+})
+export class NotFound {
+  protected readonly auth = inject(AuthService);
+}
