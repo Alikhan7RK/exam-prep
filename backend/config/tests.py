@@ -19,6 +19,7 @@ from config.env import (
     env_bool,
     env_int,
     env_list,
+    env_origins,
     secret_key,
     security_settings,
 )
@@ -77,6 +78,18 @@ class AllowedHostsTests(SimpleTestCase):
             'RENDER_EXTERNAL_HOSTNAME': 'exam-prep-api.onrender.com',
         }
         self.assertEqual(allowed_hosts(environ), ['exam-prep-api.onrender.com'])
+
+
+class EnvOriginsTests(SimpleTestCase):
+    def test_trailing_slashes_are_removed(self):
+        environ = {'ORIGINS': 'https://exam-prep.vercel.app/, http://localhost:4200'}
+        self.assertEqual(
+            env_origins('ORIGINS', '', environ),
+            ['https://exam-prep.vercel.app', 'http://localhost:4200'],
+        )
+
+    def test_default(self):
+        self.assertEqual(env_origins('ORIGINS', 'http://localhost:4200/', {}), ['http://localhost:4200'])
 
 
 class SecretKeyTests(SimpleTestCase):

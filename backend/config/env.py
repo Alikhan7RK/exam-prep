@@ -29,6 +29,15 @@ def env_list(name, default='', environ=os.environ):
     return [item.strip() for item in environ.get(name, default).split(',') if item.strip()]
 
 
+def env_origins(name, default='', environ=os.environ):
+    """A comma-separated list of origins such as https://exam-prep.vercel.app.
+
+    A trailing slash, easy to paste from the browser's address bar, is removed: an origin
+    has none, and django-cors-headers refuses to start with one.
+    """
+    return [origin.rstrip('/') for origin in env_list(name, default, environ)]
+
+
 def allowed_hosts(environ=os.environ):
     """DJANGO_ALLOWED_HOSTS, plus the service's own host name on Render.
 

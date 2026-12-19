@@ -17,7 +17,15 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from .env import allowed_hosts, database, env_bool, env_list, secret_key, security_settings
+from .env import (
+    allowed_hosts,
+    database,
+    env_bool,
+    env_list,
+    env_origins,
+    secret_key,
+    security_settings,
+)
 from .logging import logging_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -39,7 +47,7 @@ SECRET_KEY = secret_key(DEBUG)
 ALLOWED_HOSTS = allowed_hosts()
 
 # Origins trusted for CSRF-protected forms such as the admin, e.g. https://api.example.com
-CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+CSRF_TRUSTED_ORIGINS = env_origins('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 # With DEBUG off: HTTPS redirect behind a proxy, secure cookies and HSTS (see config/env.py).
 globals().update(security_settings(DEBUG))
@@ -152,7 +160,7 @@ warnings.filterwarnings('ignore', message=r'No directory at: .*staticfiles', cat
 
 
 # CORS: the frontend origins allowed to call the API (the Angular dev server by default).
-CORS_ALLOWED_ORIGINS = env_list(
+CORS_ALLOWED_ORIGINS = env_origins(
     'CORS_ALLOWED_ORIGINS', 'http://localhost:4200,http://127.0.0.1:4200'
 )
 # Regular expressions for more origins, e.g. Vercel preview deployments:
