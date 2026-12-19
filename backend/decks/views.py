@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Profile
 
-from .leitner import due_cards, progress_by_card, record_answer
+from .leitner import due_cards, progress_by_card, record_answer, with_card_counts
 from .models import Card, CardProgress, Deck
 from .pagination import DeckPagination
 from .parser import parse_notes, read_notes_file
@@ -54,10 +54,11 @@ class DeckViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):  # OpenAPI schema generation
             return Deck.objects.none()
-        decks = (
-            Deck.objects.filter(owner=self.request.user)
-            .select_related('owner')
-            .prefetch_related('tags')
+        user = self.request.user
+        decks = with_card_counts(
+            Deck.objects.filter(owner=user).select_related('owner').prefetch_related('tags'),
+            user,
+            today=Profile.for_user(user).today(),  # due today in the user's own time zone
         )
         if self.action != 'list':
             return decks

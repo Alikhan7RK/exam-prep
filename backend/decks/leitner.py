@@ -6,7 +6,7 @@ Cards the user has never reviewed are due straight away.
 """
 from datetime import timedelta
 
-from django.db.models import F
+from django.db.models import Count, F, Q
 from django.utils import timezone
 
 from .models import Card, CardProgress, StudySession
@@ -59,6 +59,20 @@ def due_cards(user, deck=None, today=None):
         user=user, next_review__gt=today
     ).values('card_id')
     return cards.exclude(pk__in=not_due).order_by('id')
+
+
+def with_card_counts(decks, user, today=None):
+    """Annotate ``card_count`` and ``due_count`` (cards due on ``today``) on each deck.
+
+    Both counts come from one LEFT JOIN on cards in the same query as the decks.
+    Django leaves out ``Meta.ordering`` in a GROUP BY query, so the order is set again.
+    """
+    today = today or timezone.localdate()
+    not_due = CardProgress.objects.filter(user=user, next_review__gt=today).values('card_id')
+    return decks.annotate(
+        card_count=Count('cards', distinct=True),
+        due_count=Count('cards', filter=~Q(cards__in=not_due), distinct=True),
+    ).order_by(*decks.model._meta.ordering)
 
 
 def progress_by_card(user, cards):

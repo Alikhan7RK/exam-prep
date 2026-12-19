@@ -1,5 +1,8 @@
 from rest_framework import serializers
 
+from accounts.models import Profile
+
+from .leitner import due_cards
 from .models import Card, CardProgress, Deck, Tag
 
 MAX_TAGS_PER_DECK = 10
@@ -52,12 +55,16 @@ class TagListField(serializers.ListField):
 
 class DeckSerializer(serializers.ModelSerializer):
     owner = serializers.ReadOnlyField(source='owner.username')
-    card_count = serializers.IntegerField(source='cards.count', read_only=True)
+    card_count = serializers.SerializerMethodField()
+    due_count = serializers.SerializerMethodField(help_text='Cards due for review today.')
     tags = TagListField()
 
     class Meta:
         model = Deck
-        fields = ['id', 'title', 'description', 'tags', 'owner', 'created_at', 'card_count']
+        fields = [
+            'id', 'title', 'description', 'tags', 'owner', 'created_at',
+            'card_count', 'due_count',
+        ]
         read_only_fields = ['created_at']
         extra_kwargs = {'description': {'max_length': Deck.MAX_DESCRIPTION_LENGTH}}
 
@@ -65,6 +72,18 @@ class DeckSerializer(serializers.ModelSerializer):
         if not title.strip():
             raise serializers.ValidationError('This field may not be blank.')
         return title.strip()
+
+    # The deck views annotate both counts (see leitner.with_card_counts); a freshly
+    # created, imported or duplicated deck has no annotation and is counted here.
+    def get_card_count(self, deck) -> int:
+        if hasattr(deck, 'card_count'):
+            return deck.card_count
+        return deck.cards.count()
+
+    def get_due_count(self, deck) -> int:
+        if hasattr(deck, 'due_count'):
+            return deck.due_count
+        return due_cards(deck.owner, deck, today=Profile.for_user(deck.owner).today()).count()
 
     def create(self, validated_data):
         names = validated_data.pop('tags', [])
