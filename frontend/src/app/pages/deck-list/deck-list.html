@@ -67,9 +67,9 @@
               <app-icon name="layers" [size]="16" />
               {{ deck.card_count }} {{ deck.card_count === 1 ? 'card' : 'cards' }}
             </span>
-            @if (due()[deck.id]; as n) {
-              <span class="badge due">{{ n }} due today</span>
-            } @else if (due()[deck.id] === 0) {
+            @if (deck.due_count) {
+              <span class="badge due">{{ deck.due_count }} due today</span>
+            } @else if (deck.card_count) {
               <span class="badge quiet">
                 <app-icon name="check" [size]="14" />
                 Up to date

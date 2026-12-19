@@ -6,6 +6,8 @@ export interface Deck {
   tags: string[];
   created_at: string;
   card_count: number;
+  /** Cards due for review today, in the user's own time zone. */
+  due_count: number;
 }
 
 /** One page of a paginated list (Django REST framework page-number pagination). */
