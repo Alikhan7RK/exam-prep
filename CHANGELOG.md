@@ -2,6 +2,40 @@
 
 All notable changes to exam-prep, grouped by date. Entries are summarized from the git history.
 
+## 2026-12-19
+
+### Added
+- `render.yaml` Render Blueprint: the API as a free Docker web service plus a free
+  PostgreSQL database, with a generated secret key, `DATABASE_URL` from the database,
+  `DEBUG=0`, migrations on start and the `/api/health/` health check. The CORS and CSRF
+  origins are asked for when the Blueprint is created.
+- The API allows its Render host name (`RENDER_EXTERNAL_HOSTNAME`) automatically.
+- `CORS_ALLOWED_ORIGIN_REGEXES` for Vercel preview deployments, and tests that the Vercel
+  domain is accepted for CORS and CSRF when set in the environment.
+- `python manage.py seed_demo`: the user `demo` (password `exam-prep-demo`) with three
+  sample decks (networking, databases, Python basics), card progress and a study streak.
+  Running it again resets that account.
+- Public landing page at `/` with the features and Register / Log in buttons.
+- 404 page for unknown addresses.
+- exam-prep favicon (SVG, ICO, Apple touch icon), the deck's name in the deck page's title,
+  a meta description and Open Graph / Twitter tags with a preview image. `SITE_URL` (or
+  Vercel's production URL) makes the image URL absolute at build time.
+- Screenshots of the landing, decks, review and dashboard pages in the README, taken with
+  `npm run screenshots`.
+- Vercel caches the hashed JS and CSS bundles for a year, and the frontend pins Node 24.
+
+### Changed
+- The deck list moved from `/` to `/decks`. Logged-in users who open `/`, `/login` or
+  `/register` go to `/decks`.
+- DEPLOYMENT.md is now a click-by-click guide for the Render Blueprint and Vercel,
+  including the variables to paste and how to run `seed_demo` once.
+
+### Fixed
+- A trailing slash in `CORS_ALLOWED_ORIGINS` or `DJANGO_CSRF_TRUSTED_ORIGINS` no longer
+  stops the API from starting.
+- The Docker health check uses the Render host name when it is set, instead of
+  `localhost`, which the API refused.
+
 ## 2026-12-18
 
 ### Added
