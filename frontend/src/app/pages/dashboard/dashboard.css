@@ -1,74 +1,207 @@
+:host {
+  display: block;
+  padding-top: var(--space-5);
+}
+
+h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-2xl);
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .tile {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 1rem;
+  gap: var(--space-1);
+  padding: var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
 }
 
-.tile.highlight {
-  border-color: var(--primary);
+.tile-icon {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  color: var(--muted);
 }
 
 .value {
-  font-size: 2rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 750;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .label {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* What needs doing today is the one inked tile. */
+.tile.highlight {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-2);
+}
+
+.tile.highlight .label,
+.tile.highlight .tile-icon {
+  color: color-mix(in srgb, var(--on-primary) 80%, transparent);
+}
+
+.tile.highlight .value {
+  align-self: flex-start;
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--marker) 70%, transparent),
+    color-mix(in srgb, var(--marker) 70%, transparent)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 0.32em;
+}
+
+.flame {
+  color: var(--due);
+}
+
+.today-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.today {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.goal {
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
+}
+
+.goal-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.goal-text a {
+  margin-left: auto;
+  font-size: var(--text-sm);
+}
+
+.reached-icon {
+  color: var(--success);
+}
+
+.goal-track {
+  height: 12px;
+  overflow: hidden;
+  background: var(--heat-0);
+  border-radius: var(--radius-pill);
+}
+
+.goal-bar {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--radius-pill);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.goal-bar.reached {
+  background: var(--success);
+}
+
+.tiles.streak {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.streak .tile {
+  box-shadow: none;
+}
+
+.streak-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 
 .panel {
-  margin: 1.5rem 0;
-  padding: 1rem 1.25rem;
+  margin: var(--space-4) 0;
+  padding: var(--space-5);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.panel.activity {
+  margin: 0;
 }
 
 .panel h2 {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
 }
 
 .caption {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .bars {
-  list-style: none;
+  display: grid;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 2px;
+  list-style: none;
 }
 
 .bars li {
   display: grid;
   grid-template-columns: 7.5rem 1fr 2.5rem;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.3rem 0;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-sm);
 }
 
-.bars li:hover .bar {
-  background: var(--primary-dark);
+.bars li:hover {
+  background: var(--surface-2);
+}
+
+.bar-label {
+  font-weight: 700;
 }
 
 .bar-label small {
   color: var(--muted);
+  font-weight: 400;
 }
 
 .track {
@@ -85,56 +218,46 @@
 }
 
 .bar-value {
+  font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
 .error {
-  color: var(--danger);
+  color: var(--miss);
 }
 
-.tiles.streak {
-  margin-top: 0.75rem;
+@media (max-width: 760px) {
+  .today-row {
+    grid-template-columns: 1fr;
+  }
 }
 
-.streak-note {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+@media (max-width: 480px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tiles.streak {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .streak .tile {
+    padding: var(--space-3);
+  }
+  .streak .value {
+    font-size: var(--text-xl);
+  }
+  .bars li {
+    grid-template-columns: 5.5rem 1fr 2rem;
+    gap: var(--space-2);
+  }
+  .panel {
+    padding: var(--space-4);
+  }
 }
 
-.goal {
-  margin-top: 0.75rem;
-  padding: 0.85rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.goal-text {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.goal-track {
-  height: 10px;
-  border-radius: 999px;
-  background: var(--heat-0);
-  overflow: hidden;
-}
-
-.goal-bar {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--primary);
-  transition: width 0.3s;
-}
-
-.goal-bar.reached {
-  background: var(--success);
+@media (prefers-reduced-motion: reduce) {
+  .goal-bar {
+    transition: none;
+  }
 }

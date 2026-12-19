@@ -30,12 +30,12 @@ describe('ActivityHeatmap', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('puts each day in its weekday row and week column', async () => {
+  it('puts each day in its weekday column and week row', async () => {
     // 2026-12-16 is a Wednesday.
     const el = await render(days('2026-12-16', [0, 3, 25, 0, 0, 7]));
     const cells = Array.from(el.querySelectorAll<HTMLElement>('.heatmap .cell'));
-    expect(cells.map((c) => c.style.gridRow)).toEqual(['3', '4', '5', '6', '7', '1']);
-    expect(cells.map((c) => c.style.gridColumn)).toEqual(['2', '2', '2', '2', '2', '3']);
+    expect(cells.map((c) => c.style.gridColumn)).toEqual(['3', '4', '5', '6', '7', '1']);
+    expect(cells.map((c) => c.style.gridRow)).toEqual(['2', '2', '2', '2', '2', '3']);
     expect(cells.map((c) => c.dataset['level'])).toEqual(['0', '1', '4', '0', '0', '2']);
   });
 

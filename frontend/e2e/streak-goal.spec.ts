@@ -54,7 +54,7 @@ test('reviewing cards updates the streak, reviewed today and goal progress', asy
   await page.getByRole('link', { name: 'Dashboard' }).click();
   await expect(tile(page, 'Reviewed today')).toHaveText('4');
   await expect(
-    page.getByRole('region', { name: "Today's goal: 4 / 3 cards · reached 🎉" }),
+    page.getByRole('region', { name: "Today's goal: 4 / 3 cards · reached" }),
   ).toBeVisible();
   await expect(goal).toHaveAttribute('aria-valuenow', '3');
   await expect(tile(page, 'Day streak')).toContainText('1');

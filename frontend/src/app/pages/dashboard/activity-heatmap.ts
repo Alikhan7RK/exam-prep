@@ -19,16 +19,14 @@ interface Cell extends ActivityDay {
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-/** A GitHub-style calendar of review activity: one column per week, one row per weekday. */
+/** A month-style calendar of review activity: one column per weekday, one row per week. */
 @Component({
   selector: 'app-activity-heatmap',
   imports: [DatePipe],
   template: `
     <div class="heatmap" role="img" [attr.aria-label]="summary()">
       @for (day of weekdays; track day; let i = $index) {
-        <span class="weekday" [style.grid-row]="i + 1" aria-hidden="true">
-          {{ i % 2 === 0 ? day : '' }}
-        </span>
+        <span class="weekday" [style.grid-column]="i + 1" aria-hidden="true">{{ day }}</span>
       }
       @for (cell of cells(); track cell.date) {
         <span
@@ -57,28 +55,35 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+    }
     .heatmap {
       display: grid;
-      grid-template-rows: repeat(7, 16px);
-      grid-template-columns: 2.25rem;
-      grid-auto-columns: 16px;
-      grid-auto-flow: column;
-      gap: 3px;
-      overflow-x: auto;
-      padding-bottom: 0.25rem;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      max-width: 22rem;
+      padding: 2px;
     }
     .weekday {
-      grid-column: 1;
-      font-size: 0.7rem;
-      line-height: 16px;
+      grid-row: 1;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-align: center;
       color: var(--muted);
     }
     .cell {
       display: inline-block;
-      width: 16px;
-      height: 16px;
-      border-radius: 3px;
+      border-radius: var(--radius-sm);
       background: var(--heat-0);
+    }
+    .heatmap .cell {
+      aspect-ratio: 1;
+    }
+    .legend .cell {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
     }
     .cell[data-level='1'] {
       background: var(--heat-1);
@@ -101,8 +106,9 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 0.5rem;
-      margin-top: 0.5rem;
-      font-size: 0.8rem;
+      max-width: 22rem;
+      margin-top: var(--space-3);
+      font-size: var(--text-xs);
       color: var(--muted);
     }
     .legend {
@@ -127,9 +133,9 @@ export class ActivityHeatmap {
       return {
         ...day,
         level: activityLevel(day.reviewed),
-        row: (position % 7) + 1,
-        // Column 1 holds the weekday labels.
-        column: Math.floor(position / 7) + 2,
+        // Row 1 holds the weekday labels.
+        row: Math.floor(position / 7) + 2,
+        column: (position % 7) + 1,
         label: `${formatDay(day.date)}: ${
           day.reviewed === 0
             ? 'no reviews'
