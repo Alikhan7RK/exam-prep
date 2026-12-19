@@ -155,6 +155,9 @@ warnings.filterwarnings('ignore', message=r'No directory at: .*staticfiles', cat
 CORS_ALLOWED_ORIGINS = env_list(
     'CORS_ALLOWED_ORIGINS', 'http://localhost:4200,http://127.0.0.1:4200'
 )
+# Regular expressions for more origins, e.g. Vercel preview deployments:
+# ^https://exam-prep-[a-z0-9-]+\.vercel\.app$ (comma-separated, so no commas inside).
+CORS_ALLOWED_ORIGIN_REGEXES = env_list('CORS_ALLOWED_ORIGIN_REGEXES')
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [

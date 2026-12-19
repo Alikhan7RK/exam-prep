@@ -10,7 +10,7 @@ from unittest import mock
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.db import OperationalError
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from config.env import (
     DEV_SECRET_KEY,
@@ -209,6 +209,37 @@ class HealthTests(TestCase):
         with self.settings(**security_settings(False, {})):
             self.assertEqual(self.client.get(self.url).status_code, 200)
             self.assertEqual(self.client.get('/api/schema/').status_code, 301)
+
+
+VERCEL_APP = 'https://exam-prep.vercel.app'
+VERCEL_PREVIEW = 'https://exam-prep-git-feature-alikhan7rk.vercel.app'
+
+
+def preflight(client, origin):
+    return client.options(
+        '/api/auth/login/',
+        HTTP_ORIGIN=origin,
+        HTTP_ACCESS_CONTROL_REQUEST_METHOD='POST',
+        HTTP_ACCESS_CONTROL_REQUEST_HEADERS='content-type',
+    )
+
+
+class CorsTests(TestCase):
+    @override_settings(
+        CORS_ALLOWED_ORIGINS=[VERCEL_APP],
+        CORS_ALLOWED_ORIGIN_REGEXES=[r'^https://exam-prep-[a-z0-9-]+\.vercel\.app$'],
+    )
+    def test_preview_deployments_match_the_regex(self):
+        response = preflight(self.client, VERCEL_PREVIEW)
+        self.assertEqual(response.headers.get('Access-Control-Allow-Origin'), VERCEL_PREVIEW)
+
+    @override_settings(
+        CORS_ALLOWED_ORIGINS=[VERCEL_APP],
+        CORS_ALLOWED_ORIGIN_REGEXES=[r'^https://exam-prep-[a-z0-9-]+\.vercel\.app$'],
+    )
+    def test_other_vercel_apps_do_not_match(self):
+        response = preflight(self.client, 'https://someone-else.vercel.app')
+        self.assertNotIn('Access-Control-Allow-Origin', response.headers)
 
 
 class LoggingTests(SimpleTestCase):
