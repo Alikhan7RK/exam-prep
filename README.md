@@ -15,13 +15,27 @@ multiple-choice quizzes.
 
 | Landing page | Your decks |
 | --- | --- |
-| ![The landing page with the features and the Register and Log in buttons](docs/screenshots/landing.png) | ![The deck list with three sample decks and their tags](docs/screenshots/decks.png) |
-| **Review** | **Dashboard** |
-| ![Reviewing a card with the answer shown and the I knew it / I didn't buttons](docs/screenshots/review.png) | ![The dashboard with due cards, the daily goal, the streak, the activity heatmap and cards per Leitner box](docs/screenshots/dashboard.png) |
+| ![The landing page with a large headline and an index-card mock flipping to its answer](docs/screenshots/landing-light.png) | ![Deck cards with colour tabs, card counts and cards-due-today badges](docs/screenshots/decks-light.png) |
+| **Deck page** | **Review** |
+| ![A deck page led by a large Review 4 due cards button, with accuracy beside it and the export, duplicate and delete actions grouped below](docs/screenshots/deck-light.png) | ![Reviewing a card: the progress bar, the flipped index card with the answer and the I didn't / I knew it buttons](docs/screenshots/review-light.png) |
+| **End of a review** | **Dashboard** |
+| ![The review summary with cards reviewed, percent correct and the day streak](docs/screenshots/review-summary-light.png) | ![The dashboard with stat tiles, the daily goal, the streak, a month-calendar heatmap and cards per Leitner box](docs/screenshots/dashboard-light.png) |
+| **Dark mode: review** | **Dark mode: dashboard** |
+| ![Reviewing a card in dark mode](docs/screenshots/review-dark.png) | ![The dashboard in dark mode](docs/screenshots/dashboard-dark.png) |
+
+<p>
+  <img src="docs/screenshots/mobile-decks.png" width="240" alt="The deck list on a 375px wide phone screen">
+  <img src="docs/screenshots/mobile-review.png" width="240" alt="Reviewing a card on a phone, with the answer buttons at the bottom of the screen">
+</p>
+
+Every page is captured in light and dark mode in [`docs/screenshots/`](docs/screenshots/)
+(study, quiz, new deck, settings, login and the 404 page as well). The visual
+direction, fonts, colours and motion are described in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 The screenshots show the `seed_demo` sample data. To retake them, run
 `npm run screenshots` in `frontend/`. It starts both servers on a fresh database,
-seeds the demo account and saves the images to `docs/screenshots/`.
+seeds the demo account and saves every page in light and dark mode, plus two phone
+shots, to `docs/screenshots/`.
 
 ## Features
 

@@ -1,5 +1,5 @@
 // `npm run screenshots`: start the app with the seed_demo data and save screenshots of
-// the main pages to docs/screenshots (used in the README).
+// every page in light and dark mode to docs/screenshots (used in the README).
 import { join } from 'node:path';
 
 import { defineConfig, devices } from '@playwright/test';
