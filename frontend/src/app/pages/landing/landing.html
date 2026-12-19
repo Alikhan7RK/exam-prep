@@ -1,16 +1,50 @@
 <section class="hero">
-  <h1>Turn lecture notes into flashcards</h1>
-  <p class="lead">
-    Paste your notes and exam-prep makes a deck of cards you can study, review with spaced
-    repetition and quiz yourself on.
-  </p>
-  <div class="actions">
-    <a class="button" routerLink="/register">Create a free account</a>
-    <a class="button secondary" routerLink="/login">Log in</a>
+  <div class="hero-copy">
+    <p class="eyebrow">Flashcards from your own notes</p>
+    <h1>Turn lecture notes into <span class="hl">flashcards</span></h1>
+    <p class="lead">
+      Paste your notes and exam-prep makes a deck of cards you can study, review with spaced
+      repetition and quiz yourself on.
+    </p>
+    <div class="actions">
+      <a class="button big" routerLink="/register">Create a free account</a>
+      <a class="button secondary big" routerLink="/login">Log in</a>
+    </div>
+    <p class="fine">No AI, no API keys. Your notes stay plain text.</p>
+  </div>
+
+  <div class="mock" aria-hidden="true">
+    <div class="sheet">
+      <p class="sheet-title">Biology · week 3</p>
+      <p><b>Mitochondria</b> - powerhouse of the cell</p>
+      <p><b>Osmosis</b> - water moving across a membrane</p>
+      <p><b>Q:</b> What does DNA stand for?</p>
+      <p><b>A:</b> Deoxyribonucleic acid</p>
+    </div>
+    <div class="deck">
+      <div class="mock-card back-2"></div>
+      <div class="mock-card back-1"></div>
+      <div class="mock-card top">
+        <div class="mock-inner">
+          <div class="mock-face front">
+            <span class="mock-label">Question</span>
+            <span class="mock-q">What is osmosis?</span>
+          </div>
+          <div class="mock-face answer">
+            <span class="mock-label">Answer</span>
+            <span class="mock-a">Water moving across a membrane</span>
+          </div>
+        </div>
+      </div>
+      <div class="mock-buttons">
+        <span class="mock-btn miss"><app-icon name="x" [size]="16" /> I didn't</span>
+        <span class="mock-btn hit"><app-icon name="check" [size]="16" /> I knew it</span>
+      </div>
+    </div>
   </div>
 </section>
 
-<section aria-labelledby="how-heading">
+<section class="how" aria-labelledby="how-heading">
   <h2 id="how-heading">How it works</h2>
   <ol class="steps">
     @for (step of steps; track step) {
@@ -24,7 +58,7 @@
   <ul class="features">
     @for (feature of features; track feature.title) {
       <li>
-        <span class="icon" aria-hidden="true">{{ feature.icon }}</span>
+        <span class="icon"><app-icon [name]="feature.icon" [size]="22" /></span>
         <h3>{{ feature.title }}</h3>
         <p>{{ feature.text }}</p>
       </li>
@@ -33,9 +67,10 @@
 </section>
 
 <section class="cta">
-  <h2>Ready for your next exam?</h2>
+  <h2>Ready for your next <span class="hl">exam</span>?</h2>
+  <p>Make your first deck in under a minute.</p>
   <div class="actions">
-    <a class="button" routerLink="/register">Register</a>
-    <a class="button secondary" routerLink="/login">Log in</a>
+    <a class="button big" routerLink="/register">Register</a>
+    <a class="button secondary big" routerLink="/login">Log in</a>
   </div>
 </section>
