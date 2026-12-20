@@ -51,6 +51,17 @@ export class DeckDetail {
     }
   });
   protected readonly cards = signal<Card[]>([]);
+  /** Text typed in the card search box. */
+  protected readonly cardQuery = signal('');
+  /** The cards matching every word of the search, in question, answer or hint. */
+  protected readonly shownCards = computed(() => {
+    const words = this.cardQuery().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return this.cards();
+    return this.cards().filter((card) => {
+      const text = `${card.question} ${card.answer} ${card.hint}`.toLowerCase();
+      return words.every((word) => text.includes(word));
+    });
+  });
   /** How many of the deck's cards the user starred. */
   protected readonly starredCount = computed(() => this.cards().filter((c) => c.starred).length);
   protected readonly error = signal('');
@@ -102,6 +113,7 @@ export class DeckDetail {
     this.editingId.set(null);
     this.editingTags.set(false);
     this.cardError.set('');
+    this.cardQuery.set('');
     this.loading.set(true);
     this.error.set('');
     forkJoin({ deck: this.api.getDeck(deckId), cards: this.api.getDeckCards(deckId) }).subscribe({

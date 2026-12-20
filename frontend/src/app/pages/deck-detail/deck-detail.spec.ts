@@ -95,6 +95,40 @@ describe('DeckDetail', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('a.starred-review')).toBeNull();
   });
 
+  describe('card search', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const shown = () => Array.from(el().querySelectorAll('ol.cards > li strong'));
+    async function search(query: string): Promise<void> {
+      const box = el().querySelector<HTMLInputElement>('input[aria-label="Search cards"]')!;
+      box.value = query;
+      box.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    }
+
+    it('filters the cards by every word, in question or answer, ignoring case', async () => {
+      await render(2);
+      expect(shown()).toHaveLength(3);
+      await search('answer 2');
+      expect(shown().map((s) => s.textContent?.trim())).toEqual(['Question 2']);
+      expect(el().textContent).toContain('1 of 3 cards match');
+      await search('QUESTION');
+      expect(shown()).toHaveLength(3);
+    });
+
+    it('says when nothing matches and can clear the search', async () => {
+      await render(2);
+      await search('mitochondria');
+      expect(shown()).toHaveLength(0);
+      expect(el().textContent).toContain('0 of 3 cards match');
+      expect(el().textContent).not.toContain('No cards yet');
+      Array.from(el().querySelectorAll('button'))
+        .find((b) => b.textContent?.includes('Clear search'))!
+        .click();
+      await fixture.whenStable();
+      expect(shown()).toHaveLength(3);
+    });
+  });
+
   describe('counts after changing cards', () => {
     const el = () => fixture.nativeElement as HTMLElement;
 

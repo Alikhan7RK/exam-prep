@@ -235,9 +235,34 @@
     <app-error-message [message]="cardError()" [retryable]="false" />
   }
 
-  <h2 class="cards-heading">{{ cards().length }} {{ cards().length === 1 ? 'card' : 'cards' }}</h2>
+  <div class="cards-top">
+    <h2 class="cards-heading">
+      {{ cards().length }} {{ cards().length === 1 ? 'card' : 'cards' }}
+    </h2>
+    @if (cards().length) {
+      <div class="card-search">
+        <app-icon name="search" [size]="18" />
+        <input
+          type="search"
+          aria-label="Search cards"
+          placeholder="Search cards"
+          [value]="cardQuery()"
+          (input)="cardQuery.set($any($event.target).value)"
+        />
+      </div>
+    }
+  </div>
+  @if (cardQuery().trim()) {
+    <p class="search-count" role="status">
+      {{ shownCards().length }} of {{ cards().length }}
+      {{ cards().length === 1 ? 'card matches' : 'cards match' }}
+      @if (!shownCards().length) {
+        · <button type="button" class="link" (click)="cardQuery.set('')">Clear search</button>
+      }
+    </p>
+  }
   <ol class="cards">
-    @for (card of cards(); track card.id) {
+    @for (card of shownCards(); track card.id) {
       @if (editingId() === card.id) {
         <li class="editing">
           <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveEdit(card)">
@@ -299,12 +324,15 @@
         </li>
       }
     } @empty {
-      <li>
-        <app-empty-state icon="layers" heading="No cards yet">
-          This deck has no cards yet. Cards are generated from notes like “Term - definition” or “Q:
-          … / A: …” when you create a deck.
-        </app-empty-state>
-      </li>
+      <!-- With cards, an empty list means the search matched nothing; the count says so. -->
+      @if (!cards().length) {
+        <li>
+          <app-empty-state icon="layers" heading="No cards yet">
+            This deck has no cards yet. Cards are generated from notes like “Term - definition” or
+            “Q: … / A: …” when you create a deck.
+          </app-empty-state>
+        </li>
+      }
     }
   </ol>
 }
