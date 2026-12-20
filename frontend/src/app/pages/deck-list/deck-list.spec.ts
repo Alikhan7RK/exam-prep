@@ -53,6 +53,34 @@ describe('DeckList', () => {
     expect(item('Physics')).toContain('5 due today');
   });
 
+  it('sorts by most due first, keeping newest first among ties', async () => {
+    api.getDecks.mockReturnValue(
+      of({
+        count: 4,
+        next: null,
+        previous: null,
+        results: [
+          deck(4, 'Latest', 3, 1),
+          deck(5, 'History', 20, 9),
+          deck(6, 'Maths', 8, 1),
+          deck(7, 'Oldest', 2, 0),
+        ],
+      }),
+    );
+    fixture = TestBed.createComponent(DeckList);
+    await fixture.whenStable();
+    const select = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+      'select[aria-label="Sort decks"]',
+    )!;
+    select.value = 'due';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    const titles = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.deck-list > li .title'),
+    ).map((t) => t.textContent?.trim());
+    expect(titles).toEqual(['History', 'Latest', 'Maths', 'Oldest']);
+  });
+
   it('marks a deck with nothing due as up to date, and an empty deck as neither', () => {
     expect(item('Chemistry')).toContain('Up to date');
     expect(item('Chemistry')).not.toContain('due today');

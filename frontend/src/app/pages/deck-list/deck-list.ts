@@ -44,7 +44,7 @@ export class DeckList {
   /** True while a new search or filter is loading and older results are still shown. */
   protected readonly searching = signal(false);
   private requestId = 0;
-  protected readonly sort = signal<'newest' | 'title' | 'cards'>('newest');
+  protected readonly sort = signal<'newest' | 'title' | 'cards' | 'due'>('newest');
 
   /** The loaded decks (already filtered by the server) in the chosen order. */
   protected readonly visibleDecks = computed(() => {
@@ -54,6 +54,9 @@ export class DeckList {
         return [...matches].sort((a, b) => a.title.localeCompare(b.title));
       case 'cards':
         return [...matches].sort((a, b) => b.card_count - a.card_count);
+      case 'due':
+        // Ties keep the newest-first order the API returned (sort is stable).
+        return [...matches].sort((a, b) => b.due_count - a.due_count);
       default:
         return matches; // the API already returns newest first
     }
