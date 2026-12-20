@@ -59,9 +59,15 @@
   color: var(--due);
 }
 
-.figures .sub {
+/* A plain line under the figure, not a figure itself. */
+.figures dd.sub {
+  display: block;
   order: -1;
+  font-family: inherit;
   font-size: var(--text-xs);
+  font-weight: inherit;
+  font-variant-numeric: normal;
+  line-height: inherit;
   color: var(--muted);
 }
 
