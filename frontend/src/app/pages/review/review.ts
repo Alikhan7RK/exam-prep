@@ -13,6 +13,7 @@ import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
 import { Loading } from '../../shared/loading';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
+import { ReviewSummary } from './review-summary';
 
 @Component({
   selector: 'app-review',
@@ -27,6 +28,7 @@ import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
     EmptyState,
     Flashcard,
     Icon,
+    ReviewSummary,
   ],
   templateUrl: './review.html',
   styleUrl: './review.css',
@@ -64,17 +66,6 @@ export class Review implements OnInit {
   ];
   /** Current study streak, fetched when the session ends. */
   protected readonly streak = signal<number | null>(null);
-  protected readonly percentCorrect = computed(() => {
-    const total = this.knew() + this.missed();
-    return total ? Math.round((this.knew() / total) * 100) : 0;
-  });
-  /** Paper strips for the end-of-review celebration. */
-  protected readonly confetti = Array.from({ length: 18 }, (_, i) => ({
-    x: (i * 37) % 100,
-    delay: (i * 53) % 420,
-    turn: ((i * 71) % 120) - 60,
-    tone: ['marker', 'ink', 'miss', 'due'][i % 4],
-  }));
   protected readonly current = computed(() => this.cards()[this.index()]);
   protected readonly done = computed(() => !this.loading() && this.index() >= this.cards().length);
 

@@ -1,0 +1,41 @@
+<section class="summary" aria-labelledby="summary-heading">
+  <div class="confetti" aria-hidden="true">
+    @for (piece of confetti; track $index) {
+      <span
+        [style.--x]="piece.x + '%'"
+        [style.--delay]="piece.delay + 'ms'"
+        [style.--turn]="piece.turn + 'deg'"
+        [class]="'piece ' + piece.tone"
+      ></span>
+    }
+  </div>
+  <h2 id="summary-heading">
+    {{ missed() === 0 ? 'Perfect review' : 'Review' }} <span class="hl">done</span>
+  </h2>
+  <dl class="figures">
+    <div>
+      <dt>Cards reviewed</dt>
+      <dd>{{ reviewed() }}</dd>
+    </div>
+    <div>
+      <dt>Correct</dt>
+      <dd>{{ percentCorrect() }}%</dd>
+      <span class="sub">{{ knew() }} / {{ reviewed() }} known</span>
+    </div>
+    <div>
+      <dt>Day streak</dt>
+      <dd>
+        <app-icon name="flame" [size]="30" />
+        {{ streak() ?? '–' }}
+      </dd>
+    </div>
+  </dl>
+  <p class="verdict">
+    You knew {{ knew() }} and missed {{ missed() }}. Missed cards come back tomorrow.
+  </p>
+  <div class="buttons">
+    <button type="button" (click)="again.emit()">Check for more</button>
+    <a class="button secondary" [routerLink]="['/decks', deckId()]">Back to deck</a>
+    <a class="button secondary" routerLink="/dashboard">See your progress</a>
+  </div>
+</section>
