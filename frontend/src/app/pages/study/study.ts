@@ -15,6 +15,7 @@ import { StarButton } from '../../shared/star-button';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
 const SHUFFLE_KEY = 'exam-prep.study-shuffle';
+const REVERSE_KEY = 'exam-prep.study-reverse';
 
 @Component({
   selector: 'app-study',
@@ -44,6 +45,8 @@ export class Study implements OnInit {
   private readonly deckCards = signal<Card[]>([]);
   protected readonly cards = signal<Card[]>([]);
   protected readonly shuffled = signal(localStorage.getItem(SHUFFLE_KEY) === '1');
+  /** Reverse: the answer is shown first and the question is guessed. */
+  protected readonly reversed = signal(localStorage.getItem(REVERSE_KEY) === '1');
   protected readonly index = signal(0);
   protected readonly flipped = signal(false);
   protected readonly loading = signal(true);
@@ -52,6 +55,7 @@ export class Study implements OnInit {
     { keys: ['Space'], label: 'flip' },
     { keys: ['←', '→'], label: 'previous / next' },
     { keys: ['S'], label: 'shuffle on/off' },
+    { keys: ['R'], label: 'reverse on/off' },
   ];
   protected readonly current = computed(() => this.cards()[this.index()]);
 
@@ -100,6 +104,13 @@ export class Study implements OnInit {
     this.applyOrder();
   }
 
+  /** Show answers first (or questions first again); remembered for next time. */
+  protected setReversed(on: boolean): void {
+    this.reversed.set(on);
+    localStorage.setItem(REVERSE_KEY, on ? '1' : '0');
+    this.flipped.set(false);
+  }
+
   protected setStarred(card: Card, starred: boolean): void {
     const mark = (cards: Card[]) => cards.map((c) => (c.id === card.id ? { ...c, starred } : c));
     this.deckCards.update(mark);
@@ -138,6 +149,10 @@ export class Study implements OnInit {
       case 's':
       case 'S':
         this.setShuffled(!this.shuffled());
+        break;
+      case 'r':
+      case 'R':
+        this.setReversed(!this.reversed());
         break;
       case ' ':
         // Also stops a focused button from being "clicked" by the space bar.

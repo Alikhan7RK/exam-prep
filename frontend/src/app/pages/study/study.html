@@ -31,6 +31,14 @@
           />
           Shuffle
         </label>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            [checked]="reversed()"
+            (change)="setReversed($any($event.target).checked)"
+          />
+          Reverse
+        </label>
       </div>
     </div>
     <div
@@ -48,14 +56,34 @@
       <app-flashcard
         class="flashcard card-deal"
         [flipped]="flipped()"
+        [frontLabel]="reversed() ? 'Answer' : 'Question'"
+        [backLabel]="reversed() ? 'Question' : 'Answer'"
         (click)="onCardClick($event)"
       >
-        <p front class="text card-question"><app-cloze-text [text]="c.question" /></p>
-        <app-card-hint front-foot [hint]="c.hint" [cardId]="c.id" />
-        <p back class="card-question-small">
-          <app-cloze-text [text]="c.question" [answer]="c.answer" />
+        <p front class="text card-question">
+          @if (reversed()) {
+            {{ c.answer }}
+          } @else {
+            <app-cloze-text [text]="c.question" />
+          }
         </p>
-        <p back class="text card-answer">{{ c.answer }}</p>
+        @if (!reversed()) {
+          <app-card-hint front-foot [hint]="c.hint" [cardId]="c.id" />
+        }
+        <p back class="card-question-small">
+          @if (reversed()) {
+            {{ c.answer }}
+          } @else {
+            <app-cloze-text [text]="c.question" [answer]="c.answer" />
+          }
+        </p>
+        <p back class="text card-answer">
+          @if (reversed()) {
+            <app-cloze-text [text]="c.question" [answer]="c.answer" />
+          } @else {
+            {{ c.answer }}
+          }
+        </p>
         <span back-foot class="tap">Tap the card to flip it back</span>
       </app-flashcard>
     }
@@ -72,7 +100,7 @@
         <span class="wide">Previous</span>
       </button>
       <button type="button" class="flip" (click)="flip()">
-        {{ flipped() ? 'Show question' : 'Show answer' }} <kbd>Space</kbd>
+        {{ flipped() !== reversed() ? 'Show question' : 'Show answer' }} <kbd>Space</kbd>
       </button>
       <button
         type="button"
