@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
+import { InstallPrompt } from '../../core/install-prompt';
 import { ThemeService } from '../../core/theme.service';
 import { Icon } from '../../shared/icon';
 
@@ -9,7 +10,11 @@ import { Icon } from '../../shared/icon';
   selector: 'app-navbar',
   imports: [RouterLink, RouterLinkActive, Icon],
   template: `
-    <nav class="navbar" aria-label="Main">
+    <nav
+      class="navbar"
+      aria-label="Main"
+      [class.crowded]="installer.available() && !auth.isLoggedIn()"
+    >
       <a [routerLink]="auth.isLoggedIn() ? '/decks' : '/'" class="brand">
         <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
           <rect width="64" height="64" rx="14" class="mark-bg" />
@@ -25,7 +30,7 @@ import { Icon } from '../../shared/icon';
           <rect x="13" y="22" width="38" height="29" rx="4" class="mark-card" />
           <path d="M20 36.5h24" class="mark-swipe" />
         </svg>
-        exam-prep
+        <span class="wordmark">exam-prep</span>
       </a>
       @if (auth.isLoggedIn()) {
         <div class="sections">
@@ -51,6 +56,12 @@ import { Icon } from '../../shared/icon';
           <a routerLink="/login" routerLinkActive="active">Log in</a>
           <a routerLink="/register" class="button register">Register</a>
         </div>
+      }
+      @if (installer.available()) {
+        <button type="button" class="secondary install" (click)="installer.install()">
+          <app-icon name="download" [size]="18" />
+          <span class="install-text">Install app</span>
+        </button>
       }
       <button
         type="button"
@@ -163,6 +174,11 @@ import { Icon } from '../../shared/icon';
       padding: 0;
       border-radius: var(--radius);
     }
+    .install {
+      min-height: 36px;
+      padding: var(--space-1) var(--space-3);
+      font-size: var(--text-sm);
+    }
     @media (max-width: 719px) {
       .navbar {
         gap: var(--space-1);
@@ -191,7 +207,24 @@ import { Icon } from '../../shared/icon';
         height: 40px;
         padding: 0;
       }
+      .install {
+        width: 40px;
+        height: 40px;
+        min-height: 0;
+        padding: 0;
+      }
+      .install-text,
       .logout-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      /* Logged out with the install button there is no room for the wordmark on a phone;
+         the logo link keeps it as its name for screen readers. */
+      .crowded .wordmark {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -218,4 +251,5 @@ import { Icon } from '../../shared/icon';
 export class Navbar {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
+  protected readonly installer = inject(InstallPrompt);
 }
