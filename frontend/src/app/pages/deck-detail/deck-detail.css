@@ -158,6 +158,144 @@
   margin-left: auto;
 }
 
+/* Sharing: a switch, and the link with a copy button while it is on. */
+.share {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.share.on {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+}
+
+.share-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.share-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 50%;
+}
+
+.share.on .share-icon {
+  color: var(--marker-ink);
+  background: var(--marker);
+}
+
+.share-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.share-text h2 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.share-text p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  z-index: 1;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch .track {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  background: var(--input-border);
+  border-radius: var(--radius-pill);
+  transition: background var(--dur) var(--ease-out);
+}
+
+.switch .track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(1.5rem - 6px);
+  height: calc(1.5rem - 6px);
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.switch input:checked + .track {
+  background: var(--primary);
+}
+
+.switch input:checked + .track::after {
+  transform: translateX(1.25rem);
+}
+
+.switch input:focus-visible + .track {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.switch input:disabled,
+.switch input:disabled + .track {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.share-link {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.share-link input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--text-sm);
+  background: var(--surface-2);
+}
+
+.share-link button {
+  flex: none;
+}
+
+.share-error {
+  margin: var(--space-3) 0 0;
+  color: var(--miss);
+  font-size: var(--text-sm);
+}
+
 .warning {
   padding: var(--space-3) var(--space-4);
   background: var(--due-soft);
@@ -311,5 +449,25 @@
   }
   .manage .danger {
     margin-left: 0;
+  }
+  .share {
+    padding: var(--space-4);
+  }
+  .share-icon {
+    display: none;
+  }
+  .share-link {
+    flex-wrap: wrap;
+  }
+  .share-link input,
+  .share-link button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch .track,
+  .switch .track::after {
+    transition: none;
   }
 }

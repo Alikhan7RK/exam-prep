@@ -132,6 +132,51 @@
     </button>
   </div>
 
+  <section class="share" [class.on]="deck.is_public" aria-labelledby="share-heading">
+    <div class="share-head">
+      <span class="share-icon"><app-icon name="link" /></span>
+      <div class="share-text">
+        <h2 id="share-heading">Share with classmates</h2>
+        <p>
+          @if (deck.is_public) {
+            Anyone with the link can see these cards and copy the deck. Your progress stays private.
+          } @else {
+            Only you can see this deck.
+          }
+        </p>
+      </div>
+      <label class="switch">
+        <input
+          type="checkbox"
+          role="switch"
+          [checked]="deck.is_public"
+          [disabled]="savingShare()"
+          (change)="setShared(deck, $any($event.target).checked)"
+        />
+        <span class="track" aria-hidden="true"></span>
+        <span class="switch-label">Share</span>
+      </label>
+    </div>
+    @if (deck.is_public) {
+      <div class="share-link">
+        <input
+          #linkField
+          readonly
+          aria-label="Share link"
+          [value]="shareUrl(deck)"
+          (focus)="linkField.select()"
+        />
+        <button type="button" (click)="copyShareLink(deck, linkField)">
+          <app-icon [name]="linkCopied() ? 'check' : 'copy'" [size]="18" />
+          {{ linkCopied() ? 'Copied' : 'Copy link' }}
+        </button>
+      </div>
+    }
+    @if (shareError()) {
+      <p class="share-error" role="alert">{{ shareError() }}</p>
+    }
+  </section>
+
   @if (warning()) {
     <p class="warning">{{ warning() }}</p>
   }

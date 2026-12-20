@@ -14,6 +14,8 @@ const deck = (id: number, title: string, card_count: number, due_count: number):
   created_at: '2026-12-19T10:00:00Z',
   card_count,
   due_count,
+  is_public: false,
+  share_slug: `slug${id}`,
 });
 
 describe('DeckList', () => {

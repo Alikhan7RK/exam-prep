@@ -46,6 +46,11 @@ export class DeckDetail {
   /** Review answers for this deck; null while loading or if stats are unavailable. */
   protected readonly accuracy = signal<DeckAccuracy | null>(null);
   protected readonly exporting = signal<ExportFormat | null>(null);
+  protected readonly savingShare = signal(false);
+  protected readonly shareError = signal('');
+  /** Briefly true after the share link was copied. */
+  protected readonly linkCopied = signal(false);
+  private copiedTimer: ReturnType<typeof setTimeout> | undefined;
   /** One-time message from the create-deck page (e.g. no cards could be parsed). */
   protected readonly warning = signal<string>(this.takeWarning());
 
@@ -102,6 +107,49 @@ export class DeckDetail {
       // Accuracy is a nice extra: the page works without it.
       error: () => this.accuracy.set(null),
     });
+  }
+
+  /** The public address of the deck's share page. */
+  protected shareUrl(deck: Deck): string {
+    return `${location.origin}/share/${deck.share_slug}`;
+  }
+
+  /** Turn the share link on or off. */
+  protected setShared(deck: Deck, isPublic: boolean): void {
+    this.savingShare.set(true);
+    this.shareError.set('');
+    this.linkCopied.set(false);
+    this.api.updateDeck(deck.id, { is_public: isPublic }).subscribe({
+      next: (updated) => {
+        this.deck.set(updated);
+        this.savingShare.set(false);
+      },
+      error: (err) => {
+        this.shareError.set(httpErrorMessage(err, 'Could not change sharing.'));
+        this.savingShare.set(false);
+      },
+    });
+  }
+
+  protected copyShareLink(deck: Deck, field: HTMLInputElement): void {
+    const done = () => {
+      this.linkCopied.set(true);
+      clearTimeout(this.copiedTimer);
+      this.copiedTimer = setTimeout(() => this.linkCopied.set(false), 2500);
+    };
+    const url = this.shareUrl(deck);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(done, () => this.selectLink(field));
+    } else {
+      this.selectLink(field);
+    }
+  }
+
+  /** Without clipboard access, select the link so it can be copied by hand. */
+  private selectLink(field: HTMLInputElement): void {
+    field.focus();
+    field.select();
+    this.shareError.set('Could not copy automatically. The link is selected: copy it by hand.');
   }
 
   /** Copy the deck (cards and tags, not progress) and open the copy. */

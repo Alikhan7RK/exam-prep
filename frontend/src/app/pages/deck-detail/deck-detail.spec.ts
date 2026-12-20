@@ -14,6 +14,8 @@ const deck = (due_count: number): Deck => ({
   created_at: '2026-12-19T10:00:00Z',
   card_count: 3,
   due_count,
+  is_public: false,
+  share_slug: 'AbCdEfGh1234',
 });
 
 const cards: Card[] = [1, 2, 3].map((id) => ({
@@ -31,12 +33,13 @@ describe('DeckDetail', () => {
     getDeckCards: vi.fn(() => of(cards)),
     getStats: vi.fn(() => of({ decks: [] } as unknown as Stats)),
     getReview: vi.fn(),
+    updateDeck: vi.fn(),
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
 
-  async function render(due: number): Promise<void> {
-    api.getDeck.mockReturnValue(of(deck(due)));
+  async function render(due: number, isPublic = false): Promise<void> {
+    api.getDeck.mockReturnValue(of({ ...deck(due), is_public: isPublic }));
     fixture = TestBed.createComponent(DeckDetail);
     fixture.componentRef.setInput('id', '7');
     await fixture.whenStable();
@@ -70,5 +73,41 @@ describe('DeckDetail', () => {
     expect(text()).toContain('Nothing due today');
     expect(text()).toContain('Check for due cards');
     expect(text()).not.toContain('Review 0');
+  });
+
+  describe('sharing', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+    const toggle = () => el().querySelector<HTMLInputElement>('input[role="switch"]')!;
+    const link = () => el().querySelector<HTMLInputElement>('input[aria-label="Share link"]');
+
+    it('is off by default with no link shown', async () => {
+      await render(2);
+      expect(toggle().checked).toBe(false);
+      expect(link()).toBeNull();
+      expect(el().textContent).toContain('Only you can see this deck.');
+    });
+
+    it('turns sharing on and shows the link', async () => {
+      api.updateDeck.mockReturnValue(of({ ...deck(2), is_public: true }));
+      await render(2);
+      toggle().click();
+      await fixture.whenStable();
+      expect(api.updateDeck).toHaveBeenCalledWith(7, { is_public: true });
+      expect(toggle().checked).toBe(true);
+      expect(link()?.value).toBe(`${location.origin}/share/AbCdEfGh1234`);
+    });
+
+    it('copies the link to the clipboard', async () => {
+      const writeText = vi.fn(() => Promise.resolve());
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+      await render(2, true);
+      const button = Array.from(el().querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Copy link'),
+      )!;
+      button.click();
+      await fixture.whenStable();
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/share/AbCdEfGh1234`);
+      expect(el().textContent).toContain('Copied');
+    });
   });
 });

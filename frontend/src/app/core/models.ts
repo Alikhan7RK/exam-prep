@@ -8,6 +8,9 @@ export interface Deck {
   card_count: number;
   /** Cards due for review today, in the user's own time zone. */
   due_count: number;
+  /** Anyone with the share link (/share/<share_slug>) can view and copy the deck. */
+  is_public: boolean;
+  share_slug: string;
 }
 
 /** One page of a paginated list (Django REST framework page-number pagination). */
@@ -28,6 +31,7 @@ export interface NewDeck {
   title: string;
   description?: string;
   tags?: string[];
+  is_public?: boolean;
 }
 
 export interface Card {
