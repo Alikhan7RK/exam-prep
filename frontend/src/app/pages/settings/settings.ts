@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 
 import { ApiService } from '../../core/api.service';
 import { browserTimeZone } from '../../core/browser-time-zone';
+import { REVIEW_SIZES, ReviewSize, reviewSize, saveReviewSize } from '../../core/review-size';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 
@@ -48,6 +49,10 @@ export class Settings implements OnInit {
   protected readonly goalError = signal('');
   protected readonly goalSaved = signal(false);
 
+  protected readonly reviewSizes = REVIEW_SIZES;
+  protected readonly reviewSize = signal<ReviewSize>(reviewSize());
+  protected readonly reviewSizeSaved = signal(false);
+
   protected readonly browserZone = browserTimeZone();
   protected readonly zones = signal(timeZoneOptions(this.browserZone));
   protected readonly timezoneForm = new FormGroup({
@@ -84,6 +89,13 @@ export class Settings implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  /** Saved on this device as soon as it is picked. */
+  protected setReviewSize(size: ReviewSize): void {
+    saveReviewSize(size);
+    this.reviewSize.set(size);
+    this.reviewSizeSaved.set(true);
   }
 
   protected saveGoal(): void {

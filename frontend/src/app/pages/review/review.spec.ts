@@ -89,6 +89,14 @@ describe('Review', () => {
     expect(text()).toContain('No starred cards are due today.');
   });
 
+  it('takes only as many cards as the saved session size', async () => {
+    localStorage.setItem('exam-prep.review-size', '10');
+    const many = Array.from({ length: 12 }, (_, i) => card(i + 1, `Q${i + 1}`, `A${i + 1}`));
+    await render(many);
+    expect(text()).toContain('Card 1 of 10');
+    localStorage.removeItem('exam-prep.review-size');
+  });
+
   it('shows the empty state when nothing is due', async () => {
     await render([]);
     expect(text()).toContain('All caught up');

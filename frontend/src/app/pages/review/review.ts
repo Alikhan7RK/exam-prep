@@ -22,6 +22,7 @@ import { Icon } from '../../shared/icon';
 import { Loading } from '../../shared/loading';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 import { ReviewSummary } from './review-summary';
+import { reviewSize, takeSession } from '../../core/review-size';
 import { StarButton } from '../../shared/star-button';
 
 @Component({
@@ -90,7 +91,7 @@ export class Review implements OnInit {
     this.error.set('');
     this.api.getReview(Number(this.id()), this.starred()).subscribe({
       next: (session) => {
-        this.cards.set(session.cards);
+        this.cards.set(takeSession(session.cards, reviewSize()));
         this.index.set(0);
         this.knew.set(0);
         this.missed.set(0);

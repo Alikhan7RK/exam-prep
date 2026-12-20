@@ -37,6 +37,30 @@
     </form>
   </section>
 
+  <section class="panel" aria-labelledby="size-heading">
+    <h2 id="size-heading">Review session size</h2>
+    <p class="caption">
+      How many due cards one review takes. The rest wait for the next session. Saved on this device.
+    </p>
+    <div class="sizes" role="radiogroup" aria-labelledby="size-heading">
+      @for (size of reviewSizes; track size.value) {
+        <label class="size">
+          <input
+            type="radio"
+            name="review-size"
+            [value]="size.value"
+            [checked]="reviewSize() === size.value"
+            (change)="setReviewSize(size.value)"
+          />
+          {{ size.label }}
+        </label>
+      }
+      @if (reviewSizeSaved()) {
+        <span class="saved" role="status">Saved ✓</span>
+      }
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="timezone-heading">
     <h2 id="timezone-heading">Time zone</h2>
     <p class="caption">
