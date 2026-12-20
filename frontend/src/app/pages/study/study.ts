@@ -9,6 +9,7 @@ import { httpErrorMessage } from '../../shared/http-error';
 import { CardHint } from '../../shared/card-hint';
 import { Loading } from '../../shared/loading';
 import { Flashcard } from '../../shared/flashcard';
+import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
@@ -16,7 +17,17 @@ const SHUFFLE_KEY = 'exam-prep.study-shuffle';
 
 @Component({
   selector: 'app-study',
-  imports: [RouterLink, Loading, ErrorMessage, ShortcutHint, CardHint, EmptyState, Flashcard, Icon],
+  imports: [
+    ClozeText,
+    RouterLink,
+    Loading,
+    ErrorMessage,
+    ShortcutHint,
+    CardHint,
+    EmptyState,
+    Flashcard,
+    Icon,
+  ],
   templateUrl: './study.html',
   styleUrl: './study.css',
   host: { '(window:keydown)': 'onKey($event)' },

@@ -18,7 +18,8 @@ export const SUPPORTED_FILE_TYPES = [
 const EXAMPLE_NOTES = `Photosynthesis - process plants use to turn light into energy
 Mitochondria: powerhouse of the cell
 Q: What molecule carries genetic information?
-A: DNA`;
+A: DNA
+The {{nucleus}} holds the cell's DNA`;
 
 @Component({
   selector: 'app-deck-create',

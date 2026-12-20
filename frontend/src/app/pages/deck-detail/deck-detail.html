@@ -217,7 +217,7 @@
       } @else {
         <li>
           <div class="card-text">
-            <strong>{{ card.question }}</strong>
+            <strong><app-cloze-text [text]="card.question" /></strong>
             <p>{{ card.answer }}</p>
             @if (card.hint) {
               <p class="card-hint-preview"><app-icon name="bulb" [size]="14" /> {{ card.hint }}</p>

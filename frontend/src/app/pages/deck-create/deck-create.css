@@ -55,6 +55,11 @@ textarea {
   white-space: nowrap;
 }
 
+/* The example sentence is long: it may wrap between words. */
+.hint code.sentence {
+  white-space: normal;
+}
+
 .error {
   color: var(--miss);
 }

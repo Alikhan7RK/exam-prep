@@ -8,13 +8,14 @@ import { SharedDeck } from '../../core/models';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
 import { Loading } from '../../shared/loading';
 
 /** /share/<slug>: a deck someone shared, read-only, with "Copy to my decks". */
 @Component({
   selector: 'app-shared-deck',
-  imports: [RouterLink, Loading, ErrorMessage, EmptyState, Icon],
+  imports: [ClozeText, RouterLink, Loading, ErrorMessage, EmptyState, Icon],
   templateUrl: './shared-deck.html',
   styleUrl: './shared-deck.css',
 })

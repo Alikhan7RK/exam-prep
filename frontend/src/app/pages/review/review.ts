@@ -9,6 +9,7 @@ import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { CardHint } from '../../shared/card-hint';
 import { Flashcard } from '../../shared/flashcard';
+import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
 import { Loading } from '../../shared/loading';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
@@ -16,6 +17,7 @@ import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 @Component({
   selector: 'app-review',
   imports: [
+    ClozeText,
     RouterLink,
     DatePipe,
     Loading,

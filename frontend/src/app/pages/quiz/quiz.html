@@ -46,8 +46,10 @@
 
     @for (item of [q]; track index()) {
       <app-flashcard class="card-deal" backLabel="Result" [flipped]="selected() !== null">
-        <h2 front class="card-question question">{{ item.question }}</h2>
-        <p back class="card-question-small">{{ item.question }}</p>
+        <h2 front class="card-question question"><app-cloze-text [text]="item.question" /></h2>
+        <p back class="card-question-small">
+          <app-cloze-text [text]="item.question" [answer]="item.answer" />
+        </p>
         @if (selected() === item.answer) {
           <p back class="card-answer feedback right">
             <app-icon name="check" [size]="28" />

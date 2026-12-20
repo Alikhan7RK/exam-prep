@@ -11,13 +11,23 @@ import { saveBlob, slugify } from '../../shared/download';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
 import { parseTags, tagsProblem } from '../../shared/tags';
 import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-deck-detail',
-  imports: [RouterLink, ReactiveFormsModule, PercentPipe, Loading, ErrorMessage, EmptyState, Icon],
+  imports: [
+    ClozeText,
+    RouterLink,
+    ReactiveFormsModule,
+    PercentPipe,
+    Loading,
+    ErrorMessage,
+    EmptyState,
+    Icon,
+  ],
   templateUrl: './deck-detail.html',
   styleUrl: './deck-detail.css',
 })

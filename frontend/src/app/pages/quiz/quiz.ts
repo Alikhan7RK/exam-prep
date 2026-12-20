@@ -7,12 +7,13 @@ import { QuizQuestion } from '../../core/models';
 import { ErrorMessage } from '../../shared/error-message';
 import { Flashcard } from '../../shared/flashcard';
 import { httpErrorMessage } from '../../shared/http-error';
+import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
 import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-quiz',
-  imports: [RouterLink, Loading, ErrorMessage, Flashcard, Icon],
+  imports: [ClozeText, RouterLink, Loading, ErrorMessage, Flashcard, Icon],
   templateUrl: './quiz.html',
   styleUrl: './quiz.css',
 })

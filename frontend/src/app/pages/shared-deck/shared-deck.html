@@ -71,7 +71,7 @@
       @for (card of deck.cards; track $index) {
         <li>
           <div class="card-text">
-            <strong>{{ card.question }}</strong>
+            <strong><app-cloze-text [text]="card.question" /></strong>
             <p>{{ card.answer }}</p>
             @if (card.hint) {
               <p class="hint"><app-icon name="bulb" [size]="16" /> {{ card.hint }}</p>
