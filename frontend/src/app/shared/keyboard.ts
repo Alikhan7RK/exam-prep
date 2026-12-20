@@ -75,6 +75,7 @@ export interface Shortcut {
       border: 1px solid var(--border);
       border-bottom-width: 2px;
       border-radius: 4px;
+      opacity: 1; /* the global kbd fades to 0.8, too faint on the muted text */
     }
   `,
   host: { 'aria-label': 'Keyboard shortcuts' },
