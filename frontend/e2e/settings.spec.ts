@@ -81,3 +81,31 @@ test.describe('time zone', () => {
     await expect(page.getByRole('combobox', { name: 'Time zone' })).toHaveValue('Asia/Tokyo');
   });
 });
+
+test('delete the account after confirming the password', async ({ page }) => {
+  const username = await register(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const panel = page.getByRole('region', { name: 'Delete account' });
+  const password = await formReady(panel.getByLabel('Password', { exact: true }));
+  const remove = panel.getByRole('button', { name: 'Delete my account' });
+
+  await password.fill(PASSWORD);
+  await remove.click();
+  await expect(panel.getByRole('alert')).toContainText('Tick the box');
+
+  await panel.getByLabel('I understand that my data will be deleted for good').check();
+  await password.fill('not-my-password');
+  await remove.click();
+  await expect(panel.getByRole('alert')).toHaveText('Your password is not correct.');
+
+  await password.fill(PASSWORD);
+  await remove.click();
+  await expect(page).toHaveURL(/\/login/);
+
+  // The account is gone: logging in with it fails.
+  await (await formReady(page.getByLabel('Username'))).fill(username);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.locator('p.error')).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+});

@@ -2,6 +2,7 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { browserTimeZone } from '../../core/browser-time-zone';
 import { REVIEW_SIZES, ReviewSize, reviewSize, saveReviewSize } from '../../core/review-size';
 import { ErrorMessage } from '../../shared/error-message';
@@ -34,6 +35,7 @@ export function timeZoneOptions(...extra: string[]): string[] {
 })
 export class Settings implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
 
   protected readonly maxGoal = MAX_DAILY_GOAL;
   protected readonly loading = signal(true);
@@ -70,6 +72,13 @@ export class Settings implements OnInit {
   protected readonly savingPassword = signal(false);
   protected readonly passwordErrors = signal<string[]>([]);
   protected readonly passwordChanged = signal(false);
+
+  protected readonly deleteForm = new FormGroup({
+    password: new FormControl('', { nonNullable: true }),
+    understood: new FormControl(false, { nonNullable: true }),
+  });
+  protected readonly deletingAccount = signal(false);
+  protected readonly deleteError = signal('');
 
   ngOnInit(): void {
     this.load();
@@ -150,6 +159,31 @@ export class Settings implements OnInit {
   private showTimezone(timezone: string): void {
     this.zones.set(timeZoneOptions(this.browserZone, timezone));
     this.timezoneForm.setValue({ timezone });
+  }
+
+  /** Delete the account for good, then log out. */
+  protected deleteAccount(): void {
+    const { password, understood } = this.deleteForm.getRawValue();
+    if (!understood) {
+      this.deleteError.set('Tick the box to confirm that your data will be deleted for good.');
+      return;
+    }
+    if (!password) {
+      this.deleteError.set('Enter your password to delete your account.');
+      return;
+    }
+    this.deletingAccount.set(true);
+    this.deleteError.set('');
+    this.api.deleteAccount(password).subscribe({
+      next: () => this.auth.logout(), // the account is gone: back to the login page
+      error: (err) => {
+        this.deletingAccount.set(false);
+        const messages = (err.error?.password ?? []) as string[];
+        this.deleteError.set(
+          messages[0] ?? httpErrorMessage(err, 'Could not delete your account. Please try again.'),
+        );
+      },
+    });
   }
 
   protected changePassword(): void {

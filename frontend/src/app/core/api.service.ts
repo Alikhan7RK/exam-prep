@@ -147,6 +147,11 @@ export class ApiService {
     return this.http.patch<UserSettings>(`${API_URL}/auth/settings/`, changes);
   }
 
+  /** Delete the account and all its data; the password confirms it. */
+  deleteAccount(password: string): Observable<void> {
+    return this.http.post<void>(`${API_URL}/auth/delete/`, { password });
+  }
+
   changePassword(currentPassword: string, newPassword: string): Observable<void> {
     return this.http.post<void>(`${API_URL}/auth/password/`, {
       current_password: currentPassword,

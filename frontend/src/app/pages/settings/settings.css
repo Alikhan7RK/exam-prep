@@ -124,3 +124,19 @@ ul.error {
   width: auto;
   margin: 0;
 }
+
+.danger-zone {
+  border-color: color-mix(in srgb, var(--miss) 45%, var(--border));
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 400;
+}
+
+.check input {
+  width: auto;
+  margin: 0;
+}

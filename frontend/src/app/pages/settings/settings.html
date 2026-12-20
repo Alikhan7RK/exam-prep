@@ -131,4 +131,30 @@
       </div>
     </form>
   </section>
+
+  <section class="panel danger-zone" aria-labelledby="delete-heading">
+    <h2 id="delete-heading">Delete account</h2>
+    <p class="caption">
+      Deletes your account with all your decks, cards, stars, progress and study history. This can't
+      be undone. Decks others copied from your share links stay theirs.
+    </p>
+    <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" class="form">
+      <label>
+        Password
+        <input type="password" formControlName="password" autocomplete="current-password" />
+      </label>
+      <label class="check">
+        <input type="checkbox" formControlName="understood" />
+        I understand that my data will be deleted for good
+      </label>
+      @if (deleteError()) {
+        <p class="error" role="alert">{{ deleteError() }}</p>
+      }
+      <div class="actions">
+        <button type="submit" class="danger" [disabled]="deletingAccount()">
+          {{ deletingAccount() ? 'Deleting…' : 'Delete my account' }}
+        </button>
+      </div>
+    </form>
+  </section>
 }
