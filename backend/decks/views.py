@@ -12,7 +12,7 @@ from accounts.models import Profile
 from accounts.throttling import AuthRateThrottle
 
 from .leitner import due_cards, progress_by_card, record_answer, with_card_counts
-from .models import Card, CardProgress, Deck
+from .models import Card, CardProgress, Deck, new_share_slug
 from .pagination import DeckPagination
 from .parser import parse_notes, read_notes_file
 from .quiz import build_quiz
@@ -25,6 +25,7 @@ from .schema import (
     generate_schema,
     import_schema,
     quiz_schema,
+    regenerate_share_schema,
     review_schema,
     shared_copy_schema,
     shared_deck_schema,
@@ -181,6 +182,15 @@ class DeckViewSet(viewsets.ModelViewSet):
                 for card in original.cards.all()
             )
         return Response(self.get_serializer(copy).data, status=status.HTTP_201_CREATED)
+
+    @regenerate_share_schema
+    @action(detail=True, methods=['post'], url_path='share/regenerate')
+    def regenerate_share(self, request, pk=None):
+        """Give the deck a new share link; the old link stops working at once."""
+        deck = self.get_object()
+        deck.share_slug = new_share_slug()
+        deck.save(update_fields=['share_slug'])
+        return Response(self.get_serializer(deck).data)
 
     @import_schema
     @action(detail=False, methods=['post'], url_path='import')

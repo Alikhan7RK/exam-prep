@@ -151,6 +151,14 @@ duplicate_schema = extend_schema(
     responses={201: DeckSerializer},
 )
 
+regenerate_share_schema = extend_schema(
+    summary='Give a deck a new share link',
+    description='Replaces the share_slug with a new random one, so links to the old one '
+    'stop working. Whether the deck is shared (is_public) does not change.',
+    request=None,
+    responses={200: DeckSerializer},
+)
+
 import_schema = extend_schema(
     summary='Import a deck from a JSON or CSV export',
     request={

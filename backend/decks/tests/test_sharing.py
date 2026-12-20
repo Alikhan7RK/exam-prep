@@ -72,6 +72,48 @@ class ShareFieldTests(APITestCase):
         self.assertFalse(self.deck.is_public)
 
 
+class RegenerateShareSlugTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('alice')
+        self.client.force_authenticate(self.user)
+        self.deck = Deck.objects.create(owner=self.user, title='Biology', is_public=True)
+        self.url = f'/api/decks/{self.deck.pk}/share/regenerate/'
+
+    def test_gives_the_deck_a_new_random_slug(self):
+        old = self.deck.share_slug
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.deck.refresh_from_db()
+        self.assertNotEqual(self.deck.share_slug, old)
+        self.assertRegex(self.deck.share_slug, SLUG)
+        self.assertEqual(response.json()['share_slug'], self.deck.share_slug)
+
+    def test_old_link_stops_working_and_new_one_works(self):
+        old = self.deck.share_slug
+        new = self.client.post(self.url).json()['share_slug']
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(f'/api/shared/{old}/').status_code, 404)
+        self.assertEqual(self.client.get(f'/api/shared/{new}/').status_code, 200)
+
+    def test_sharing_stays_as_it_was(self):
+        self.assertTrue(self.client.post(self.url).json()['is_public'])
+        self.deck.is_public = False
+        self.deck.save()
+        self.assertFalse(self.client.post(self.url).json()['is_public'])
+
+    def test_only_the_owner_can_regenerate(self):
+        old = self.deck.share_slug
+        self.client.force_authenticate(User.objects.create_user('bob'))
+        self.assertEqual(self.client.post(self.url).status_code, 404)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.post(self.url).status_code, 401)
+        self.deck.refresh_from_db()
+        self.assertEqual(self.deck.share_slug, old)
+
+    def test_only_post_is_allowed(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+
 class SharedDeckViewTests(APITestCase):
     def setUp(self):
         cache.clear()  # throttle counters live in the cache
