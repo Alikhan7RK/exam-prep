@@ -6,10 +6,10 @@ Cards the user has never reviewed are due straight away.
 """
 from datetime import timedelta
 
-from django.db.models import Count, F, Q
+from django.db.models import Count, Exists, F, OuterRef, Q
 from django.utils import timezone
 
-from .models import Card, CardProgress, StudySession
+from .models import Card, CardProgress, StarredCard, StudySession
 
 REVIEW_INTERVAL_DAYS = {1: 1, 2: 2, 3: 4, 4: 7, 5: 14}
 
@@ -59,6 +59,12 @@ def due_cards(user, deck=None, today=None):
         user=user, next_review__gt=today
     ).values('card_id')
     return cards.exclude(pk__in=not_due).order_by('id')
+
+
+def with_starred(cards, user):
+    """Annotate ``is_starred``: whether ``user`` starred each card (in the same query)."""
+    stars = StarredCard.objects.filter(user=user, card=OuterRef('pk'))
+    return cards.annotate(is_starred=Exists(stars))
 
 
 def with_card_counts(decks, user, today=None):

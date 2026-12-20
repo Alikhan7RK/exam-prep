@@ -11,8 +11,8 @@ from rest_framework.views import APIView
 from accounts.models import Profile
 from accounts.throttling import AuthRateThrottle
 
-from .leitner import due_cards, progress_by_card, record_answer, with_card_counts
-from .models import Card, CardProgress, Deck, new_share_slug
+from .leitner import due_cards, progress_by_card, record_answer, with_card_counts, with_starred
+from .models import Card, CardProgress, Deck, StarredCard, new_share_slug
 from .pagination import DeckPagination
 from .parser import parse_notes, read_notes_file
 from .quiz import build_quiz
@@ -29,6 +29,7 @@ from .schema import (
     review_schema,
     shared_copy_schema,
     shared_deck_schema,
+    star_schema,
     stats_schema,
 )
 from .serializers import (
@@ -38,6 +39,7 @@ from .serializers import (
     DeckSerializer,
     ReviewCardSerializer,
     SharedDeckSerializer,
+    StarSerializer,
     set_deck_tags,
 )
 from .streaks import recent_activity, reviewed_on, study_streaks
@@ -82,7 +84,7 @@ class DeckViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['get'])
     def cards(self, request, pk=None):
         deck = self.get_object()
-        serializer = CardSerializer(deck.cards.all(), many=True)
+        serializer = CardSerializer(with_starred(deck.cards.all(), request.user), many=True)
         return Response(serializer.data)
 
     @generate_schema
@@ -240,10 +242,13 @@ class DeckViewSet(viewsets.ModelViewSet):
     @review_schema
     @action(detail=True, methods=['get'])
     def review(self, request, pk=None):
-        """Cards in this deck that are due for Leitner review today."""
+        """Cards in this deck due for Leitner review today; ?starred=true for starred only."""
         deck = self.get_object()
         today = Profile.for_user(request.user).today()
-        cards = list(due_cards(request.user, deck, today=today))
+        cards = with_starred(due_cards(request.user, deck, today=today), request.user)
+        if request.query_params.get('starred', '').lower() in ('1', 'true'):
+            cards = cards.filter(is_starred=True)
+        cards = list(cards)
         serializer = ReviewCardSerializer(
             cards, many=True, context={'progress': progress_by_card(request.user, cards)}
         )
@@ -256,7 +261,8 @@ class CardViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):  # OpenAPI schema generation
             return Card.objects.none()
-        return Card.objects.filter(deck__owner=self.request.user).select_related('deck')
+        cards = Card.objects.filter(deck__owner=self.request.user).select_related('deck')
+        return with_starred(cards, self.request.user)
 
     @answer_schema
     @action(detail=True, methods=['post'])
@@ -272,6 +278,21 @@ class CardViewSet(viewsets.ModelViewSet):
             today=Profile.for_user(request.user).today(),
         )
         return Response(CardProgressSerializer(progress).data)
+
+
+    @star_schema
+    @action(detail=True, methods=['post'])
+    def star(self, request, pk=None):
+        """Star or unstar a card: {"starred": true|false}, or an empty body to toggle."""
+        card = self.get_object()
+        serializer = StarSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        starred = serializer.validated_data.get('starred', not card.is_starred)
+        if starred:
+            StarredCard.objects.get_or_create(user=request.user, card=card)
+        else:
+            StarredCard.objects.filter(user=request.user, card=card).delete()
+        return Response({'card': card.pk, 'starred': starred})
 
 
 def shared_deck(slug):

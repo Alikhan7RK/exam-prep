@@ -8,10 +8,19 @@ from .models import Card, CardProgress, Deck, Tag
 MAX_TAGS_PER_DECK = 10
 
 
+def starred_field():
+    """Whether the user starred the card; the views annotate ``is_starred`` (with_starred)."""
+    return serializers.BooleanField(
+        source='is_starred', read_only=True, default=False, help_text='You starred this card.'
+    )
+
+
 class CardSerializer(serializers.ModelSerializer):
+    starred = starred_field()
+
     class Meta:
         model = Card
-        fields = ['id', 'deck', 'question', 'answer', 'hint']
+        fields = ['id', 'deck', 'question', 'answer', 'hint', 'starred']
         extra_kwargs = {
             'question': {'max_length': Card.MAX_QUESTION_LENGTH},
             'answer': {'max_length': Card.MAX_ANSWER_LENGTH},
@@ -143,10 +152,11 @@ class ReviewCardSerializer(serializers.ModelSerializer):
 
     box = serializers.SerializerMethodField()
     next_review = serializers.SerializerMethodField()
+    starred = starred_field()
 
     class Meta:
         model = Card
-        fields = ['id', 'deck', 'question', 'answer', 'hint', 'box', 'next_review']
+        fields = ['id', 'deck', 'question', 'answer', 'hint', 'starred', 'box', 'next_review']
 
     def _progress(self, card):
         return self.context.get('progress', {}).get(card.pk)
@@ -162,6 +172,12 @@ class ReviewCardSerializer(serializers.ModelSerializer):
 
 class AnswerSerializer(serializers.Serializer):
     correct = serializers.BooleanField()
+
+
+class StarSerializer(serializers.Serializer):
+    starred = serializers.BooleanField(
+        required=False, help_text='Set the star; leave out to toggle it.'
+    )
 
 
 class CardProgressSerializer(serializers.ModelSerializer):

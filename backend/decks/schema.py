@@ -18,6 +18,7 @@ from .serializers import (
     DeckSerializer,
     ReviewCardSerializer,
     SharedDeckSerializer,
+    StarSerializer,
 )
 
 
@@ -44,6 +45,11 @@ class QuizQuestionSerializer(serializers.Serializer):
 class QuizResponseSerializer(serializers.Serializer):
     deck = serializers.IntegerField()
     questions = QuizQuestionSerializer(many=True)
+
+
+class StarResponseSerializer(serializers.Serializer):
+    card = serializers.IntegerField()
+    starred = serializers.BooleanField()
 
 
 class ReviewResponseSerializer(serializers.Serializer):
@@ -181,13 +187,25 @@ export_schema = extend_schema(
 )
 
 review_schema = extend_schema(
-    summary='Cards due for Leitner review today', responses=ReviewResponseSerializer
+    summary='Cards due for Leitner review today',
+    parameters=[
+        OpenApiParameter('starred', bool, description='Only cards you starred.'),
+    ],
+    responses=ReviewResponseSerializer,
 )
 
 answer_schema = extend_schema(
     summary='Record a review answer',
     request=AnswerRequestSerializer,
     responses={200: CardProgressSerializer, 400: BAD_REQUEST},
+)
+
+star_schema = extend_schema(
+    summary='Star or unstar a card',
+    description='Send {"starred": true} or {"starred": false}, or an empty body to toggle. '
+    'Stars are personal; review?starred=true reviews only starred due cards.',
+    request=StarSerializer,
+    responses={200: StarResponseSerializer, 400: BAD_REQUEST},
 )
 
 stats_schema = extend_schema(summary='Study statistics', responses=StatsResponseSerializer)

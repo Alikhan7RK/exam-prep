@@ -109,6 +109,24 @@ class CardProgress(models.Model):
         return f'{self.user} · {self.card} · box {self.box}'
 
 
+class StarredCard(models.Model):
+    """A card a user marked with a star, to find it again or review it on its own."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='starred_cards'
+    )
+    card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name='stars')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'card'], name='one_star_per_user_card'),
+        ]
+
+    def __str__(self):
+        return f'{self.user} ★ {self.card}'
+
+
 class StudySession(models.Model):
     """How many review answers a user gave on one day, and how many were right."""
 
