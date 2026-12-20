@@ -42,21 +42,20 @@
 
   <div class="overview">
     <section class="study-panel" aria-label="Study this deck">
-      @if (dueCount() === 0) {
+      @let due = deck.due_count;
+      @if (due === 0) {
         <p class="due-line">
           <app-icon name="check" [size]="22" />
           <span><strong>Nothing due today.</strong> Study or quiz yourself any time.</span>
         </p>
-      } @else if (dueCount(); as n) {
-        <p class="due-line">
-          <span class="due-number">{{ n }}</span>
-          <span>{{ n === 1 ? 'card is' : 'cards are' }} due for review today</span>
-        </p>
       } @else {
-        <p class="due-line"><span>Checking what is due…</span></p>
+        <p class="due-line">
+          <span class="due-number">{{ due }}</span>
+          <span>{{ due === 1 ? 'card is' : 'cards are' }} due for review today</span>
+        </p>
       }
       <div class="study-actions">
-        @if (dueCount() === 0) {
+        @if (due === 0) {
           <a class="button big" [routerLink]="['/decks', deck.id, 'study']">
             <app-icon name="notes" />
             Study
@@ -67,11 +66,7 @@
         } @else {
           <a class="button big" [routerLink]="['/decks', deck.id, 'review']">
             <app-icon name="repeat" />
-            @if (dueCount(); as n) {
-              Review {{ n }} due {{ n === 1 ? 'card' : 'cards' }}
-            } @else {
-              Review due cards
-            }
+            Review {{ due }} due {{ due === 1 ? 'card' : 'cards' }}
           </a>
           <a class="button secondary" [routerLink]="['/decks', deck.id, 'study']">
             <app-icon name="notes" [size]="18" />
