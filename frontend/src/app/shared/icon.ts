@@ -34,6 +34,7 @@ const PATHS = {
     'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM12 12h.01',
   calendar: 'M4 6h16v14.5H4ZM4 10.5h16M8.5 3.5v4M15.5 3.5v4',
   inbox: 'M3.5 13.5 6 5h12l2.5 8.5v6h-17ZM3.5 13.5H9l1 2.5h4l1-2.5h5.5',
+  star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z',
   sparkle: 'M12 3.5 13.8 10 20.5 12l-6.7 2-1.8 6.5-1.8-6.5L3.5 12l6.7-2Z',
   logout: 'M14.5 4.5h5v15h-5M10 16.5l4.5-4.5L10 7.5M14.5 12H3.5',
 } as const;
@@ -48,7 +49,7 @@ export type IconName = keyof typeof PATHS;
       viewBox="0 0 24 24"
       [attr.width]="size()"
       [attr.height]="size()"
-      fill="none"
+      [attr.fill]="filled() ? 'currentColor' : 'none'"
       stroke="currentColor"
       stroke-width="1.75"
       stroke-linecap="round"
@@ -73,5 +74,7 @@ export class Icon {
   readonly name = input.required<IconName>();
   readonly size = input(20);
   readonly label = input('');
+  /** Fill the shape with the current colour (e.g. a set star). */
+  readonly filled = input(false);
   protected readonly path = computed(() => PATHS[this.name()]);
 }

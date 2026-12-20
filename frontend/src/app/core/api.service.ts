@@ -113,8 +113,16 @@ export class ApiService {
     return this.http.get<Quiz>(`${API_URL}/decks/${deckId}/quiz/`, { params: { n } });
   }
 
-  getReview(deckId: number): Observable<ReviewSession> {
-    return this.http.get<ReviewSession>(`${API_URL}/decks/${deckId}/review/`);
+  /** Due cards in a deck; `starredOnly` limits them to the cards the user starred. */
+  getReview(deckId: number, starredOnly = false): Observable<ReviewSession> {
+    const params = starredOnly ? { starred: 'true' } : undefined;
+    return this.http.get<ReviewSession>(`${API_URL}/decks/${deckId}/review/`, { params });
+  }
+
+  starCard(cardId: number, starred: boolean): Observable<{ card: number; starred: boolean }> {
+    return this.http.post<{ card: number; starred: boolean }>(`${API_URL}/cards/${cardId}/star/`, {
+      starred,
+    });
   }
 
   answerCard(cardId: number, correct: boolean): Observable<CardProgress> {

@@ -20,7 +20,9 @@ const card = (id: number, question: string, answer: string): ReviewCard => ({
 describe('Review', () => {
   let fixture: ComponentFixture<Review>;
   let api: {
-    getReview: ReturnType<typeof vi.fn<(id: number) => Observable<ReviewSession>>>;
+    getReview: ReturnType<
+      typeof vi.fn<(id: number, starred?: boolean) => Observable<ReviewSession>>
+    >;
     answerCard: ReturnType<
       typeof vi.fn<(id: number, correct: boolean) => Observable<CardProgress>>
     >;
@@ -33,10 +35,13 @@ describe('Review', () => {
       label.test(b.textContent ?? ''),
     );
 
-  async function render(cards: ReviewCard[]): Promise<void> {
+  async function render(cards: ReviewCard[], starred?: string): Promise<void> {
     api.getReview.mockReturnValue(of({ deck: 1, due_count: cards.length, cards }));
     fixture = TestBed.createComponent(Review);
     fixture.componentRef.setInput('id', '1');
+    if (starred !== undefined) {
+      fixture.componentRef.setInput('starred', starred);
+    }
     await fixture.whenStable();
   }
 
@@ -61,11 +66,27 @@ describe('Review', () => {
 
   it('loads the due cards of the deck from the route id', async () => {
     await render([card(1, 'France', 'Paris')]);
-    expect(api.getReview).toHaveBeenCalledWith(1);
+    expect(api.getReview).toHaveBeenCalledWith(1, false);
     expect(text()).toContain('Card 1 of 1');
     expect(text()).toContain('New card');
     expect(text()).toContain('France');
     expect(text()).not.toContain('Paris');
+  });
+
+  it('reviews only starred cards with ?starred=1', async () => {
+    await render([{ ...card(1, 'France', 'Paris'), starred: true }], '1');
+    expect(api.getReview).toHaveBeenCalledWith(1, true);
+    expect(text()).toContain('Review starred');
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('button[aria-label="Unstar card"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+  });
+
+  it('says no starred cards are due when the starred review is empty', async () => {
+    await render([], '1');
+    expect(text()).toContain('No starred cards are due today.');
   });
 
   it('shows the empty state when nothing is due', async () => {

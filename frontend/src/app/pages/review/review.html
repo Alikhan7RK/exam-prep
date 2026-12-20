@@ -4,7 +4,7 @@
       <app-icon name="arrowLeft" [size]="18" />
       Back to deck
     </a>
-    <h1>Review</h1>
+    <h1>{{ starred() ? 'Review starred' : 'Review' }}</h1>
   </header>
 
   @if (loading()) {
@@ -13,8 +13,8 @@
     <app-error-message [message]="error()" (retry)="load()" />
   } @else if (cards().length === 0) {
     <app-empty-state icon="sparkle" heading="All caught up">
-      No cards are due today. Come back later! Cards you answer come back after 1 to 14 days,
-      depending on how well you know them.
+      No {{ starred() ? 'starred cards' : 'cards' }} are due today. Come back later! Cards you
+      answer come back after 1 to 14 days, depending on how well you know them.
       <a actions class="button secondary" [routerLink]="['/decks', id(), 'study']">Study anyway</a>
       <a actions class="button secondary" routerLink="/dashboard">See your progress</a>
     </app-empty-state>
@@ -29,13 +29,20 @@
   } @else if (current(); as card) {
     <div class="mode-status">
       <p class="mode-count">Card {{ index() + 1 }} of {{ cards().length }}</p>
-      @if (card.box) {
-        <span class="badge box"
-          ><span class="dot" [class]="'dot box-' + card.box"></span>Box {{ card.box }}</span
-        >
-      } @else {
-        <span class="badge box"><app-icon name="sparkle" [size]="14" />New card</span>
-      }
+      <span class="status-end">
+        @if (card.box) {
+          <span class="badge box"
+            ><span class="dot" [class]="'dot box-' + card.box"></span>Box {{ card.box }}</span
+          >
+        } @else {
+          <span class="badge box"><app-icon name="sparkle" [size]="14" />New card</span>
+        }
+        <app-star-button
+          [cardId]="card.id"
+          [starred]="!!card.starred"
+          (starredChange)="setStarred(card, $event)"
+        />
+      </span>
     </div>
     <div
       class="mode-progress"

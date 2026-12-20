@@ -1,5 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
@@ -14,6 +22,7 @@ import { Icon } from '../../shared/icon';
 import { Loading } from '../../shared/loading';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 import { ReviewSummary } from './review-summary';
+import { StarButton } from '../../shared/star-button';
 
 @Component({
   selector: 'app-review',
@@ -29,6 +38,7 @@ import { ReviewSummary } from './review-summary';
     Flashcard,
     Icon,
     ReviewSummary,
+    StarButton,
   ],
   templateUrl: './review.html',
   styleUrl: './review.css',
@@ -39,6 +49,8 @@ export class Review implements OnInit {
 
   /** Bound from the `:id` route parameter. */
   readonly id = input.required<string>();
+  /** `?starred=1`: review only the due cards the user starred. */
+  readonly starred = input(false, { transform: booleanAttribute });
 
   protected readonly cards = signal<ReviewCard[]>([]);
   protected readonly index = signal(0);
@@ -76,7 +88,7 @@ export class Review implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getReview(Number(this.id())).subscribe({
+    this.api.getReview(Number(this.id()), this.starred()).subscribe({
       next: (session) => {
         this.cards.set(session.cards);
         this.index.set(0);
@@ -91,6 +103,10 @@ export class Review implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  protected setStarred(card: ReviewCard, starred: boolean): void {
+    this.cards.update((cards) => cards.map((c) => (c.id === card.id ? { ...c, starred } : c)));
   }
 
   protected reveal(): void {

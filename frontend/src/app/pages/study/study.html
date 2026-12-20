@@ -15,6 +15,11 @@
     <div class="mode-status">
       <p class="mode-count">Card {{ index() + 1 }} of {{ cards().length }}</p>
       <div class="order">
+        <app-star-button
+          [cardId]="card.id"
+          [starred]="!!card.starred"
+          (starredChange)="setStarred(card, $event)"
+        />
         @if (shuffled()) {
           <button type="button" class="link" (click)="reshuffle()">Reshuffle</button>
         }

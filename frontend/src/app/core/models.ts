@@ -57,6 +57,8 @@ export interface Card {
   answer: string;
   /** Optional hint shown on request while studying; empty when not set. */
   hint: string;
+  /** The user starred the card (stars are personal). */
+  starred?: boolean;
 }
 
 export interface GenerateResult {

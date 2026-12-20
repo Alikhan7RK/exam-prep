@@ -1,5 +1,5 @@
 import { PercentPipe } from '@angular/common';
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
@@ -13,6 +13,7 @@ import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
+import { StarButton } from '../../shared/star-button';
 import { parseTags, tagsProblem } from '../../shared/tags';
 import { Loading } from '../../shared/loading';
 
@@ -27,6 +28,7 @@ import { Loading } from '../../shared/loading';
     ErrorMessage,
     EmptyState,
     Icon,
+    StarButton,
   ],
   templateUrl: './deck-detail.html',
   styleUrl: './deck-detail.css',
@@ -49,6 +51,8 @@ export class DeckDetail {
     }
   });
   protected readonly cards = signal<Card[]>([]);
+  /** How many of the deck's cards the user starred. */
+  protected readonly starredCount = computed(() => this.cards().filter((c) => c.starred).length);
   protected readonly error = signal('');
   protected readonly loading = signal(true);
   protected readonly deleting = signal(false);
@@ -245,6 +249,10 @@ export class DeckDetail {
         this.savingTags.set(false);
       },
     });
+  }
+
+  protected setStarred(card: Card, starred: boolean): void {
+    this.cards.update((cards) => cards.map((c) => (c.id === card.id ? { ...c, starred } : c)));
   }
 
   protected startEdit(card: Card): void {

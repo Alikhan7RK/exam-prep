@@ -11,6 +11,7 @@ import { Loading } from '../../shared/loading';
 import { Flashcard } from '../../shared/flashcard';
 import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
+import { StarButton } from '../../shared/star-button';
 import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 
 const SHUFFLE_KEY = 'exam-prep.study-shuffle';
@@ -27,6 +28,7 @@ const SHUFFLE_KEY = 'exam-prep.study-shuffle';
     EmptyState,
     Flashcard,
     Icon,
+    StarButton,
   ],
   templateUrl: './study.html',
   styleUrl: './study.css',
@@ -96,6 +98,12 @@ export class Study implements OnInit {
     this.shuffled.set(on);
     localStorage.setItem(SHUFFLE_KEY, on ? '1' : '0');
     this.applyOrder();
+  }
+
+  protected setStarred(card: Card, starred: boolean): void {
+    const mark = (cards: Card[]) => cards.map((c) => (c.id === card.id ? { ...c, starred } : c));
+    this.deckCards.update(mark);
+    this.cards.update(mark);
   }
 
   /** Deal the cards again in a new random order. */

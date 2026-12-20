@@ -80,6 +80,21 @@ describe('DeckDetail', () => {
     expect(text()).not.toContain('Review 0');
   });
 
+  it('offers a starred-only review when cards are starred', async () => {
+    api.getDeckCards.mockReturnValueOnce(of([{ ...cards[0], starred: true }, cards[1]]));
+    await render(2);
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      'a.starred-review',
+    );
+    expect(link?.textContent).toContain('Review starred only (1)');
+    expect(link?.getAttribute('href')).toBe('/decks/7/review?starred=1');
+  });
+
+  it('has no starred-only review without starred cards', async () => {
+    await render(2);
+    expect((fixture.nativeElement as HTMLElement).querySelector('a.starred-review')).toBeNull();
+  });
+
   describe('counts after changing cards', () => {
     const el = () => fixture.nativeElement as HTMLElement;
 

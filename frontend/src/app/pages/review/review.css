@@ -21,6 +21,12 @@
   background: var(--primary);
 }
 
+.status-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .stage {
   position: relative;
 }

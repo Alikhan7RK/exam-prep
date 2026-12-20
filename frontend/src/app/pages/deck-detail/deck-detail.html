@@ -78,6 +78,16 @@
           Take quiz
         </a>
       </div>
+      @if (starredCount(); as starred) {
+        <a
+          class="starred-review"
+          [routerLink]="['/decks', deck.id, 'review']"
+          [queryParams]="{ starred: 1 }"
+        >
+          <app-icon name="star" [size]="16" [filled]="true" />
+          Review starred only ({{ starred }})
+        </a>
+      }
     </section>
 
     @if (accuracy(); as acc) {
@@ -264,6 +274,11 @@
             }
           </div>
           <div class="card-actions">
+            <app-star-button
+              [cardId]="card.id"
+              [starred]="!!card.starred"
+              (starredChange)="setStarred(card, $event)"
+            />
             <button
               type="button"
               class="icon-button"

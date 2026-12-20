@@ -101,6 +101,19 @@
   box-shadow: var(--shadow-2);
 }
 
+.starred-review {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.starred-review app-icon {
+  color: var(--due);
+}
+
 .panel-label {
   margin: 0 0 var(--space-3);
   color: var(--muted);
