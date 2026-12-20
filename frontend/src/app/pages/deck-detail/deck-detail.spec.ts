@@ -36,6 +36,8 @@ describe('DeckDetail', () => {
     getReview: vi.fn(),
     updateDeck: vi.fn(),
     regenerateShareLink: vi.fn(),
+    updateCard: vi.fn(),
+    deleteCard: vi.fn(),
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -49,6 +51,7 @@ describe('DeckDetail', () => {
 
   beforeEach(() => {
     api.getReview.mockReset();
+    api.getDeck.mockReset();
     TestBed.configureTestingModule({
       imports: [DeckDetail],
       providers: [provideRouter([]), { provide: ApiService, useValue: api }],
@@ -75,6 +78,36 @@ describe('DeckDetail', () => {
     expect(text()).toContain('Nothing due today');
     expect(text()).toContain('Check for due cards');
     expect(text()).not.toContain('Review 0');
+  });
+
+  describe('counts after changing cards', () => {
+    const el = () => fixture.nativeElement as HTMLElement;
+
+    it('refreshes the due count after a card is deleted', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      api.deleteCard.mockReturnValue(of(undefined));
+      await render(3);
+      api.getDeck.mockReturnValue(of({ ...deck(2), card_count: 2 }));
+      el().querySelector<HTMLButtonElement>('button[aria-label="Delete card"]')!.click();
+      await fixture.whenStable();
+      expect(api.deleteCard).toHaveBeenCalledWith(1);
+      expect(api.getDeck).toHaveBeenCalledTimes(2);
+      expect(text()).toContain('Review 2 due cards');
+      expect(text()).toContain('2 cards');
+    });
+
+    it('refreshes the counts after a card is edited', async () => {
+      api.updateCard.mockReturnValue(of({ ...cards[0], answer: 'New answer' }));
+      await render(3);
+      api.getDeck.mockReturnValue(of(deck(1)));
+      el().querySelector<HTMLButtonElement>('button[aria-label="Edit card"]')!.click();
+      await fixture.whenStable();
+      el().querySelector<HTMLFormElement>('form.edit-form')!.requestSubmit();
+      await fixture.whenStable();
+      expect(api.updateCard).toHaveBeenCalled();
+      expect(api.getDeck).toHaveBeenCalledTimes(2);
+      expect(text()).toContain('Review 1 due card');
+    });
   });
 
   describe('sharing', () => {

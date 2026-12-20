@@ -276,6 +276,7 @@ export class DeckDetail {
         this.cards.update((cards) => cards.map((c) => (c.id === updated.id ? updated : c)));
         this.saving.set(false);
         this.editingId.set(null);
+        this.refreshCounts(card.deck);
       },
       error: (err) => {
         this.saving.set(false);
@@ -289,8 +290,20 @@ export class DeckDetail {
       return;
     }
     this.api.deleteCard(card.id).subscribe({
-      next: () => this.cards.update((cards) => cards.filter((c) => c.id !== card.id)),
+      next: () => {
+        this.cards.update((cards) => cards.filter((c) => c.id !== card.id));
+        this.refreshCounts(card.deck);
+      },
       error: (err) => this.cardError.set(httpErrorMessage(err, 'Could not delete the card.')),
+    });
+  }
+
+  /** Reload the deck so its due and card counts match the cards after a change. */
+  private refreshCounts(deckId: number): void {
+    this.api.getDeck(deckId).subscribe({
+      next: (deck) => this.deck.set(deck),
+      // The counts stay as they were; the next page load corrects them.
+      error: () => undefined,
     });
   }
 
