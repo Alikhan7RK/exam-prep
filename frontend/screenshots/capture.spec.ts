@@ -75,6 +75,10 @@ for (const { theme, finish } of RUNS) {
 
     await openDeck(page, 'Networking basics');
     await expect(page.getByRole('link', { name: /^Review \d+ due cards?$/ })).toBeVisible();
+    // Share the deck, so the page shows the share link (the dark run finds it shared already).
+    const share = page.getByRole('switch', { name: 'Share' });
+    if (!(await share.isChecked())) await share.click();
+    const shareLink = await page.getByLabel('Share link').inputValue();
     await save(page, 'deck', theme);
 
     await page.getByRole('link', { name: REVIEW_LINK }).click();
@@ -119,5 +123,11 @@ for (const { theme, finish } of RUNS) {
     await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
     await expect(page.getByLabel('Cards per day')).not.toHaveValue('');
     await save(page, 'settings', theme);
+
+    // The shared deck as a classmate sees it, logged out.
+    await page.getByRole('button', { name: 'Log out' }).click();
+    await page.goto(shareLink);
+    await expect(page.getByRole('link', { name: 'Log in to copy' })).toBeVisible();
+    await save(page, 'shared-deck', theme);
   });
 }

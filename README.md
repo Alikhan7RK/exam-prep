@@ -20,6 +20,8 @@ multiple-choice quizzes.
 | ![A deck page led by a large Review 4 due cards button, with accuracy beside it and the export, duplicate and delete actions grouped below](docs/screenshots/deck-light.png) | ![Reviewing a card: the progress bar, the flipped index card with the answer and the I didn't / I knew it buttons](docs/screenshots/review-light.png) |
 | **End of a review** | **Dashboard** |
 | ![The review summary with cards reviewed, percent correct and the day streak](docs/screenshots/review-summary-light.png) | ![The dashboard with stat tiles, the daily goal, the streak, a month-calendar heatmap and cards per Leitner box](docs/screenshots/dashboard-light.png) |
+| **Shared deck (logged out)** | **New deck** |
+| ![A shared deck as a classmate sees it: the cards read-only and a Log in to copy button](docs/screenshots/shared-deck-light.png) | ![The new deck form with the line formats, including fill-in-the-blank, explained under the notes](docs/screenshots/new-deck-light.png) |
 | **Dark mode: review** | **Dark mode: dashboard** |
 | ![Reviewing a card in dark mode](docs/screenshots/review-dark.png) | ![The dashboard in dark mode](docs/screenshots/dashboard-dark.png) |
 
@@ -29,7 +31,7 @@ multiple-choice quizzes.
 </p>
 
 Every page is captured in light and dark mode in [`docs/screenshots/`](docs/screenshots/)
-(study, quiz, new deck, settings, login and the 404 page as well). The visual
+(study, quiz, settings, login and the 404 page as well). The visual
 direction, fonts, colours and motion are described in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 The screenshots show the `seed_demo` sample data. To retake them, run
@@ -50,6 +52,11 @@ shots, to `docs/screenshots/`.
   server, so it finds any deck by its title, description or tags, loaded or not.
   Each deck shows its card count and how many cards are due today, both taken from
   the list response.
+- **Share decks with classmates**: turn on **Share** on the deck page and copy the
+  link (`/share/<random code>`). Anyone with it sees the deck and its cards
+  read-only, without an account. **Copy to my decks** asks visitors to log in (or
+  register) and brings them back; the copy is a private deck of their own, without
+  anyone's review progress. Turning sharing off makes the link stop working.
 - **Tags**: tag decks (e.g. `biology, midterm`) when creating them or on the deck
   page, and click a tag to list only the decks with that tag
 - **Generate from notes**: paste notes, or upload a file, and get one card per line:
@@ -58,6 +65,11 @@ shots, to `docs/screenshots/`.
   - `Term - definition` (also `–` and `—`)
   - `Term: definition`
   - `Q: question` followed by `A: answer`
+  - Fill in the blank: `The {{mitochondria}} is the powerhouse of the cell` becomes
+    the question "The ____ is the powerhouse of the cell" with the answer
+    "mitochondria". Several blanks on a line make one card whose answers are joined
+    by ", ". Review, study and quiz draw the blank as a highlighted line, and the
+    back of the card shows the sentence with the hidden word filled in.
   - List markers (`-`, `*`, `•`, `1.`) and Markdown bold (`**`, `__`) are stripped;
     other lines are ignored
 - **Edit cards**: fix or delete any card on the deck page. A question can be up to
@@ -99,6 +111,13 @@ shots, to `docs/screenshots/`.
   cards in their own layout while the data loads. If the first API call takes longer
   than 5 seconds, a note says "Waking up the server, this can take up to a minute on
   the free plan" until the server answers.
+- **Install on your phone**: the app is a PWA with a web app manifest, icons and an
+  Angular service worker, so it can be added to the home screen and opens without
+  the browser bar. Browsers that offer installing (Chrome, Edge, Android) get an
+  **Install app** button in the navbar; it doesn't appear anywhere else. On iPhone,
+  use Safari's **Share → Add to Home Screen**. The service worker caches only the
+  app's own static files (HTML, JS, CSS, fonts, icons), never API responses, and
+  runs only in production builds.
 - **Dark mode**: toggle in the navbar (follows your system setting until you choose)
 - **API docs**: OpenAPI schema and Swagger UI at `/api/docs/`
 - **Django admin** for editing decks, cards and review progress
@@ -215,8 +234,9 @@ any, but you can put them in `backend/.env` (git-ignored): copy
 | `DATABASE_URL`           | *(empty: SQLite)*          | e.g. `postgres://user:pass@host:5432/db`    |
 | `DJANGO_DB_NAME`         | `backend/db.sqlite3`       | Path of the SQLite database                 |
 | `DJANGO_LOG_LEVEL`, `DJANGO_LOG_FORMAT` | `INFO`, plain (JSON with DEBUG off) | Console logging |
-| `DJANGO_AUTH_THROTTLE`   | `1`                        | `0` turns off auth rate limits              |
+| `DJANGO_AUTH_THROTTLE`   | `1`                        | `0` turns off the rate limits               |
 | `AUTH_LOGIN_RATE` etc.   | see `.env.example`         | Auth rate limits per IP                     |
+| `SHARED_DECK_RATE`       | `60/minute`                | Rate limit per IP for `/api/shared/`        |
 
 With `DJANGO_DEBUG=0` the app also redirects HTTP to HTTPS (behind a proxy that
 sets `X-Forwarded-Proto`), marks cookies secure and sends HSTS. Check a
@@ -243,6 +263,11 @@ the API's URL when building, for example
 `API_URL=https://exam-prep-api.onrender.com/api npm run build`. Without it the
 build also uses `http://localhost:8000/api`. `SITE_URL` (or Vercel's production
 URL) makes the Open Graph image URL absolute for link previews.
+
+The service worker is on only in production builds (`npm run build`), so
+`ng serve` always serves fresh files. `nginx.conf` and `vercel.json` send
+`ngsw-worker.js` and `ngsw.json` with `Cache-Control: no-cache`, so installed apps
+pick up a new deploy.
 
 `npm run screenshots` retakes the README screenshots with the `seed_demo` data.
 
@@ -288,8 +313,9 @@ access token once before logging you out. Deck pages are protected by a route
 guard that sends you to `/login`.
 
 Login (10/minute), register (20/hour), refresh (30/minute) and password change
-(10/minute, `AUTH_PASSWORD_RATE`) are rate-limited per IP. Over the limit, the API answers `429 Too Many Requests` with a
-`Retry-After` header.
+(10/minute, `AUTH_PASSWORD_RATE`) are rate-limited per IP, and so are the public
+shared-deck endpoints (60/minute, `SHARED_DECK_RATE`). Over the limit, the API
+answers `429 Too Many Requests` with a `Retry-After` header.
 
 ```bash
 curl -X POST localhost:8000/api/auth/register/ -H "Content-Type: application/json" \
@@ -353,7 +379,7 @@ title, so importing a CSV uses the file name unless you send `title`.
 | POST                    | `/api/auth/password/`        | ✓    | `current_password`, `new_password`: change your password (`204`) |
 | GET                     | `/api/docs/`                 | –    | Swagger UI (OpenAPI schema at `/api/schema/`)                   |
 | GET, POST               | `/api/decks/`                | ✓    | List your decks, 20 per page (`?page=`, `?page_size=` up to 100, `?tag=`, `?search=`) / create one (`title`, `description`, `tags`) |
-| GET, PUT, PATCH, DELETE | `/api/decks/<id>/`           | ✓    | Read, update or delete one of your decks                        |
+| GET, PUT, PATCH, DELETE | `/api/decks/<id>/`           | ✓    | Read, update or delete one of your decks (`{"is_public": true}` shares it) |
 | GET                     | `/api/decks/<id>/cards/`     | ✓    | List the cards in a deck                                        |
 | POST                    | `/api/decks/<id>/duplicate/` | ✓    | Copy a deck with its tags and cards (not review progress)       |
 | POST                    | `/api/decks/<id>/generate/`  | ✓    | JSON `{"notes": "..."}` or multipart `file` (.txt/.md/.pdf): create cards |
@@ -361,6 +387,8 @@ title, so importing a CSV uses the file name unless you send `title`.
 | POST                    | `/api/decks/import/`         | ✓    | Multipart `file` (.json/.csv export, optional `title`) or a JSON body: new deck |
 | GET                     | `/api/decks/<id>/quiz/?n=10` | ✓    | `n` random cards as multiple-choice questions (1–50)            |
 | GET                     | `/api/decks/<id>/review/`    | ✓    | Cards due for review today, with their current box              |
+| GET                     | `/api/shared/<slug>/`        | –    | A shared deck and its cards (`404` if it isn't shared)          |
+| POST                    | `/api/shared/<slug>/copy/`   | ✓    | Copy a shared deck and its cards into your decks (no progress)  |
 | GET, POST               | `/api/cards/`                | ✓    | List your cards / create one (`deck`, `question`, `answer`, optional `hint`) |
 | GET, PUT, PATCH, DELETE | `/api/cards/<id>/`           | ✓    | Read, edit or delete a card (it can't be moved to another deck) |
 | POST                    | `/api/cards/<id>/answer/`    | ✓    | Body `{"correct": true \| false}`: record a review answer     |
@@ -382,7 +410,18 @@ with `assertNumQueries`):
 
 ```json
 { "id": 1, "title": "Biology", "description": "", "tags": ["biology"], "owner": "alice",
-  "created_at": "2026-12-19T10:00:00Z", "card_count": 12, "due_count": 5 }
+  "created_at": "2026-12-19T10:00:00Z", "card_count": 12, "due_count": 5,
+  "is_public": false, "share_slug": "Xox3Oq1Gi4pQ" }
+```
+
+`is_public` turns the share link on or off. `share_slug` is 12 random URL-safe
+characters (72 bits), made when the deck is created; it can't be chosen or changed.
+`GET /api/shared/<slug>/` needs no token and returns only what the share page shows:
+
+```json
+{ "slug": "Xox3Oq1Gi4pQ", "title": "Biology", "description": "", "tags": ["biology"],
+  "owner": "alice", "created_at": "2026-12-19T10:00:00Z", "card_count": 12,
+  "cards": [{ "question": "Cell", "answer": "unit of life", "hint": "" }, ...] }
 ```
 
 Limits: deck titles 200 characters, descriptions 1000, at most 10 tags of 30

@@ -5,6 +5,23 @@ All notable changes to exam-prep, grouped by date. Entries are summarized from t
 ## 2026-12-20
 
 ### Added
+- Deck sharing. Decks have `is_public` and a random 12-character `share_slug` (the
+  migration gives existing decks one). The deck page has a **Share** switch with the link
+  and a copy button.
+- `GET /api/shared/<slug>/`: a shared deck and its cards without logging in (`404` when
+  it isn't shared), and `POST /api/shared/<slug>/copy/`: copy it, with its tags and cards
+  but no review progress, into your own decks. Both are rate-limited per IP
+  (`SHARED_DECK_RATE`, 60/minute).
+- Public page `/share/<slug>` showing the deck read-only, with **Copy to my decks**. Logged-out
+  visitors are asked to log in or register and come back to the page afterwards
+  (`?returnUrl=` now works for register too, and only accepts paths inside the app).
+- Fill-in-the-blank cards: a notes line like `The {{mitochondria}} is the powerhouse of the
+  cell` becomes "The ____ is …" with the answer "mitochondria". Review, study, quiz, the
+  deck page and the share page draw the blank, and the back of the card shows the sentence
+  with the word filled in. The notes help text and example explain the format.
+- Installable PWA: web app manifest, icons (including maskable ones) and the Angular
+  service worker, which caches only the app's static files and never API responses. An
+  **Install app** button appears in the navbar only when the browser offers installing.
 - `card_count` and `due_count` on every deck in `GET /api/decks/` and
   `GET /api/decks/<id>/`. `due_count` is the number of cards due today in the user's time
   zone. Both are `Count` annotations on the decks query, and a test with
@@ -16,6 +33,11 @@ All notable changes to exam-prep, grouped by date. Entries are summarized from t
   answers.
 
 ### Changed
+- The deck page reads the due count from the deck response and no longer calls
+  `/api/decks/<id>/review/`.
+- nginx and Vercel send the service worker files with `Cache-Control: no-cache`.
+- Screenshots: the deck page with the share panel, the new deck form and the new shared
+  deck page.
 - The decks list reads each deck's due count from the list response and no longer sends
   one `/api/decks/<id>/review/` request per deck.
 - `card_count` is counted in the decks query instead of one `COUNT` query per deck.
