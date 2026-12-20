@@ -63,9 +63,9 @@ class DeckSerializer(serializers.ModelSerializer):
         model = Deck
         fields = [
             'id', 'title', 'description', 'tags', 'owner', 'created_at',
-            'card_count', 'due_count',
+            'card_count', 'due_count', 'is_public', 'share_slug',
         ]
-        read_only_fields = ['created_at']
+        read_only_fields = ['created_at', 'share_slug']
         extra_kwargs = {'description': {'max_length': Deck.MAX_DESCRIPTION_LENGTH}}
 
     def validate_title(self, title):

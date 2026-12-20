@@ -1,3 +1,5 @@
+import secrets
+
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -24,6 +26,13 @@ class Tag(models.Model):
         return self.name
 
 
+SHARE_SLUG_BYTES = 9  # 12 URL-safe characters, 72 random bits: links can't be guessed
+
+
+def new_share_slug():
+    return secrets.token_urlsafe(SHARE_SLUG_BYTES)
+
+
 class Deck(models.Model):
     MAX_DESCRIPTION_LENGTH = 1000
 
@@ -34,6 +43,13 @@ class Deck(models.Model):
     description = models.TextField(blank=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name='decks')
     created_at = models.DateTimeField(auto_now_add=True)
+    is_public = models.BooleanField(
+        default=False, help_text='Anyone with the share link can view and copy the deck.'
+    )
+    share_slug = models.CharField(
+        max_length=16, unique=True, default=new_share_slug, editable=False,
+        help_text='Random part of the deck\'s share link, /share/<slug>.',
+    )
 
     class Meta:
         ordering = ['-created_at', '-id']
