@@ -95,6 +95,12 @@ class CardProgress(models.Model):
     correct_count = models.PositiveIntegerField(default=0)
     wrong_count = models.PositiveIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
+    # The last answer, so it can be undone: was it right, on which study day, and the
+    # box and date before it (no box: the answer was the card's first).
+    last_correct = models.BooleanField(null=True, blank=True)
+    last_answered_on = models.DateField(null=True, blank=True)
+    box_before = models.PositiveSmallIntegerField(null=True, blank=True)
+    next_review_before = models.DateField(null=True, blank=True)
 
     class Meta:
         verbose_name_plural = 'card progress'

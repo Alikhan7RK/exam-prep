@@ -11,7 +11,14 @@ from rest_framework.views import APIView
 from accounts.models import Profile
 from accounts.throttling import AuthRateThrottle
 
-from .leitner import due_cards, progress_by_card, record_answer, with_card_counts, with_starred
+from .leitner import (
+    due_cards,
+    progress_by_card,
+    record_answer,
+    undo_answer,
+    with_card_counts,
+    with_starred,
+)
 from .models import Card, CardProgress, Deck, StarredCard, new_share_slug
 from .pagination import DeckPagination
 from .parser import parse_notes, read_notes_file
@@ -31,6 +38,7 @@ from .schema import (
     shared_deck_schema,
     star_schema,
     stats_schema,
+    undo_schema,
 )
 from .serializers import (
     AnswerSerializer,
@@ -279,6 +287,22 @@ class CardViewSet(viewsets.ModelViewSet):
         )
         return Response(CardProgressSerializer(progress).data)
 
+
+    @undo_schema
+    @action(detail=True, methods=['post'])
+    def undo(self, request, pk=None):
+        """Take back the last review answer on this card."""
+        card = self.get_object()
+        try:
+            progress = undo_answer(request.user, card)
+        except CardProgress.DoesNotExist:
+            return Response(
+                {'detail': 'There is no answer on this card to undo.'},
+                status=status.HTTP_409_CONFLICT,
+            )
+        if progress is None:  # it was the card's first answer: the card is new again
+            return Response({'card': card.pk, 'box': None, 'next_review': None})
+        return Response(CardProgressSerializer(progress).data)
 
     @star_schema
     @action(detail=True, methods=['post'])

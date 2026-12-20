@@ -200,6 +200,18 @@ answer_schema = extend_schema(
     responses={200: CardProgressSerializer, 400: BAD_REQUEST},
 )
 
+undo_schema = extend_schema(
+    summary='Undo the last review answer on a card',
+    description='Puts the card back in the box and on the date it had before the answer, '
+    "and takes the answer out of today's study count. A card answered for the first time "
+    'becomes new again (box and next_review null). Only the last answer can be undone.',
+    request=None,
+    responses={
+        200: CardProgressSerializer,
+        409: OpenApiResponse(description='No answer on this card to undo.'),
+    },
+)
+
 star_schema = extend_schema(
     summary='Star or unstar a card',
     description='Send {"starred": true} or {"starred": false}, or an empty body to toggle. '

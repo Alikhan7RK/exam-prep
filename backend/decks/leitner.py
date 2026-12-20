@@ -23,9 +23,13 @@ def next_box(box, correct):
 def record_answer(user, card, correct, today=None):
     """Update (or start) the user's progress on ``card`` and return it."""
     today = today or timezone.localdate()
-    progress, _ = CardProgress.objects.get_or_create(
+    progress, created = CardProgress.objects.get_or_create(
         user=user, card=card, defaults={'next_review': today}
     )
+    progress.last_correct = correct
+    progress.last_answered_on = today
+    progress.box_before = None if created else progress.box
+    progress.next_review_before = None if created else progress.next_review
     # A brand-new card counts as sitting in box 1 before this first answer.
     progress.box = next_box(progress.box, correct)
     progress.next_review = today + timedelta(days=REVIEW_INTERVAL_DAYS[progress.box])
@@ -35,6 +39,34 @@ def record_answer(user, card, correct, today=None):
         progress.wrong_count += 1
     progress.save()
     record_study(user, correct, today)
+    return progress
+
+
+def undo_answer(user, card):
+    """Take back the user's last answer on ``card``.
+
+    Returns the restored progress, None when the answer was the card's first (it is new
+    again), or raises CardProgress.DoesNotExist when there is no answer to take back.
+    """
+    progress = CardProgress.objects.get(user=user, card=card, last_correct__isnull=False)
+    StudySession.objects.filter(
+        user=user, date=progress.last_answered_on, cards_reviewed__gt=0
+    ).update(
+        cards_reviewed=F('cards_reviewed') - 1,
+        correct=F('correct') - (1 if progress.last_correct else 0),
+    )
+    if progress.box_before is None:
+        progress.delete()
+        return None
+    if progress.last_correct:
+        progress.correct_count = max(progress.correct_count - 1, 0)
+    else:
+        progress.wrong_count = max(progress.wrong_count - 1, 0)
+    progress.box = progress.box_before
+    progress.next_review = progress.next_review_before
+    progress.last_correct = progress.last_answered_on = None
+    progress.box_before = progress.next_review_before = None
+    progress.save()
     return progress
 
 
