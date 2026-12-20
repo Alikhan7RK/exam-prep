@@ -123,7 +123,8 @@ class DeckViewSet(viewsets.ModelViewSet):
             return Response(
                 {'notes': [
                     'No cards found. Use lines like "Term - definition", '
-                    '"Term: definition" or "Q: ..." followed by "A: ...".'
+                    '"Term: definition", "Q: ..." followed by "A: ..." or '
+                    '"The {{hidden word}} in a sentence".'
                 ]},
                 status=status.HTTP_400_BAD_REQUEST,
             )

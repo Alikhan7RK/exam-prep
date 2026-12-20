@@ -1,5 +1,8 @@
+from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase
+from rest_framework.test import APITestCase
 
+from decks.models import Deck
 from decks.parser import parse_notes
 
 
@@ -76,3 +79,77 @@ class ParseNotesTests(SimpleTestCase):
     def test_empty_input(self):
         self.assertEqual(parse_notes(''), [])
         self.assertEqual(parse_notes(None), [])
+
+
+class FillInTheBlankTests(SimpleTestCase):
+    def test_hidden_word_becomes_the_answer(self):
+        self.assertEqual(
+            parse_notes('The {{mitochondria}} is the powerhouse of the cell'),
+            [('The ____ is the powerhouse of the cell', 'mitochondria')],
+        )
+
+    def test_hidden_phrase_and_spaces_inside_the_braces(self):
+        self.assertEqual(
+            parse_notes('Water boils at {{ 100 degrees Celsius }} at sea level.'),
+            [('Water boils at ____ at sea level.', '100 degrees Celsius')],
+        )
+
+    def test_several_blanks_give_one_card_with_the_answers_in_order(self):
+        self.assertEqual(
+            parse_notes('{{Paris}} is the capital of {{France}}'),
+            [('____ is the capital of ____', 'Paris, France')],
+        )
+
+    def test_blank_wins_over_dash_and_colon(self):
+        self.assertEqual(
+            parse_notes(
+                'Osmosis - movement of {{water}} across a membrane\nNote: {{ATP}} is energy'
+            ),
+            [
+                ('Osmosis - movement of ____ across a membrane', 'water'),
+                ('Note: ____ is energy', 'ATP'),
+            ],
+        )
+
+    def test_list_markers_and_bold_are_stripped_first(self):
+        self.assertEqual(
+            parse_notes('- The **{{nucleus}}** holds the DNA\n2. {{Ribosomes}} make proteins'),
+            [('The ____ holds the DNA', 'nucleus'), ('____ make proteins', 'Ribosomes')],
+        )
+
+    def test_mixes_with_the_other_formats(self):
+        notes = 'Cell - unit of life\nThe {{heart}} pumps blood\nQ: Unit of force?\nA: Newton'
+        self.assertEqual(
+            parse_notes(notes),
+            [
+                ('Cell', 'unit of life'),
+                ('The ____ pumps blood', 'heart'),
+                ('Unit of force?', 'Newton'),
+            ],
+        )
+
+    def test_empty_or_whole_line_blanks_are_not_cards(self):
+        self.assertEqual(parse_notes('The {{ }} is empty'), [])
+        self.assertEqual(parse_notes('{{everything}}'), [])
+
+    def test_single_braces_are_ordinary_text(self):
+        self.assertEqual(parse_notes('Set {1, 2} has two items'), [])
+        self.assertEqual(parse_notes('Set - {1, 2}'), [('Set', '{1, 2}')])
+
+
+class FillInTheBlankGenerateTests(APITestCase):
+    def test_generate_creates_a_fill_in_the_blank_card(self):
+        user = get_user_model().objects.create_user('alice')
+        self.client.force_authenticate(user)
+        deck = Deck.objects.create(owner=user, title='Biology')
+        response = self.client.post(
+            f'/api/decks/{deck.pk}/generate/',
+            {'notes': 'The {{mitochondria}} is the powerhouse of the cell'},
+            format='json',
+        )
+        self.assertEqual(response.status_code, 201)
+        card = deck.cards.get()
+        self.assertEqual(
+            (card.question, card.answer),
+            ('The ____ is the powerhouse of the cell', 'mitochondria'),
+        )

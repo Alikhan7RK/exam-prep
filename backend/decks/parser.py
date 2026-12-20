@@ -8,6 +8,10 @@ Supported line formats (one card per line, blank lines are ignored):
     Term: definition
     Q: question                followed by
     A: answer                  on a later line
+    The {{mitochondria}} is the powerhouse of the cell
+                               (fill in the blank: the question shows "____" where
+                               the braces were, the answer is the hidden word; with
+                               several blanks the answers are joined by ", ")
 
 Leading list markers such as "-", "*", "•" or "1." and Markdown bold
 markers ("**", "__") are stripped. When a line
@@ -21,6 +25,8 @@ MARKDOWN_EMPHASIS_RE = re.compile(r'\*\*|__')
 QUESTION_RE = re.compile(r'^q(?:uestion)?\s*:\s*(.+)$', re.IGNORECASE)
 ANSWER_RE = re.compile(r'^a(?:nswer)?\s*:\s*(.+)$', re.IGNORECASE)
 SEPARATOR_RE = re.compile(r'\s+[-–—]\s+|:(?!//)')
+CLOZE_RE = re.compile(r'\{\{\s*([^{}]*?)\s*\}\}')
+BLANK = '____'
 
 MAX_TERM_LENGTH = 120
 TEXT_FILE_EXTENSIONS = {'.txt', '.md'}
@@ -48,6 +54,17 @@ def _split_term(line):
     return term, definition
 
 
+def _cloze(line):
+    """Turn "The {{mitochondria}} is ..." into ("The ____ is ...", "mitochondria"), or None."""
+    hidden = CLOZE_RE.findall(line)
+    if not hidden or not all(hidden):
+        return None  # no blanks, or an empty "{{ }}"
+    question = CLOZE_RE.sub(BLANK, line).strip()
+    if question == BLANK:
+        return None  # the whole line is hidden: nothing left to ask
+    return question, ', '.join(hidden)
+
+
 def parse_notes(text):
     """Return a list of (question, answer) tuples parsed from ``text``."""
     cards = []
@@ -70,7 +87,8 @@ def parse_notes(text):
                 pending_question = None
             continue
 
-        pair = _split_term(line)
+        # A line with {{blanks}} is a fill-in-the-blank card, even if it has a dash or colon.
+        pair = _cloze(line) or _split_term(line)
         if pair:
             cards.append(pair)
 
