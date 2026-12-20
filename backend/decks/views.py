@@ -4,7 +4,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -26,6 +26,7 @@ from .schema import (
     import_schema,
     quiz_schema,
     review_schema,
+    shared_copy_schema,
     shared_deck_schema,
     stats_schema,
 )
@@ -36,6 +37,7 @@ from .serializers import (
     DeckSerializer,
     ReviewCardSerializer,
     SharedDeckSerializer,
+    set_deck_tags,
 )
 from .streaks import recent_activity, reviewed_on, study_streaks
 from .transfer import (
@@ -278,6 +280,30 @@ class SharedDeckView(APIView):
     @shared_deck_schema
     def get(self, request, slug):
         return Response(SharedDeckSerializer(shared_deck(slug)).data)
+
+
+class SharedDeckCopyView(APIView):
+    """Copy a shared deck, with its tags and cards, into the logged-in user's decks."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+    throttle_scope = 'shared'
+
+    @shared_copy_schema
+    def post(self, request, slug):
+        original = shared_deck(slug)
+        with transaction.atomic():
+            copy = Deck.objects.create(
+                owner=request.user, title=original.title, description=original.description
+            )
+            # Tags belong to a user, so the copy gets the same names as the copier's own tags.
+            set_deck_tags(copy, [tag.name for tag in original.tags.all()])
+            Card.objects.bulk_create(
+                Card(deck=copy, question=card.question, answer=card.answer, hint=card.hint)
+                for card in original.cards.all()
+            )
+        data = DeckSerializer(copy, context={'request': request}).data
+        return Response(data, status=status.HTTP_201_CREATED)
 
 
 MAX_SEARCH_TERMS = 10

@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from rest_framework.test import APITestCase
 
-from decks.models import Card, Deck, Tag, new_share_slug
+from decks.models import Card, CardProgress, Deck, Tag, new_share_slug
 
 User = get_user_model()
 SLUG = re.compile(r'^[A-Za-z0-9_-]{12}$')
@@ -145,3 +145,82 @@ class SharedDeckViewTests(APITestCase):
         self.assertEqual(self.client.get(self.url).status_code, 200)
         self.assertEqual(self.client.get(self.url).status_code, 200)
         self.assertEqual(self.client.get(self.url).status_code, 429)
+
+
+class SharedDeckCopyTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.owner = User.objects.create_user('alice')
+        self.deck = Deck.objects.create(
+            owner=self.owner, title='Biology', description='Lecture 3', is_public=True
+        )
+        self.deck.tags.add(Tag.objects.create(owner=self.owner, name='bio'))
+        self.cards = [
+            Card.objects.create(deck=self.deck, question='Cell', answer='unit', hint='small'),
+            Card.objects.create(deck=self.deck, question='DNA', answer='code'),
+        ]
+        CardProgress.objects.create(user=self.owner, card=self.cards[0], box=4)
+        self.bob = User.objects.create_user('bob')
+        self.url = f'/api/shared/{self.deck.share_slug}/copy/'
+
+    def copy(self):
+        return self.client.post(self.url)
+
+    def test_copy_needs_a_login(self):
+        self.assertEqual(self.copy().status_code, 401)
+        self.assertEqual(Deck.objects.count(), 1)
+
+    def test_copy_creates_a_private_deck_of_my_own_with_the_cards(self):
+        self.client.force_authenticate(self.bob)
+        response = self.copy()
+        self.assertEqual(response.status_code, 201)
+        body = response.json()
+        copy = Deck.objects.get(pk=body['id'])
+        self.assertEqual(copy.owner, self.bob)
+        self.assertEqual((copy.title, copy.description), ('Biology', 'Lecture 3'))
+        self.assertFalse(copy.is_public)
+        self.assertNotEqual(copy.share_slug, self.deck.share_slug)
+        self.assertEqual(
+            list(copy.cards.values_list('question', 'answer', 'hint')),
+            [('Cell', 'unit', 'small'), ('DNA', 'code', '')],
+        )
+        self.assertEqual(
+            (body['owner'], body['card_count'], body['due_count'], body['tags']),
+            ('bob', 2, 2, ['bio']),
+        )
+
+    def test_copy_has_no_review_progress(self):
+        self.client.force_authenticate(self.bob)
+        copy = Deck.objects.get(pk=self.copy().json()['id'])
+        self.assertFalse(CardProgress.objects.filter(card__deck=copy).exists())
+        self.assertEqual(CardProgress.objects.filter(user=self.bob).count(), 0)
+
+    def test_tags_are_the_copiers_own(self):
+        mine = Tag.objects.create(owner=self.bob, name='bio')
+        self.client.force_authenticate(self.bob)
+        copy = Deck.objects.get(pk=self.copy().json()['id'])
+        self.assertEqual(list(copy.tags.all()), [mine])
+        self.assertEqual(Tag.objects.filter(owner=self.bob).count(), 1)
+
+    def test_the_original_is_left_alone(self):
+        self.client.force_authenticate(self.bob)
+        self.copy()
+        self.assertEqual(self.deck.cards.count(), 2)
+        self.assertEqual(Deck.objects.filter(owner=self.owner).count(), 1)
+
+    def test_private_or_unknown_decks_cannot_be_copied(self):
+        self.client.force_authenticate(self.bob)
+        Deck.objects.filter(pk=self.deck.pk).update(is_public=False)
+        self.assertEqual(self.copy().status_code, 404)
+        self.assertEqual(self.client.post('/api/shared/unknown/copy/').status_code, 404)
+        self.assertFalse(Deck.objects.filter(owner=self.bob).exists())
+
+    def test_only_post_is_allowed(self):
+        self.client.force_authenticate(self.bob)
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_copied_deck_shows_up_in_my_list(self):
+        self.client.force_authenticate(self.bob)
+        self.copy()
+        listed = self.client.get('/api/decks/').json()['results']
+        self.assertEqual([(d['title'], d['card_count']) for d in listed], [('Biology', 2)])

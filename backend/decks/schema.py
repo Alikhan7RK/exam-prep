@@ -192,3 +192,11 @@ shared_deck_schema = extend_schema(
     auth=[],
     responses={200: SharedDeckSerializer, 404: NOT_SHARED},
 )
+
+shared_copy_schema = extend_schema(
+    summary='Copy a shared deck into your decks',
+    description='Creates a private deck of your own with the same title, description, tags '
+    'and cards. Review progress is not copied.',
+    request=None,
+    responses={201: DeckSerializer, 404: NOT_SHARED},
+)
