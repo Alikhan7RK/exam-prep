@@ -1,8 +1,10 @@
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from .export import user_export
 from .models import Profile
 from .serializers import (
     ChangePasswordSerializer,
@@ -41,6 +43,26 @@ class MeView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class ExportView(generics.GenericAPIView):
+    """Download everything stored about you: account, settings, decks, cards and progress."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        summary='Export all your data as JSON',
+        description='Your account, settings, decks with their cards, stars and review '
+        'progress, and your study history, as one JSON file.',
+        responses={200: OpenApiResponse(description='The export, as an attachment.')},
+    )
+    def get(self, request):
+        response = Response(user_export(request.user))
+        stamp = timezone.localdate().isoformat()
+        response['Content-Disposition'] = (
+            f'attachment; filename="exam-prep-{request.user.username}-{stamp}.json"'
+        )
+        return response
 
 
 class SettingsView(generics.RetrieveUpdateAPIView):
