@@ -96,6 +96,13 @@ export interface CardProgress {
   next_review: string;
 }
 
+/** Progress after an undone answer; box and next_review are null when the card is new again. */
+export interface UndoResult {
+  card: number;
+  box: number | null;
+  next_review: string | null;
+}
+
 export interface Stats {
   total_decks: number;
   total_cards: number;

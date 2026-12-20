@@ -13,10 +13,11 @@ import {
   ImportResult,
   NewDeck,
   Page,
-  SharedDeck,
   Quiz,
   ReviewSession,
+  SharedDeck,
   Stats,
+  UndoResult,
   UserSettings,
 } from './models';
 
@@ -117,6 +118,11 @@ export class ApiService {
   getReview(deckId: number, starredOnly = false): Observable<ReviewSession> {
     const params = starredOnly ? { starred: 'true' } : undefined;
     return this.http.get<ReviewSession>(`${API_URL}/decks/${deckId}/review/`, { params });
+  }
+
+  /** Take back the last answer on a card; box is null when the card is new again. */
+  undoAnswer(cardId: number): Observable<UndoResult> {
+    return this.http.post<UndoResult>(`${API_URL}/cards/${cardId}/undo/`, null);
   }
 
   starCard(cardId: number, starred: boolean): Observable<{ card: number; starred: boolean }> {

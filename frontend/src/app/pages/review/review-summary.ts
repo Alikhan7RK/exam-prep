@@ -16,8 +16,12 @@ export class ReviewSummary {
   readonly missed = input.required<number>();
   /** Current study streak; null while unknown. */
   readonly streak = input<number | null>(null);
+  /** The last answer can still be taken back. */
+  readonly canUndo = input(false);
   /** "Check for more" was pressed. */
   readonly again = output<void>();
+  /** "Undo last answer" was pressed. */
+  readonly undo = output<void>();
 
   protected readonly reviewed = computed(() => this.knew() + this.missed());
   protected readonly percentCorrect = computed(() => {

@@ -37,5 +37,8 @@
     <button type="button" (click)="again.emit()">Check for more</button>
     <a class="button secondary" [routerLink]="['/decks', deckId()]">Back to deck</a>
     <a class="button secondary" routerLink="/dashboard">See your progress</a>
+    @if (canUndo()) {
+      <button type="button" class="secondary" (click)="undo.emit()">Undo last answer</button>
+    }
   </div>
 </section>

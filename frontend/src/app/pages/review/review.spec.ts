@@ -27,6 +27,7 @@ describe('Review', () => {
       typeof vi.fn<(id: number, correct: boolean) => Observable<CardProgress>>
     >;
     getStats: ReturnType<typeof vi.fn<() => Observable<Stats>>>;
+    undoAnswer: ReturnType<typeof vi.fn>;
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -57,6 +58,7 @@ describe('Review', () => {
         of({ card: id, box: correct ? 2 : 1, next_review: '2026-12-20' }),
       ),
       getStats: vi.fn(() => of({ current_streak: 4 } as Stats)),
+      undoAnswer: vi.fn((id: number) => of({ card: id, box: null, next_review: null })),
     };
     TestBed.configureTestingModule({
       imports: [Review],
@@ -95,6 +97,52 @@ describe('Review', () => {
     await render(many);
     expect(text()).toContain('Card 1 of 10');
     localStorage.removeItem('exam-prep.review-size');
+  });
+
+  describe('undo', () => {
+    it('brings back the last card and takes its answer out of the count', async () => {
+      await render([card(1, 'France', 'Paris'), card(2, 'Italy', 'Rome')]);
+      expect(button(/Undo last answer/)).toBeUndefined();
+      button(/Show answer/)!.click();
+      await fixture.whenStable();
+      button(/I knew it/)!.click();
+      await fixture.whenStable();
+      expect(text()).toContain('Card 2 of 2');
+      button(/Undo last answer/)!.click();
+      await fixture.whenStable();
+      expect(api.undoAnswer).toHaveBeenCalledWith(1);
+      expect(text()).toContain('Card 1 of 2');
+      expect(text()).toContain('France');
+      expect(text()).toContain('New card');
+      expect(button(/Undo last answer/)).toBeUndefined();
+    });
+
+    it('works with U and from the summary after the last card', async () => {
+      api.undoAnswer.mockReturnValue(of({ card: 1, box: 3, next_review: '2026-12-20' }));
+      await render([card(1, 'France', 'Paris')]);
+      await press(' ');
+      await press('1');
+      expect(text()).toContain('Day streak');
+      expect(button(/Undo last answer/)).toBeTruthy();
+      await press('u');
+      expect(api.undoAnswer).toHaveBeenCalledWith(1);
+      expect(text()).toContain('Card 1 of 1');
+      expect(text()).toContain('Box 3');
+    });
+
+    it('keeps the session as it is when undoing fails', async () => {
+      api.undoAnswer.mockReturnValue(
+        throwError(
+          () => new HttpErrorResponse({ status: 409, error: { detail: 'Nothing to undo.' } }),
+        ),
+      );
+      await render([card(1, 'France', 'Paris'), card(2, 'Italy', 'Rome')]);
+      await press(' ');
+      await press('2');
+      await press('u');
+      expect(text()).toContain('Card 2 of 2');
+      expect(text()).toContain('Nothing to undo.');
+    });
   });
 
   it('shows the empty state when nothing is due', async () => {

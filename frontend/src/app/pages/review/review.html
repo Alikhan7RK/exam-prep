@@ -24,7 +24,9 @@
       [knew]="knew()"
       [missed]="missed()"
       [streak]="streak()"
+      [canUndo]="!!lastAnswer()"
       (again)="load()"
+      (undo)="undo()"
     />
   } @else if (current(); as card) {
     <div class="mode-status">
@@ -97,6 +99,14 @@
       }
     </div>
 
+    @if (lastAnswer()) {
+      <p class="undo">
+        <button type="button" class="link" [disabled]="sending()" (click)="undo()">
+          <app-icon name="undo" [size]="16" />
+          Undo last answer <kbd>U</kbd>
+        </button>
+      </p>
+    }
     <app-shortcut-hint [shortcuts]="shortcuts" />
   }
 

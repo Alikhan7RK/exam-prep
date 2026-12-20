@@ -165,6 +165,12 @@ button.miss:hover:not(:disabled) {
   border-color: var(--miss);
 }
 
+/* Undo sits under the answer buttons. */
+.undo {
+  margin: var(--space-3) 0 0;
+  text-align: center;
+}
+
 /* "Moved to box 2, next review ..." right after an answer, then it fades out. */
 .toast-region {
   position: fixed;

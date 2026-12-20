@@ -71,11 +71,14 @@ export class Review implements OnInit {
   /** The card just answered, animating out over the next one. */
   protected readonly leaving = signal<{ card: ReviewCard; correct: boolean } | null>(null);
   private leavingTimer?: ReturnType<typeof setTimeout>;
+  /** The last answer given in this session, which can be undone. */
+  protected readonly lastAnswer = signal<{ card: ReviewCard; correct: boolean } | null>(null);
 
   protected readonly shortcuts: Shortcut[] = [
     { keys: ['Space'], label: 'show answer' },
     { keys: ['1'], label: "I didn't" },
     { keys: ['2'], label: 'I knew it' },
+    { keys: ['U'], label: 'undo' },
   ];
   /** Current study streak, fetched when the session ends. */
   protected readonly streak = signal<number | null>(null);
@@ -97,6 +100,7 @@ export class Review implements OnInit {
         this.missed.set(0);
         this.revealed.set(false);
         this.toast.set(null);
+        this.lastAnswer.set(null);
         this.loading.set(false);
       },
       error: (err) => {
@@ -115,7 +119,13 @@ export class Review implements OnInit {
   }
 
   protected onKey(event: KeyboardEvent): void {
-    if (shouldIgnoreKey(event) || !this.current() || this.done()) return;
+    if (shouldIgnoreKey(event)) return;
+    if ((event.key === 'u' || event.key === 'U') && this.lastAnswer()) {
+      event.preventDefault();
+      this.undo();
+      return;
+    }
+    if (!this.current() || this.done()) return;
     if (event.key === ' ') {
       event.preventDefault();
       this.revealed.update((shown) => !shown);
@@ -133,6 +143,7 @@ export class Review implements OnInit {
     this.api.answerCard(card.id, correct).subscribe({
       next: (progress) => {
         (correct ? this.knew : this.missed).update((n) => n + 1);
+        this.lastAnswer.set({ card, correct });
         this.animateOut(card, correct);
         this.showToast(progress, correct);
         this.sending.set(false);
@@ -143,6 +154,36 @@ export class Review implements OnInit {
       error: (err) => {
         this.sending.set(false);
         this.error.set(httpErrorMessage(err, 'Could not save your answer. Try again.'));
+      },
+    });
+  }
+
+  /** Take back the last answer: its card comes back, in the box it was in before. */
+  protected undo(): void {
+    const last = this.lastAnswer();
+    if (!last || this.sending()) return;
+    this.sending.set(true);
+    this.error.set('');
+    this.api.undoAnswer(last.card.id).subscribe({
+      next: (progress) => {
+        (last.correct ? this.knew : this.missed).update((n) => Math.max(n - 1, 0));
+        this.cards.update((cards) =>
+          cards.map((c) =>
+            c.id === last.card.id
+              ? { ...c, box: progress.box, next_review: progress.next_review }
+              : c,
+          ),
+        );
+        this.index.update((i) => Math.max(i - 1, 0));
+        this.revealed.set(false);
+        this.toast.set(null);
+        this.leaving.set(null);
+        this.lastAnswer.set(null);
+        this.sending.set(false);
+      },
+      error: (err) => {
+        this.sending.set(false);
+        this.error.set(httpErrorMessage(err, 'Could not undo the answer.'));
       },
     });
   }
