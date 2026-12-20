@@ -178,13 +178,16 @@ REST_FRAMEWORK = {
     # choosing a DRF renderer.
     'URL_FORMAT_OVERRIDE': None,
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    # Per-IP limits for the auth endpoints (ScopedRateThrottle in accounts/views.py).
+    # Per-IP limits for the auth endpoints (ScopedRateThrottle in accounts/views.py)
+    # and the public shared-deck endpoints (decks/views.py).
     # DJANGO_AUTH_THROTTLE=0 turns them off, e.g. for the E2E test run.
     'DEFAULT_THROTTLE_RATES': {
         'auth_login': os.environ.get('AUTH_LOGIN_RATE', '10/minute'),
         'auth_register': os.environ.get('AUTH_REGISTER_RATE', '20/hour'),
         'auth_refresh': os.environ.get('AUTH_REFRESH_RATE', '30/minute'),
         'auth_password': os.environ.get('AUTH_PASSWORD_RATE', '10/minute'),
+        # Public shared-deck pages, per IP.
+        'shared': os.environ.get('SHARED_DECK_RATE', '60/minute'),
     },
 }
 

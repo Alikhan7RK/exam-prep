@@ -104,6 +104,35 @@ def set_deck_tags(deck, names):
     deck.tags.set([Tag.objects.get_or_create(owner=deck.owner, name=name)[0] for name in names])
 
 
+class SharedCardSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Card
+        fields = ['question', 'answer', 'hint']
+
+
+class SharedDeckSerializer(serializers.ModelSerializer):
+    """A public deck as anyone with its link sees it: no ids, progress or settings."""
+
+    slug = serializers.CharField(source='share_slug', read_only=True)
+    owner = serializers.ReadOnlyField(source='owner.username')
+    tags = serializers.SerializerMethodField()
+    card_count = serializers.SerializerMethodField()
+    cards = SharedCardSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Deck
+        fields = [
+            'slug', 'title', 'description', 'tags', 'owner', 'created_at', 'card_count', 'cards',
+        ]
+        read_only_fields = fields
+
+    def get_tags(self, deck) -> list[str]:
+        return sorted(tag.name for tag in deck.tags.all())
+
+    def get_card_count(self, deck) -> int:
+        return len(deck.cards.all())  # the cards are prefetched
+
+
 class ReviewCardSerializer(serializers.ModelSerializer):
     """A due card together with the user's current Leitner box (None if new)."""
 

@@ -17,6 +17,7 @@ from .serializers import (
     CardSerializer,
     DeckSerializer,
     ReviewCardSerializer,
+    SharedDeckSerializer,
 )
 
 
@@ -182,3 +183,12 @@ answer_schema = extend_schema(
 )
 
 stats_schema = extend_schema(summary='Study statistics', responses=StatsResponseSerializer)
+
+NOT_SHARED = OpenApiResponse(description='No deck is shared under this link (or it is private).')
+
+shared_deck_schema = extend_schema(
+    summary='A shared deck and its cards',
+    description='Works without logging in. Only decks whose owner turned sharing on are found.',
+    auth=[],
+    responses={200: SharedDeckSerializer, 404: NOT_SHARED},
+)

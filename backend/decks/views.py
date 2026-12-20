@@ -1,12 +1,15 @@
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import Profile
+from accounts.throttling import AuthRateThrottle
 
 from .leitner import due_cards, progress_by_card, record_answer, with_card_counts
 from .models import Card, CardProgress, Deck
@@ -23,6 +26,7 @@ from .schema import (
     import_schema,
     quiz_schema,
     review_schema,
+    shared_deck_schema,
     stats_schema,
 )
 from .serializers import (
@@ -31,6 +35,7 @@ from .serializers import (
     CardSerializer,
     DeckSerializer,
     ReviewCardSerializer,
+    SharedDeckSerializer,
 )
 from .streaks import recent_activity, reviewed_on, study_streaks
 from .transfer import (
@@ -254,6 +259,25 @@ class CardViewSet(viewsets.ModelViewSet):
             today=Profile.for_user(request.user).today(),
         )
         return Response(CardProgressSerializer(progress).data)
+
+
+def shared_deck(slug):
+    """The public deck with this share slug, or 404 (also when the deck is private)."""
+    decks = Deck.objects.select_related('owner').prefetch_related('tags', 'cards')
+    return get_object_or_404(decks, share_slug=slug, is_public=True)
+
+
+class SharedDeckView(APIView):
+    """A deck someone shared, for anyone with the link (no login)."""
+
+    authentication_classes = []  # an expired token must not turn a public page into a 401
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthRateThrottle]
+    throttle_scope = 'shared'
+
+    @shared_deck_schema
+    def get(self, request, slug):
+        return Response(SharedDeckSerializer(shared_deck(slug)).data)
 
 
 MAX_SEARCH_TERMS = 10
