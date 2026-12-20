@@ -27,6 +27,19 @@ export interface ImportResult extends Deck {
   imported: number;
 }
 
+/** A deck someone shared, as anyone with its link sees it (GET /api/shared/<slug>/). */
+export interface SharedDeck {
+  slug: string;
+  title: string;
+  description: string;
+  tags: string[];
+  /** Username of the person who shared it. */
+  owner: string;
+  created_at: string;
+  card_count: number;
+  cards: { question: string; answer: string; hint: string }[];
+}
+
 export interface NewDeck {
   title: string;
   description?: string;

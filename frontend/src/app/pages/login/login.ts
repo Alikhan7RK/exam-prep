@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
 import { httpErrorMessage } from '../../shared/http-error';
+import { returnUrl } from '../../shared/return-url';
 
 @Component({
   selector: 'app-login',
@@ -33,10 +34,7 @@ export class Login {
     this.loading.set(true);
     this.error.set('');
     this.auth.login(username, password).subscribe({
-      next: () => {
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/decks';
-        this.router.navigateByUrl(returnUrl);
-      },
+      next: () => this.router.navigateByUrl(returnUrl(this.route)),
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         this.error.set(

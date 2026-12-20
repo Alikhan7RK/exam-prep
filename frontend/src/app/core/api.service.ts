@@ -13,6 +13,7 @@ import {
   ImportResult,
   NewDeck,
   Page,
+  SharedDeck,
   Quiz,
   ReviewSession,
   Stats,
@@ -67,6 +68,15 @@ export class ApiService {
     const body = new FormData();
     body.append('file', file);
     return this.http.post<ImportResult>(`${API_URL}/decks/import/`, body);
+  }
+
+  getSharedDeck(slug: string): Observable<SharedDeck> {
+    return this.http.get<SharedDeck>(`${API_URL}/shared/${encodeURIComponent(slug)}/`);
+  }
+
+  /** Copy a shared deck into the logged-in user's decks. */
+  copySharedDeck(slug: string): Observable<Deck> {
+    return this.http.post<Deck>(`${API_URL}/shared/${encodeURIComponent(slug)}/copy/`, {});
   }
 
   getDeckCards(deckId: number): Observable<Card[]> {

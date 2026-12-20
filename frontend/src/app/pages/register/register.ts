@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
 import { httpErrorMessage } from '../../shared/http-error';
+import { returnUrl } from '../../shared/return-url';
 
 type FieldErrors = Partial<Record<'username' | 'email' | 'password', string[]>>;
 
@@ -17,6 +18,7 @@ type FieldErrors = Partial<Record<'username' | 'email' | 'password', string[]>>;
 export class Register {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly form = new FormGroup({
     username: new FormControl('', { nonNullable: true }),
@@ -42,7 +44,7 @@ export class Register {
     }
     this.loading.set(true);
     this.auth.register({ username, email: email || undefined, password }).subscribe({
-      next: () => this.router.navigateByUrl('/decks'),
+      next: () => this.router.navigateByUrl(returnUrl(this.route)),
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         if (err.status === 400 && err.error && typeof err.error === 'object') {

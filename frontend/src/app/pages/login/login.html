@@ -18,5 +18,7 @@
     <button type="submit" [disabled]="loading()">{{ loading() ? 'Logging in…' : 'Log in' }}</button>
   </form>
 
-  <p class="switch">No account yet? <a routerLink="/register">Create one</a></p>
+  <p class="switch">
+    No account yet? <a routerLink="/register" queryParamsHandling="preserve">Create one</a>
+  </p>
 </div>

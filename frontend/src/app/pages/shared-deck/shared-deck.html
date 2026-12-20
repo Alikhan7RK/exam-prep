@@ -1,0 +1,86 @@
+@if (loading()) {
+  <app-loading label="Loading the shared deck…" />
+} @else if (notFound()) {
+  <h1 class="missing">Deck not found</h1>
+  <app-empty-state icon="compass" heading="This deck isn't shared">
+    <p>The link may be mistyped, or its owner may have stopped sharing it.</p>
+    <div actions style="display: contents">
+      @if (auth.isLoggedIn()) {
+        <a class="button" routerLink="/decks">Go to your decks</a>
+      } @else {
+        <a class="button" routerLink="/">Go to the home page</a>
+      }
+    </div>
+  </app-empty-state>
+} @else if (error()) {
+  <app-error-message [message]="error()" (retry)="load()" />
+} @else if (deck(); as deck) {
+  <header class="header">
+    <p class="eyebrow"><app-icon name="link" [size]="16" /> Shared deck</p>
+    <h1>{{ deck.title }}</h1>
+    @if (deck.description) {
+      <p class="description">{{ deck.description }}</p>
+    }
+    <p class="meta">
+      <span class="count">
+        <app-icon name="layers" [size]="16" />
+        {{ deck.card_count }} {{ deck.card_count === 1 ? 'card' : 'cards' }}
+      </span>
+      <span
+        >Shared by <strong>{{ deck.owner }}</strong></span
+      >
+    </p>
+    @if (deck.tags.length) {
+      <div class="tags">
+        @for (tag of deck.tags; track tag) {
+          <span class="tag">#{{ tag }}</span>
+        }
+      </div>
+    }
+  </header>
+
+  <section class="copy-panel" aria-labelledby="copy-heading">
+    <div>
+      <h2 id="copy-heading">Study it yourself</h2>
+      <p>
+        Copy the deck to review it with spaced repetition, study and quiz yourself. Your copy and
+        your progress are yours; {{ deck.owner }}'s deck stays as it is.
+      </p>
+    </div>
+    <div class="copy-actions">
+      @if (auth.isLoggedIn()) {
+        <button type="button" class="big" [disabled]="copying()" (click)="copy()">
+          <app-icon name="copy" />
+          {{ copying() ? 'Copying…' : 'Copy to my decks' }}
+        </button>
+      } @else {
+        <a class="button big" routerLink="/login" [queryParams]="here()">Log in to copy</a>
+        <a class="button secondary" routerLink="/register" [queryParams]="here()">
+          Create an account
+        </a>
+      }
+    </div>
+    @if (copyError()) {
+      <p class="copy-error" role="alert">{{ copyError() }}</p>
+    }
+  </section>
+
+  <h2 class="cards-heading">Cards</h2>
+  @if (deck.cards.length) {
+    <ol class="cards">
+      @for (card of deck.cards; track $index) {
+        <li>
+          <div class="card-text">
+            <strong>{{ card.question }}</strong>
+            <p>{{ card.answer }}</p>
+            @if (card.hint) {
+              <p class="hint"><app-icon name="bulb" [size]="16" /> {{ card.hint }}</p>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="muted">This deck has no cards yet.</p>
+  }
+}

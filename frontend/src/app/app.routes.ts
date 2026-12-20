@@ -12,6 +12,7 @@ import { Quiz } from './pages/quiz/quiz';
 import { Register } from './pages/register/register';
 import { Review } from './pages/review/review';
 import { Settings } from './pages/settings/settings';
+import { SharedDeckPage } from './pages/shared-deck/shared-deck';
 import { Study } from './pages/study/study';
 
 export const routes: Routes = [
@@ -29,6 +30,8 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     title: 'Register · exam-prep',
   },
+  // Public: anyone with the link can view a shared deck, logged in or not.
+  { path: 'share/:slug', component: SharedDeckPage, title: 'Shared deck · exam-prep' },
   {
     path: '',
     canActivateChild: [authGuard],
