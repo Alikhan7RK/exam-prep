@@ -171,6 +171,15 @@
           {{ linkCopied() ? 'Copied' : 'Copy link' }}
         </button>
       </div>
+      <label class="show-owner">
+        <input
+          type="checkbox"
+          [checked]="deck.show_owner"
+          [disabled]="savingShare()"
+          (change)="setShowOwner(deck, $any($event.target).checked)"
+        />
+        Show my username on the share page
+      </label>
       @if (confirmingNewLink()) {
         <div class="new-link-confirm" role="group" aria-label="Confirm new link">
           <p>Make a new link? The current link stops working for everyone who has it.</p>

@@ -10,6 +10,8 @@ export interface Deck {
   due_count: number;
   /** Anyone with the share link (/share/<share_slug>) can view and copy the deck. */
   is_public: boolean;
+  /** The share page shows the owner's username (off by default). */
+  show_owner: boolean;
   share_slug: string;
 }
 
@@ -33,8 +35,8 @@ export interface SharedDeck {
   title: string;
   description: string;
   tags: string[];
-  /** Username of the person who shared it. */
-  owner: string;
+  /** Username of the person who shared it, or null unless they chose to show it. */
+  owner: string | null;
   created_at: string;
   card_count: number;
   cards: { question: string; answer: string; hint: string }[];
@@ -45,6 +47,7 @@ export interface NewDeck {
   description?: string;
   tags?: string[];
   is_public?: boolean;
+  show_owner?: boolean;
 }
 
 export interface Card {

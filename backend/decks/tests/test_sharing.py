@@ -44,6 +44,20 @@ class ShareFieldTests(APITestCase):
         self.deck.refresh_from_db()
         self.assertFalse(self.deck.is_public)
 
+    def test_show_owner_is_off_by_default_and_the_owner_can_turn_it_on(self):
+        url = f'/api/decks/{self.deck.pk}/'
+        self.assertFalse(self.client.get(url).json()['show_owner'])
+        body = self.client.patch(url, {'show_owner': True}, format='json').json()
+        self.assertTrue(body['show_owner'])
+        self.deck.refresh_from_db()
+        self.assertTrue(self.deck.show_owner)
+
+    def test_a_copy_does_not_show_its_owner(self):
+        self.deck.is_public = self.deck.show_owner = True
+        self.deck.save()
+        copy = self.client.post(f'/api/decks/{self.deck.pk}/duplicate/').json()
+        self.assertFalse(copy['show_owner'])
+
     def test_share_slug_cannot_be_chosen_or_changed(self):
         created = self.client.post(
             '/api/decks/', {'title': 'Mine', 'share_slug': 'guessable'}, format='json'
@@ -136,7 +150,7 @@ class SharedDeckViewTests(APITestCase):
         self.assertEqual(body['slug'], self.deck.share_slug)
         self.assertEqual(
             (body['title'], body['description'], body['owner']),
-            ('Biology', 'Lecture 3', 'alice'),
+            ('Biology', 'Lecture 3', None),
         )
         self.assertEqual(body['tags'], ['bio', 'midterm'])
         self.assertEqual(body['card_count'], 2)
@@ -147,6 +161,12 @@ class SharedDeckViewTests(APITestCase):
                 {'question': 'DNA', 'answer': 'genetic code', 'hint': ''},
             ],
         )
+
+    def test_owner_name_is_hidden_unless_the_owner_opts_in(self):
+        self.assertIsNone(self.client.get(self.url).json()['owner'])
+        self.deck.show_owner = True
+        self.deck.save()
+        self.assertEqual(self.client.get(self.url).json()['owner'], 'alice')
 
     def test_response_has_no_ids_or_private_details(self):
         body = self.client.get(self.url).json()

@@ -51,6 +51,14 @@ describe('SharedDeckPage', () => {
     });
   });
 
+  it('leaves out the owner when they did not choose to show it', async () => {
+    api.getSharedDeck.mockReturnValue(of({ ...shared, owner: null }));
+    await render();
+    expect(text()).toContain('2 cards');
+    expect(text()).not.toContain('Shared by');
+    expect(text()).not.toContain('null');
+  });
+
   it('shows the deck and its cards read-only', async () => {
     await render();
     expect(api.getSharedDeck).toHaveBeenCalledWith('AbCdEfGh1234');

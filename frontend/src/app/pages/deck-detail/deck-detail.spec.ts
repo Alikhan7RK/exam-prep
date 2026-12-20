@@ -15,6 +15,7 @@ const deck = (due_count: number): Deck => ({
   card_count: 3,
   due_count,
   is_public: false,
+  show_owner: false,
   share_slug: 'AbCdEfGh1234',
 });
 
@@ -138,6 +139,17 @@ describe('DeckDetail', () => {
       expect(api.regenerateShareLink).toHaveBeenCalledWith(7);
       expect(link()?.value).toBe(`${location.origin}/share/NewSlug98765`);
       expect(el().textContent).toContain('The old link no longer works');
+    });
+
+    it('shows the username on the share page only after opting in', async () => {
+      api.updateDeck.mockReturnValue(of({ ...deck(2), is_public: true, show_owner: true }));
+      await render(2, true);
+      const box = el().querySelector<HTMLInputElement>('.show-owner input')!;
+      expect(box.checked).toBe(false);
+      box.click();
+      await fixture.whenStable();
+      expect(api.updateDeck).toHaveBeenCalledWith(7, { show_owner: true });
+      expect(el().querySelector<HTMLInputElement>('.show-owner input')!.checked).toBe(true);
     });
 
     it('offers no new link while the deck is private', async () => {

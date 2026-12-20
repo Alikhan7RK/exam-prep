@@ -46,6 +46,9 @@ class Deck(models.Model):
     is_public = models.BooleanField(
         default=False, help_text='Anyone with the share link can view and copy the deck.'
     )
+    show_owner = models.BooleanField(
+        default=False, help_text="The share page shows the owner's username."
+    )
     share_slug = models.CharField(
         max_length=16, unique=True, default=new_share_slug, editable=False,
         help_text='Random part of the deck\'s share link, /share/<slug>.',

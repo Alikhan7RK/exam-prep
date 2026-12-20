@@ -26,9 +26,11 @@
         <app-icon name="layers" [size]="16" />
         {{ deck.card_count }} {{ deck.card_count === 1 ? 'card' : 'cards' }}
       </span>
-      <span
-        >Shared by <strong>{{ deck.owner }}</strong></span
-      >
+      @if (deck.owner) {
+        <span
+          >Shared by <strong>{{ deck.owner }}</strong></span
+        >
+      }
     </p>
     @if (deck.tags.length) {
       <div class="tags">
@@ -44,7 +46,7 @@
       <h2 id="copy-heading">Study it yourself</h2>
       <p>
         Copy the deck to review it with spaced repetition, study and quiz yourself. Your copy and
-        your progress are yours; {{ deck.owner }}'s deck stays as it is.
+        your progress are yours; the original deck stays as it is.
       </p>
     </div>
     <div class="copy-actions">

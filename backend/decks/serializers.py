@@ -63,7 +63,7 @@ class DeckSerializer(serializers.ModelSerializer):
         model = Deck
         fields = [
             'id', 'title', 'description', 'tags', 'owner', 'created_at',
-            'card_count', 'due_count', 'is_public', 'share_slug',
+            'card_count', 'due_count', 'is_public', 'show_owner', 'share_slug',
         ]
         read_only_fields = ['created_at', 'share_slug']
         extra_kwargs = {'description': {'max_length': Deck.MAX_DESCRIPTION_LENGTH}}
@@ -114,7 +114,9 @@ class SharedDeckSerializer(serializers.ModelSerializer):
     """A public deck as anyone with its link sees it: no ids, progress or settings."""
 
     slug = serializers.CharField(source='share_slug', read_only=True)
-    owner = serializers.ReadOnlyField(source='owner.username')
+    owner = serializers.SerializerMethodField(
+        help_text="The owner's username, or null unless they chose to show it."
+    )
     tags = serializers.SerializerMethodField()
     card_count = serializers.SerializerMethodField()
     cards = SharedCardSerializer(many=True, read_only=True)
@@ -125,6 +127,9 @@ class SharedDeckSerializer(serializers.ModelSerializer):
             'slug', 'title', 'description', 'tags', 'owner', 'created_at', 'card_count', 'cards',
         ]
         read_only_fields = fields
+
+    def get_owner(self, deck) -> str | None:
+        return deck.owner.username if deck.show_owner else None
 
     def get_tags(self, deck) -> list[str]:
         return sorted(tag.name for tag in deck.tags.all())

@@ -147,6 +147,22 @@ export class DeckDetail {
     });
   }
 
+  /** Choose whether the share page shows the owner's username. */
+  protected setShowOwner(deck: Deck, show: boolean): void {
+    this.savingShare.set(true);
+    this.shareError.set('');
+    this.api.updateDeck(deck.id, { show_owner: show }).subscribe({
+      next: (updated) => {
+        this.deck.set(updated);
+        this.savingShare.set(false);
+      },
+      error: (err) => {
+        this.shareError.set(httpErrorMessage(err, 'Could not change this setting.'));
+        this.savingShare.set(false);
+      },
+    });
+  }
+
   /** Replace the share link with a new one, so the old link stops working. */
   protected regenerateLink(deck: Deck): void {
     this.savingShare.set(true);

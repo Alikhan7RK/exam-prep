@@ -24,6 +24,10 @@ test('share a deck, open the link logged out, log in as someone else and copy it
   await expect(toggle).not.toBeChecked();
   await toggle.click();
   await expect(toggle).toBeChecked();
+  const showOwner = page.getByLabel('Show my username on the share page');
+  await expect(showOwner).not.toBeChecked();
+  await showOwner.check();
+  await expect(showOwner).toBeChecked();
   const link = await page.getByLabel('Share link').inputValue();
   expect(link).toMatch(/\/share\/[A-Za-z0-9_-]{12}$/);
   await page.getByRole('button', { name: 'Copy link' }).click();

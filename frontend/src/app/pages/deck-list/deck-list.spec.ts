@@ -15,6 +15,7 @@ const deck = (id: number, title: string, card_count: number, due_count: number):
   card_count,
   due_count,
   is_public: false,
+  show_owner: false,
   share_slug: `slug${id}`,
 });
 
