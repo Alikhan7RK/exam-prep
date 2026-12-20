@@ -630,3 +630,26 @@ kbd {
     scroll-behavior: auto !important;
   }
 }
+
+/* Printing: only the page content, black on white (the deck page prints as a cheat sheet). */
+@media print {
+  app-navbar,
+  app-wake-notice,
+  app-shortcut-help,
+  .no-print {
+    display: none !important;
+  }
+  :root,
+  :root[data-theme] {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --text: #000;
+    --muted: #333;
+    --border: #bbb;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

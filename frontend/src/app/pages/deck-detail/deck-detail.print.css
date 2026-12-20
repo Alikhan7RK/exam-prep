@@ -1,0 +1,50 @@
+/* Printed, the deck is a two-column cheat sheet: title, then every card, nothing else. */
+@media print {
+  .back,
+  .tags,
+  .tag-form,
+  .overview,
+  .manage,
+  .share,
+  .warning,
+  .card-search,
+  .search-count,
+  .card-actions,
+  .card-hint-preview app-icon {
+    display: none !important;
+  }
+  .header {
+    margin-bottom: 4mm;
+  }
+  .header h1 {
+    font-size: 18pt;
+  }
+  .cards-top {
+    margin-bottom: 3mm;
+  }
+  .cards-heading {
+    font-size: 11pt;
+    color: #333;
+  }
+  .cards {
+    display: block;
+    column-count: 2;
+    column-gap: 8mm;
+    font-size: 9.5pt;
+  }
+  .cards > li {
+    margin-bottom: 2mm;
+    padding: 1.5mm 2mm;
+    break-inside: avoid;
+    border-radius: 0;
+    border-width: 0 0 0.5pt;
+  }
+  .card-text p {
+    margin: 0.5mm 0 0;
+  }
+  .card-text .card-hint-preview {
+    padding: 0;
+    font-size: inherit;
+    font-style: italic;
+  }
+}

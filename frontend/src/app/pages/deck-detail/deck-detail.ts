@@ -31,7 +31,7 @@ import { Loading } from '../../shared/loading';
     StarButton,
   ],
   templateUrl: './deck-detail.html',
-  styleUrl: './deck-detail.css',
+  styleUrls: ['./deck-detail.css', './deck-detail.print.css'],
 })
 export class DeckDetail {
   private readonly api = inject(ApiService);
