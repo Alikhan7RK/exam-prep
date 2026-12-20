@@ -56,6 +56,7 @@ export class Study implements OnInit {
     { keys: ['←', '→'], label: 'previous / next' },
     { keys: ['S'], label: 'shuffle on/off' },
     { keys: ['R'], label: 'reverse on/off' },
+    { keys: ['?'], label: 'all shortcuts' },
   ];
   protected readonly current = computed(() => this.cards()[this.index()]);
 

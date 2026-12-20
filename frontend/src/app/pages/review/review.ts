@@ -79,6 +79,7 @@ export class Review implements OnInit {
     { keys: ['1'], label: "I didn't" },
     { keys: ['2'], label: 'I knew it' },
     { keys: ['U'], label: 'undo' },
+    { keys: ['?'], label: 'all shortcuts' },
   ];
   /** Current study streak, fetched when the session ends. */
   protected readonly streak = signal<number | null>(null);
