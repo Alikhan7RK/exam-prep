@@ -8,6 +8,7 @@ from .export import user_export
 from .models import Profile
 from .serializers import (
     ChangePasswordSerializer,
+    DeleteAccountSerializer,
     RegisterSerializer,
     SettingsSerializer,
     UserSerializer,
@@ -89,4 +90,25 @@ class ChangePasswordView(generics.GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DeleteAccountView(generics.GenericAPIView):
+    """Delete the current user's account and everything in it; the password is required."""
+
+    serializer_class = DeleteAccountSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AuthRateThrottle]
+    throttle_scope = 'auth_password'
+
+    @extend_schema(
+        summary='Delete your account',
+        description='Deletes the account with its settings, decks, cards, stars, progress '
+        'and study history. This cannot be undone.',
+        responses={204: OpenApiResponse(description='Account deleted.')},
+    )
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        request.user.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
