@@ -53,6 +53,11 @@ export class ApiService {
     return this.http.post<Deck>(`${API_URL}/decks/${id}/duplicate/`, null);
   }
 
+  /** Give the deck a new share link; the old one stops working. */
+  regenerateShareLink(id: number): Observable<Deck> {
+    return this.http.post<Deck>(`${API_URL}/decks/${id}/share/regenerate/`, null);
+  }
+
   deleteDeck(id: number): Observable<void> {
     return this.http.delete<void>(`${API_URL}/decks/${id}/`);
   }

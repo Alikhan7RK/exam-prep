@@ -171,6 +171,37 @@
           {{ linkCopied() ? 'Copied' : 'Copy link' }}
         </button>
       </div>
+      @if (confirmingNewLink()) {
+        <div class="new-link-confirm" role="group" aria-label="Confirm new link">
+          <p>Make a new link? The current link stops working for everyone who has it.</p>
+          <button
+            type="button"
+            class="danger small"
+            [disabled]="savingShare()"
+            (click)="regenerateLink(deck)"
+          >
+            {{ savingShare() ? 'Making link…' : 'Make new link' }}
+          </button>
+          <button type="button" class="secondary small" (click)="confirmingNewLink.set(false)">
+            Cancel
+          </button>
+        </div>
+      } @else {
+        <p class="new-link">
+          @if (linkReplaced()) {
+            <span class="new-link-done" role="status"
+              >New link made. The old link no longer works.</span
+            >
+          }
+          <button
+            type="button"
+            class="link"
+            (click)="confirmingNewLink.set(true); linkReplaced.set(false)"
+          >
+            New link
+          </button>
+        </p>
+      }
     }
     @if (shareError()) {
       <p class="share-error" role="alert">{{ shareError() }}</p>

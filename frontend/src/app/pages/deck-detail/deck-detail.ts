@@ -58,6 +58,10 @@ export class DeckDetail {
   protected readonly exporting = signal<ExportFormat | null>(null);
   protected readonly savingShare = signal(false);
   protected readonly shareError = signal('');
+  /** True while the "make a new link?" confirmation is showing. */
+  protected readonly confirmingNewLink = signal(false);
+  /** Briefly true after the share link was replaced. */
+  protected readonly linkReplaced = signal(false);
   /** Briefly true after the share link was copied. */
   protected readonly linkCopied = signal(false);
   private copiedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -129,6 +133,8 @@ export class DeckDetail {
     this.savingShare.set(true);
     this.shareError.set('');
     this.linkCopied.set(false);
+    this.confirmingNewLink.set(false);
+    this.linkReplaced.set(false);
     this.api.updateDeck(deck.id, { is_public: isPublic }).subscribe({
       next: (updated) => {
         this.deck.set(updated);
@@ -136,6 +142,25 @@ export class DeckDetail {
       },
       error: (err) => {
         this.shareError.set(httpErrorMessage(err, 'Could not change sharing.'));
+        this.savingShare.set(false);
+      },
+    });
+  }
+
+  /** Replace the share link with a new one, so the old link stops working. */
+  protected regenerateLink(deck: Deck): void {
+    this.savingShare.set(true);
+    this.shareError.set('');
+    this.linkCopied.set(false);
+    this.api.regenerateShareLink(deck.id).subscribe({
+      next: (updated) => {
+        this.deck.set(updated);
+        this.savingShare.set(false);
+        this.confirmingNewLink.set(false);
+        this.linkReplaced.set(true);
+      },
+      error: (err) => {
+        this.shareError.set(httpErrorMessage(err, 'Could not make a new link.'));
         this.savingShare.set(false);
       },
     });

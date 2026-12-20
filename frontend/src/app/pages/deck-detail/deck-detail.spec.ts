@@ -34,6 +34,7 @@ describe('DeckDetail', () => {
     getStats: vi.fn(() => of({ decks: [] } as unknown as Stats)),
     getReview: vi.fn(),
     updateDeck: vi.fn(),
+    regenerateShareLink: vi.fn(),
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -108,6 +109,40 @@ describe('DeckDetail', () => {
       await fixture.whenStable();
       expect(writeText).toHaveBeenCalledWith(`${location.origin}/share/AbCdEfGh1234`);
       expect(el().textContent).toContain('Copied');
+    });
+
+    const button = (label: string) =>
+      Array.from(el().querySelectorAll('button')).find((b) => b.textContent?.trim() === label);
+
+    it('asks before making a new link, and Cancel keeps the old one', async () => {
+      await render(2, true);
+      button('New link')!.click();
+      await fixture.whenStable();
+      expect(el().textContent).toContain('The current link stops working');
+      expect(api.regenerateShareLink).not.toHaveBeenCalled();
+      button('Cancel')!.click();
+      await fixture.whenStable();
+      expect(api.regenerateShareLink).not.toHaveBeenCalled();
+      expect(button('New link')).toBeTruthy();
+    });
+
+    it('shows the new link after confirming', async () => {
+      api.regenerateShareLink.mockReturnValue(
+        of({ ...deck(2), is_public: true, share_slug: 'NewSlug98765' }),
+      );
+      await render(2, true);
+      button('New link')!.click();
+      await fixture.whenStable();
+      button('Make new link')!.click();
+      await fixture.whenStable();
+      expect(api.regenerateShareLink).toHaveBeenCalledWith(7);
+      expect(link()?.value).toBe(`${location.origin}/share/NewSlug98765`);
+      expect(el().textContent).toContain('The old link no longer works');
+    });
+
+    it('offers no new link while the deck is private', async () => {
+      await render(2);
+      expect(button('New link')).toBeUndefined();
     });
   });
 });
