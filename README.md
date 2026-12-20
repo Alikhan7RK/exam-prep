@@ -46,17 +46,22 @@ shots, to `docs/screenshots/`.
   show a 404 page.
 - **Accounts**: register and log in with JWT. Each user only sees their own decks.
   Login, register, token refresh and password changes are rate-limited per IP.
-- **Settings page**: change your daily review goal, your time zone and your password
+- **Settings page**: change your daily review goal, review session size, time zone and
+  password, or delete your account (it asks for your password and a confirmation tick;
+  everything is deleted). `GET /api/auth/export/` downloads all your data as JSON first
 - **Decks**: create, list, search, sort, duplicate and delete decks of flashcards.
   The list loads 20 decks at a time with a "Load more" button. Search runs on the
   server, so it finds any deck by its title, description or tags, loaded or not.
   Each deck shows its card count and how many cards are due today, both taken from
-  the list response.
+  the list response. Sort by newest, title, most cards or **most due first**.
 - **Share decks with classmates**: turn on **Share** on the deck page and copy the
   link (`/share/<random code>`). Anyone with it sees the deck and its cards
   read-only, without an account. **Copy to my decks** asks visitors to log in (or
   register) and brings them back; the copy is a private deck of their own, without
-  anyone's review progress. Turning sharing off makes the link stop working.
+  anyone's review progress. Turning sharing off makes the link stop working, and
+  **New link** (after a confirm step) replaces the link so the old one stops working
+  for good. The share page shows your username only if you tick **Show my username
+  on the share page**; it's off by default.
 - **Tags**: tag decks (e.g. `biology, midterm`) when creating them or on the deck
   page, and click a tag to list only the decks with that tag
 - **Generate from notes**: paste notes, or upload a file, and get one card per line:
@@ -73,22 +78,34 @@ shots, to `docs/screenshots/`.
   - List markers (`-`, `*`, `•`, `1.`) and Markdown bold (`**`, `__`) are stripped;
     other lines are ignored
 - **Edit cards**: fix or delete any card on the deck page. A question can be up to
-  500 characters and an answer up to 2000; empty values are rejected
+  500 characters and an answer up to 2000; empty values are rejected. The due and
+  card counts update after each change, and a search box filters the cards by every
+  word you type (question, answer or hint).
+- **Stars**: star any card in review, study or on the deck page (stars are personal).
+  When a deck has starred cards, **Review starred only** reviews just the starred
+  cards that are due.
+- **Print**: printing the deck page gives a two-column cheat sheet of every card,
+  black on white, without buttons or panels.
 - **Hints**: cards can have an optional hint (up to 300 characters, set when editing
   a card), shown on request in study and review mode
 - **Export and import**: download a deck as JSON or CSV, and import such a file as
   a new deck. CSV cells that start with `=`, `+`, `-` or `@` get a `'` prefix so
   spreadsheets don't run them as formulas. Import removes the prefix again.
 - **Review mode (Leitner boxes)**: see the cards due today, reveal the answer and press
-  "I knew it" or "I didn't". See [Leitner review](#leitner-review) below.
-- **Study mode**: flip cards and move between them, with a shuffle option that is
-  remembered between visits
-- **Keyboard shortcuts** (shown on screen):
+  "I knew it" or "I didn't". **Undo last answer** takes the last answer back (the
+  card returns to the box and date it had). A session takes 10, 20 or all due cards,
+  as chosen in settings (all by default; saved on the device). See
+  [Leitner review](#leitner-review) below.
+- **Study mode**: flip cards and move between them, with shuffle and **Reverse**
+  (show the answer first and guess the question) options that are remembered
+  between visits
+- **Keyboard shortcuts** (shown on screen; `?` opens a dialog listing them all):
 
-  | Mode   | Keys                                                         |
-  | ------ | ------------------------------------------------------------ |
-  | Review | `Space` show answer · `1` I didn't · `2` I knew it           |
-  | Study  | `Space` flip · `←` / `→` previous / next · `S` shuffle on/off |
+  | Mode     | Keys                                                                          |
+  | -------- | ----------------------------------------------------------------------------- |
+  | Review   | `Space` show answer · `1` I didn't · `2` I knew it · `U` undo                 |
+  | Study    | `Space` flip · `←` / `→` previous / next · `S` shuffle on/off · `R` reverse on/off |
+  | Anywhere | `?` keyboard shortcuts · `Esc` close the dialog                               |
 
 - **Quiz mode**: up to 10 random multiple-choice questions, using other cards'
   answers as wrong options, with a score at the end
@@ -278,6 +295,8 @@ create a deck from your notes.
 
 The E2E tests in `frontend/e2e/` drive a real browser through registering,
 creating decks, editing cards, reviewing, studying, export/import and dark mode.
+`accessibility.spec.ts` also runs axe (`@axe-core/playwright`, WCAG 2.1 A and AA) on
+the main pages in both themes and fails on any violation.
 Playwright starts both servers itself. The backend gets a fresh throwaway
 database (`backend/e2e.sqlite3`) with auth throttling off.
 
@@ -377,6 +396,8 @@ title, so importing a CSV uses the file name unless you send `title`.
 | GET                     | `/api/auth/me/`              | ✓    | The current user                                                |
 | GET, PATCH              | `/api/auth/settings/`        | ✓    | Your settings: `{"daily_goal": 20, "timezone": "Asia/Qyzylorda"}` (goal 1–500, IANA zone or `""` for UTC) |
 | POST                    | `/api/auth/password/`        | ✓    | `current_password`, `new_password`: change your password (`204`) |
+| GET                     | `/api/auth/export/`          | ✓    | Download all your data as JSON: account, settings, decks, cards, stars, progress, study history |
+| POST                    | `/api/auth/delete/`          | ✓    | Body `{"password": "..."}`: delete your account and all its data (`204`) |
 | GET                     | `/api/docs/`                 | –    | Swagger UI (OpenAPI schema at `/api/schema/`)                   |
 | GET, POST               | `/api/decks/`                | ✓    | List your decks, 20 per page (`?page=`, `?page_size=` up to 100, `?tag=`, `?search=`) / create one (`title`, `description`, `tags`) |
 | GET, PUT, PATCH, DELETE | `/api/decks/<id>/`           | ✓    | Read, update or delete one of your decks (`{"is_public": true}` shares it) |
@@ -386,12 +407,15 @@ title, so importing a CSV uses the file name unless you send `title`.
 | GET                     | `/api/decks/<id>/export/?format=json\|csv` | ✓ | Download the deck (JSON is the default)              |
 | POST                    | `/api/decks/import/`         | ✓    | Multipart `file` (.json/.csv export, optional `title`) or a JSON body: new deck |
 | GET                     | `/api/decks/<id>/quiz/?n=10` | ✓    | `n` random cards as multiple-choice questions (1–50)            |
-| GET                     | `/api/decks/<id>/review/`    | ✓    | Cards due for review today, with their current box              |
+| GET                     | `/api/decks/<id>/review/`    | ✓    | Cards due for review today, with their current box (`?starred=true`: starred cards only) |
+| POST                    | `/api/decks/<id>/share/regenerate/` | ✓ | Give the deck a new `share_slug`; the old link stops working |
 | GET                     | `/api/shared/<slug>/`        | –    | A shared deck and its cards (`404` if it isn't shared)          |
 | POST                    | `/api/shared/<slug>/copy/`   | ✓    | Copy a shared deck and its cards into your decks (no progress)  |
 | GET, POST               | `/api/cards/`                | ✓    | List your cards / create one (`deck`, `question`, `answer`, optional `hint`) |
 | GET, PUT, PATCH, DELETE | `/api/cards/<id>/`           | ✓    | Read, edit or delete a card (it can't be moved to another deck) |
 | POST                    | `/api/cards/<id>/answer/`    | ✓    | Body `{"correct": true \| false}`: record a review answer     |
+| POST                    | `/api/cards/<id>/undo/`      | ✓    | Take back the last answer on the card (`409` if there is none)  |
+| POST                    | `/api/cards/<id>/star/`      | ✓    | Body `{"starred": true \| false}`, or empty to toggle: star a card |
 | GET                     | `/api/stats/`                | ✓    | Totals, cards due today, cards per box, streaks, daily goal, 30-day activity and accuracy per deck |
 
 Another user's decks and cards return `404`. Requests without a token return `401`.
@@ -411,16 +435,18 @@ with `assertNumQueries`):
 ```json
 { "id": 1, "title": "Biology", "description": "", "tags": ["biology"], "owner": "alice",
   "created_at": "2026-12-19T10:00:00Z", "card_count": 12, "due_count": 5,
-  "is_public": false, "share_slug": "Xox3Oq1Gi4pQ" }
+  "is_public": false, "show_owner": false, "share_slug": "Xox3Oq1Gi4pQ" }
 ```
 
-`is_public` turns the share link on or off. `share_slug` is 12 random URL-safe
-characters (72 bits), made when the deck is created; it can't be chosen or changed.
+`is_public` turns the share link on or off, and `show_owner` decides whether the share
+page shows your username. `share_slug` is 12 random URL-safe characters (72 bits), made
+when the deck is created; it can't be chosen, only replaced with a new random one by
+`POST /api/decks/<id>/share/regenerate/`.
 `GET /api/shared/<slug>/` needs no token and returns only what the share page shows:
 
 ```json
 { "slug": "Xox3Oq1Gi4pQ", "title": "Biology", "description": "", "tags": ["biology"],
-  "owner": "alice", "created_at": "2026-12-19T10:00:00Z", "card_count": 12,
+  "owner": null, "created_at": "2026-12-19T10:00:00Z", "card_count": 12,
   "cards": [{ "question": "Cell", "answer": "unit of life", "hint": "" }, ...] }
 ```
 

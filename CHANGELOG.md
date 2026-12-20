@@ -4,6 +4,41 @@ All notable changes to exam-prep, grouped by date. Entries are summarized from t
 
 ## 2026-12-20
 
+### Added (evening)
+- `POST /api/decks/<id>/share/regenerate/` gives a deck a new share link, so the old link
+  stops working. The share panel has a **New link** button with a confirm step.
+- `show_owner` on decks (off by default): the share page shows the owner's username only
+  when it is on, set with **Show my username on the share page**.
+- Personal card stars: `POST /api/cards/<id>/star/` sets or toggles a star, cards carry
+  `starred`, and `GET /api/decks/<id>/review/?starred=true` reviews only starred due cards.
+  Star buttons in review, study and on the deck page, and a **Review starred only** link.
+- **Reverse** in study mode: the answer is shown first and you guess the question
+  (`R` toggles it; remembered between visits).
+- Review session size of 10, 20 or all due cards, chosen in settings and saved on the device.
+- `POST /api/cards/<id>/undo/` takes back the last answer on a card (box, date, counts and
+  today's study count). Review has **Undo last answer** on the card view and the summary,
+  and the `U` key.
+- Search box on the deck page that filters its cards by every word typed.
+- Keyboard shortcut dialog, opened with `?` on any page.
+- Print stylesheet: the deck page prints as a two-column cheat sheet.
+- **Most due first** sort on the decks list.
+- `GET /api/auth/export/`: all of a user's data (account, settings, decks, cards, stars,
+  progress and study history) as a JSON download.
+- `POST /api/auth/delete/` deletes the account and all its data after checking the password
+  (rate-limited like password changes). Settings has a **Delete account** panel that asks
+  for the password and a confirmation tick.
+- Accessibility checks with `@axe-core/playwright`: an E2E test runs axe (WCAG 2.1 A and
+  AA) on the landing, login, register, decks, deck, share, review, summary, study, quiz,
+  dashboard and settings pages and the shortcut dialog, in the light and dark themes.
+
+### Changed (evening)
+- The share page no longer shows the owner's username unless they turn on `show_owner`.
+- The deck page refreshes its due and card counts after a card is edited or deleted.
+- Accessibility fixes from axe: the shortcut hint keys meet the contrast minimum, and the
+  review summary's figures use only `dt`/`dd` inside their definition list.
+- The end-of-review summary is its own component, so the review page's CSS fits its 4 kB
+  budget; the page looks the same, pixel for pixel.
+
 ### Added
 - Deck sharing. Decks have `is_public` and a random 12-character `share_slug` (the
   migration gives existing decks one). The deck page has a **Share** switch with the link
