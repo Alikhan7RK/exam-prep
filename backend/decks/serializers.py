@@ -41,6 +41,17 @@ class CardSerializer(serializers.ModelSerializer):
         return fields
 
 
+class BulkDeleteSerializer(serializers.Serializer):
+    MAX_IDS = 1000
+
+    ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        allow_empty=False,
+        max_length=MAX_IDS,
+        help_text='Ids of the cards to delete.',
+    )
+
+
 class TagListField(serializers.ListField):
     """Tags as a list of names; written names are trimmed, lowercased and de-duplicated."""
 

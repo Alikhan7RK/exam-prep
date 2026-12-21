@@ -3,6 +3,7 @@ from django.db.models import Count, Q, Sum
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -45,6 +46,7 @@ from .schema import (
 )
 from .serializers import (
     AnswerSerializer,
+    BulkDeleteSerializer,
     CardProgressSerializer,
     CardSerializer,
     DeckSerializer,
@@ -208,6 +210,22 @@ class DeckViewSet(viewsets.ModelViewSet):
         deck.share_slug = new_share_slug()
         deck.save(update_fields=['share_slug'])
         return Response(self.get_serializer(deck).data)
+
+    @extend_schema(
+        request=BulkDeleteSerializer,
+        responses={200: OpenApiResponse(description='{"deleted": <number of cards>}')},
+    )
+    @action(detail=True, methods=['post'], url_path='cards/bulk-delete')
+    def bulk_delete_cards(self, request, pk=None):
+        """Delete several cards of this deck at once: {"ids": [card ids]}.
+
+        Ids of cards in other decks are ignored, so nothing outside this deck is touched.
+        """
+        deck = self.get_object()
+        serializer = BulkDeleteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        deleted = deck.cards.filter(pk__in=serializer.validated_data['ids']).delete()[1]
+        return Response({'deleted': deleted.get('decks.Card', 0)})
 
     @import_schema
     @action(detail=False, methods=['post'], url_path='import')
