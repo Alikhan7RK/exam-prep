@@ -9,11 +9,11 @@ import { Icon } from './icon';
   template: `
     @if (hint()) {
       @if (shown()) {
-        <p class="card-hint" role="note"><span class="label">Hint:</span> {{ hint() }}</p>
+        <p class="card-hint" role="note"><span class="label" i18n>Hint:</span> {{ hint() }}</p>
       } @else {
         <button type="button" class="link" (click)="shown.set(true)">
           <app-icon name="bulb" [size]="18" />
-          Show hint
+          <ng-container i18n>Show hint</ng-container>
         </button>
       }
     }

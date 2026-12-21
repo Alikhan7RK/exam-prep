@@ -9,28 +9,28 @@ interface ShortcutGroup {
 
 export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   {
-    title: 'Review',
+    title: $localize`Review`,
     shortcuts: [
-      { keys: ['Space'], label: 'Show the answer' },
-      { keys: ['1'], label: "I didn't know it" },
-      { keys: ['2'], label: 'I knew it' },
-      { keys: ['U'], label: 'Undo the last answer' },
+      { keys: [$localize`Space`], label: $localize`Show the answer` },
+      { keys: ['1'], label: $localize`I didn't know it` },
+      { keys: ['2'], label: $localize`I knew it` },
+      { keys: ['U'], label: $localize`Undo the last answer` },
     ],
   },
   {
-    title: 'Study',
+    title: $localize`Study`,
     shortcuts: [
-      { keys: ['Space'], label: 'Flip the card' },
-      { keys: ['←', '→'], label: 'Previous / next card' },
-      { keys: ['S'], label: 'Shuffle on or off' },
-      { keys: ['R'], label: 'Reverse on or off' },
+      { keys: [$localize`Space`], label: $localize`Flip the card` },
+      { keys: ['←', '→'], label: $localize`Previous / next card` },
+      { keys: ['S'], label: $localize`Shuffle on or off` },
+      { keys: ['R'], label: $localize`Reverse on or off` },
     ],
   },
   {
-    title: 'Anywhere',
+    title: $localize`Anywhere`,
     shortcuts: [
-      { keys: ['?'], label: 'Show these shortcuts' },
-      { keys: ['Esc'], label: 'Close this dialog' },
+      { keys: ['?'], label: $localize`Show these shortcuts` },
+      { keys: ['Esc'], label: $localize`Close this dialog` },
     ],
   },
 ];
@@ -42,8 +42,8 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   template: `
     <dialog #dialog class="help" aria-labelledby="shortcut-help-title">
       <div class="head">
-        <h2 id="shortcut-help-title">Keyboard shortcuts</h2>
-        <button type="button" class="secondary small" (click)="close()">Close</button>
+        <h2 id="shortcut-help-title" i18n>Keyboard shortcuts</h2>
+        <button type="button" class="secondary small" (click)="close()" i18n>Close</button>
       </div>
       @for (group of groups; track group.title) {
         <section>

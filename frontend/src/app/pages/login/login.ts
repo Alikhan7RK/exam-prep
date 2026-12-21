@@ -28,7 +28,7 @@ export class Login {
   protected submit(): void {
     const { username, password } = this.form.getRawValue();
     if (!username || !password) {
-      this.error.set('Enter your username and password.');
+      this.error.set($localize`Enter your username and password.`);
       return;
     }
     this.loading.set(true);
@@ -39,8 +39,8 @@ export class Login {
         this.loading.set(false);
         this.error.set(
           err.status === 401
-            ? 'Wrong username or password.'
-            : httpErrorMessage(err, 'Could not log in. Please try again.'),
+            ? $localize`Wrong username or password.`
+            : httpErrorMessage(err, $localize`Could not log in. Please try again.`),
         );
       },
     });

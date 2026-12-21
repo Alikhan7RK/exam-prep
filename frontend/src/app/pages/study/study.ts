@@ -51,12 +51,13 @@ export class Study implements OnInit {
   protected readonly flipped = signal(false);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+  protected readonly text = { question: $localize`Question`, answer: $localize`Answer` };
   protected readonly shortcuts: Shortcut[] = [
-    { keys: ['Space'], label: 'flip' },
-    { keys: ['←', '→'], label: 'previous / next' },
-    { keys: ['S'], label: 'shuffle on/off' },
-    { keys: ['R'], label: 'reverse on/off' },
-    { keys: ['?'], label: 'all shortcuts' },
+    { keys: [$localize`Space`], label: $localize`flip` },
+    { keys: ['←', '→'], label: $localize`previous / next` },
+    { keys: ['S'], label: $localize`shuffle on/off` },
+    { keys: ['R'], label: $localize`reverse on/off` },
+    { keys: ['?'], label: $localize`all shortcuts` },
   ];
   protected readonly current = computed(() => this.cards()[this.index()]);
 
@@ -74,7 +75,7 @@ export class Study implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(httpErrorMessage(err, 'Could not load the cards.'));
+        this.error.set(httpErrorMessage(err, $localize`Could not load the cards.`));
         this.loading.set(false);
       },
     });

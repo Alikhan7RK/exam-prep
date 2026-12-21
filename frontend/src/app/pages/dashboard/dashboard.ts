@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
+import { plural } from '../../core/i18n';
 import { Stats } from '../../core/models';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
@@ -36,6 +37,16 @@ export class Dashboard implements OnInit {
     return rows.map((r) => ({ ...r, width: (r.count / max) * 100 }));
   });
 
+  protected boxTitle(row: { box: number; count: number; days: number }): string {
+    const cards = plural(row.count, {
+      one: $localize`:@@dashboard.boxCards.one:${row.count}:count: card`,
+      few: $localize`:@@dashboard.boxCards.few:${row.count}:count: cards`,
+      many: $localize`:@@dashboard.boxCards.many:${row.count}:count: cards`,
+      other: $localize`:@@dashboard.boxCards.other:${row.count}:count: cards`,
+    });
+    return $localize`Box ${row.box}:box:: ${cards}:cards:, reviewed every ${row.days}:days: days`;
+  }
+
   /** Reviews today counted towards the daily goal (capped at the goal). */
   protected readonly goalValue = computed(() => {
     const s = this.stats();
@@ -56,12 +67,22 @@ export class Dashboard implements OnInit {
     if (!s) return '';
     if (s.reviewed_today > 0) {
       return s.current_streak > 1
-        ? `Nice, you studied ${s.current_streak} days in a row.`
-        : 'Nice, you studied today. Come back tomorrow to keep your streak going.';
+        ? plural(s.current_streak, {
+            one: $localize`:@@dashboard.streakRun.one:Nice, you studied ${s.current_streak}:days: day in a row.`,
+            few: $localize`:@@dashboard.streakRun.few:Nice, you studied ${s.current_streak}:days: days in a row.`,
+            many: $localize`:@@dashboard.streakRun.many:Nice, you studied ${s.current_streak}:days: days in a row.`,
+            other: $localize`:@@dashboard.streakRun.other:Nice, you studied ${s.current_streak}:days: days in a row.`,
+          })
+        : $localize`Nice, you studied today. Come back tomorrow to keep your streak going.`;
     }
     return s.current_streak > 0
-      ? `Review a card today to keep your ${s.current_streak}-day streak.`
-      : 'Review a card today to start a streak.';
+      ? plural(s.current_streak, {
+          one: $localize`:@@dashboard.streakKeep.one:Review a card today to keep your ${s.current_streak}:days:-day streak.`,
+          few: $localize`:@@dashboard.streakKeep.few:Review a card today to keep your ${s.current_streak}:days:-day streak.`,
+          many: $localize`:@@dashboard.streakKeep.many:Review a card today to keep your ${s.current_streak}:days:-day streak.`,
+          other: $localize`:@@dashboard.streakKeep.other:Review a card today to keep your ${s.current_streak}:days:-day streak.`,
+        })
+      : $localize`Review a card today to start a streak.`;
   });
 
   ngOnInit(): void {
@@ -77,7 +98,7 @@ export class Dashboard implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(httpErrorMessage(err, 'Could not load your stats.'));
+        this.error.set(httpErrorMessage(err, $localize`Could not load your stats.`));
         this.loading.set(false);
       },
     });

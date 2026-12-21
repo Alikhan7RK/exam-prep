@@ -1,25 +1,25 @@
 <section class="hero">
   <div class="hero-copy">
-    <p class="eyebrow">Flashcards from your own notes</p>
-    <h1>Turn lecture notes into <span class="hl">flashcards</span></h1>
-    <p class="lead">
+    <p class="eyebrow" i18n>Flashcards from your own notes</p>
+    <h1 i18n>Turn lecture notes into <span class="hl">flashcards</span></h1>
+    <p class="lead" i18n>
       Paste your notes and exam-prep makes a deck of cards you can study, review with spaced
       repetition and quiz yourself on.
     </p>
     <div class="actions">
-      <a class="button big" routerLink="/register">Create a free account</a>
-      <a class="button secondary big" routerLink="/login">Log in</a>
+      <a class="button big" routerLink="/register" i18n>Create a free account</a>
+      <a class="button secondary big" routerLink="/login" i18n>Log in</a>
     </div>
-    <p class="fine">No AI, no API keys. Your notes stay plain text.</p>
+    <p class="fine" i18n>No AI, no API keys. Your notes stay plain text.</p>
   </div>
 
   <div class="mock" aria-hidden="true">
     <div class="sheet">
-      <p class="sheet-title">Biology · week 3</p>
-      <p><b>Mitochondria</b> - powerhouse of the cell</p>
-      <p><b>Osmosis</b> - water moving across a membrane</p>
-      <p><b>Q:</b> What does DNA stand for?</p>
-      <p><b>A:</b> Deoxyribonucleic acid</p>
+      <p class="sheet-title" i18n>Biology · week 3</p>
+      <p i18n><b>Mitochondria</b> - powerhouse of the cell</p>
+      <p i18n><b>Osmosis</b> - water moving across a membrane</p>
+      <p i18n><b>Q:</b> What does DNA stand for?</p>
+      <p i18n><b>A:</b> Deoxyribonucleic acid</p>
     </div>
     <div class="deck">
       <div class="mock-card back-2"></div>
@@ -27,25 +27,29 @@
       <div class="mock-card top">
         <div class="mock-inner">
           <div class="mock-face front">
-            <span class="mock-label">Question</span>
-            <span class="mock-q">What is osmosis?</span>
+            <span class="mock-label" i18n>Question</span>
+            <span class="mock-q" i18n>What is osmosis?</span>
           </div>
           <div class="mock-face answer">
-            <span class="mock-label">Answer</span>
-            <span class="mock-a">Water moving across a membrane</span>
+            <span class="mock-label" i18n>Answer</span>
+            <span class="mock-a" i18n>Water moving across a membrane</span>
           </div>
         </div>
       </div>
       <div class="mock-buttons">
-        <span class="mock-btn miss"><app-icon name="x" [size]="16" /> I didn't</span>
-        <span class="mock-btn hit"><app-icon name="check" [size]="16" /> I knew it</span>
+        <span class="mock-btn miss"
+          ><app-icon name="x" [size]="16" /><span i18n>I didn't</span></span
+        >
+        <span class="mock-btn hit"
+          ><app-icon name="check" [size]="16" /><span i18n>I knew it</span></span
+        >
       </div>
     </div>
   </div>
 </section>
 
 <section class="how" aria-labelledby="how-heading">
-  <h2 id="how-heading">How it works</h2>
+  <h2 id="how-heading" i18n>How it works</h2>
   <ol class="steps">
     @for (step of steps; track step) {
       <li>{{ step }}</li>
@@ -54,7 +58,7 @@
 </section>
 
 <section aria-labelledby="features-heading">
-  <h2 id="features-heading">Features</h2>
+  <h2 id="features-heading" i18n>Features</h2>
   <ul class="features">
     @for (feature of features; track feature.title) {
       <li>
@@ -67,10 +71,10 @@
 </section>
 
 <section class="cta">
-  <h2>Ready for your next <span class="hl">exam</span>?</h2>
-  <p>Make your first deck in under a minute.</p>
+  <h2 i18n>Ready for your next <span class="hl">exam</span>?</h2>
+  <p i18n>Make your first deck in under a minute.</p>
   <div class="actions">
-    <a class="button big" routerLink="/register">Register</a>
-    <a class="button secondary big" routerLink="/login">Log in</a>
+    <a class="button big" routerLink="/register" i18n>Register</a>
+    <a class="button secondary big" routerLink="/login" i18n>Log in</a>
   </div>
 </section>

@@ -1,18 +1,18 @@
-<h1>Settings</h1>
+<h1 i18n>Settings</h1>
 
 @if (loading()) {
-  <app-loading label="Loading settings…" />
+  <app-loading label="Loading settings…" i18n-label />
 } @else if (loadError()) {
   <app-error-message [message]="loadError()" (retry)="load()" />
 } @else {
   <section class="panel" aria-labelledby="goal-heading">
-    <h2 id="goal-heading">Daily review goal</h2>
-    <p class="caption">
+    <h2 id="goal-heading" i18n>Daily review goal</h2>
+    <p class="caption" i18n>
       How many cards you want to review each day. The dashboard shows your progress.
     </p>
     <form [formGroup]="goalForm" (ngSubmit)="saveGoal()" class="form">
       <label>
-        Cards per day
+        <ng-container i18n>Cards per day</ng-container>
         <input
           type="number"
           formControlName="dailyGoal"
@@ -28,18 +28,22 @@
       }
       <div class="actions">
         <button type="submit" [disabled]="savingGoal()">
-          {{ savingGoal() ? 'Saving…' : 'Save goal' }}
+          @if (savingGoal()) {
+            <ng-container i18n>Saving…</ng-container>
+          } @else {
+            <ng-container i18n>Save goal</ng-container>
+          }
         </button>
         @if (goalSaved()) {
-          <span class="saved" role="status">Saved ✓</span>
+          <span class="saved" role="status" i18n>Saved ✓</span>
         }
       </div>
     </form>
   </section>
 
   <section class="panel" aria-labelledby="size-heading">
-    <h2 id="size-heading">Review session size</h2>
-    <p class="caption">
+    <h2 id="size-heading" i18n>Review session size</h2>
+    <p class="caption" i18n>
       How many due cards one review takes. The rest wait for the next session. Saved on this device.
     </p>
     <div class="sizes" role="radiogroup" aria-labelledby="size-heading">
@@ -56,22 +60,22 @@
         </label>
       }
       @if (reviewSizeSaved()) {
-        <span class="saved" role="status">Saved ✓</span>
+        <span class="saved" role="status" i18n>Saved ✓</span>
       }
     </div>
   </section>
 
   <section class="panel" aria-labelledby="timezone-heading">
-    <h2 id="timezone-heading">Time zone</h2>
-    <p class="caption">
+    <h2 id="timezone-heading" i18n>Time zone</h2>
+    <p class="caption" i18n>
       Your study day starts at midnight in this time zone. It decides your streak, today's goal
       progress and the activity heatmap.
     </p>
     <form [formGroup]="timezoneForm" (ngSubmit)="saveTimezone()" class="form">
       <label>
-        Time zone
+        <ng-container i18n>Time zone</ng-container>
         <select formControlName="timezone" (change)="timezoneSaved.set(false)">
-          <option value="">Not set (UTC)</option>
+          <option value="" i18n>Not set (UTC)</option>
           @for (zone of zones(); track zone) {
             <option [value]="zone">{{ zone }}</option>
           }
@@ -79,8 +83,8 @@
       </label>
       @if (browserZone && timezoneForm.controls.timezone.value !== browserZone) {
         <div class="actions">
-          <span class="caption hint">Your browser is set to {{ browserZone }}.</span>
-          <button type="button" class="secondary" (click)="useBrowserZone()">
+          <span class="caption hint" i18n>Your browser is set to {{ browserZone }}.</span>
+          <button type="button" class="secondary" (click)="useBrowserZone()" i18n>
             Use {{ browserZone }}
           </button>
         </div>
@@ -90,28 +94,32 @@
       }
       <div class="actions">
         <button type="submit" [disabled]="savingTimezone()">
-          {{ savingTimezone() ? 'Saving…' : 'Save time zone' }}
+          @if (savingTimezone()) {
+            <ng-container i18n>Saving…</ng-container>
+          } @else {
+            <ng-container i18n>Save time zone</ng-container>
+          }
         </button>
         @if (timezoneSaved()) {
-          <span class="saved" role="status">Time zone saved ✓</span>
+          <span class="saved" role="status" i18n>Time zone saved ✓</span>
         }
       </div>
     </form>
   </section>
 
   <section class="panel" aria-labelledby="password-heading">
-    <h2 id="password-heading">Change password</h2>
+    <h2 id="password-heading" i18n>Change password</h2>
     <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="form">
       <label>
-        Current password
+        <ng-container i18n>Current password</ng-container>
         <input type="password" formControlName="current" autocomplete="current-password" />
       </label>
       <label>
-        New password
+        <ng-container i18n>New password</ng-container>
         <input type="password" formControlName="next" autocomplete="new-password" />
       </label>
       <label>
-        Repeat new password
+        <ng-container i18n>Repeat new password</ng-container>
         <input type="password" formControlName="confirm" autocomplete="new-password" />
       </label>
       @if (passwordErrors().length) {
@@ -123,36 +131,44 @@
       }
       <div class="actions">
         <button type="submit" [disabled]="savingPassword()">
-          {{ savingPassword() ? 'Changing…' : 'Change password' }}
+          @if (savingPassword()) {
+            <ng-container i18n>Changing…</ng-container>
+          } @else {
+            <ng-container i18n>Change password</ng-container>
+          }
         </button>
         @if (passwordChanged()) {
-          <span class="saved" role="status">Password changed ✓</span>
+          <span class="saved" role="status" i18n>Password changed ✓</span>
         }
       </div>
     </form>
   </section>
 
   <section class="panel danger-zone" aria-labelledby="delete-heading">
-    <h2 id="delete-heading">Delete account</h2>
-    <p class="caption">
+    <h2 id="delete-heading" i18n>Delete account</h2>
+    <p class="caption" i18n>
       Deletes your account with all your decks, cards, stars, progress and study history. This can't
       be undone. Decks others copied from your share links stay theirs.
     </p>
     <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" class="form">
       <label>
-        Password
+        <ng-container i18n>Password</ng-container>
         <input type="password" formControlName="password" autocomplete="current-password" />
       </label>
       <label class="check">
         <input type="checkbox" formControlName="understood" />
-        I understand that my data will be deleted for good
+        <ng-container i18n>I understand that my data will be deleted for good</ng-container>
       </label>
       @if (deleteError()) {
         <p class="error" role="alert">{{ deleteError() }}</p>
       }
       <div class="actions">
         <button type="submit" class="danger" [disabled]="deletingAccount()">
-          {{ deletingAccount() ? 'Deleting…' : 'Delete my account' }}
+          @if (deletingAccount()) {
+            <ng-container i18n>Deleting…</ng-container>
+          } @else {
+            <ng-container i18n>Delete my account</ng-container>
+          }
         </button>
       </div>
     </form>

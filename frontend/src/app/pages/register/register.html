@@ -1,27 +1,27 @@
 <div class="auth-card">
-  <h1>Create an account</h1>
+  <h1 i18n>Create an account</h1>
 
   <form [formGroup]="form" (ngSubmit)="submit()" class="form">
     <label>
-      Username
+      <ng-container i18n>Username</ng-container>
       <input formControlName="username" autocomplete="username" required />
       @for (msg of fieldErrors().username; track msg) {
         <span class="field-error">{{ msg }}</span>
       }
     </label>
     <label>
-      Email <small>(optional)</small>
+      <ng-container i18n>Email <small>(optional)</small></ng-container>
       <input formControlName="email" type="email" autocomplete="email" />
       @for (msg of fieldErrors().email; track msg) {
         <span class="field-error">{{ msg }}</span>
       }
     </label>
     <label>
-      Password
+      <ng-container i18n>Password</ng-container>
       <input formControlName="password" type="password" autocomplete="new-password" required />
     </label>
     <label>
-      Confirm password
+      <ng-container i18n>Confirm password</ng-container>
       <input formControlName="confirm" type="password" autocomplete="new-password" required />
       @for (msg of fieldErrors().password; track msg) {
         <span class="field-error">{{ msg }}</span>
@@ -33,11 +33,18 @@
     }
 
     <button type="submit" [disabled]="loading()">
-      {{ loading() ? 'Creating account…' : 'Create account' }}
+      @if (loading()) {
+        <ng-container i18n>Creating account…</ng-container>
+      } @else {
+        <ng-container i18n>Create account</ng-container>
+      }
     </button>
   </form>
 
   <p class="switch">
-    Already have an account? <a routerLink="/login" queryParamsHandling="preserve">Log in</a>
+    <ng-container i18n
+      >Already have an account?
+      <a routerLink="/login" queryParamsHandling="preserve">Log in</a></ng-container
+    >
   </p>
 </div>

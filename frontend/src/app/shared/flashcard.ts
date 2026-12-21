@@ -142,8 +142,8 @@ import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angula
 })
 export class Flashcard {
   readonly flipped = input(false);
-  readonly frontLabel = input('Question');
-  readonly backLabel = input('Answer');
+  readonly frontLabel = input($localize`Question`);
+  readonly backLabel = input($localize`Answer`);
 
   /** Stays true once the card has been flipped, so flipping back still shows the answer. */
   protected readonly backAttached = linkedSignal<boolean, boolean>({

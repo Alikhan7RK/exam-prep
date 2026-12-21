@@ -60,7 +60,7 @@ export class SharedDeckPage {
       },
       error: (err) => {
         if (err.status === 404) this.notFound.set(true);
-        else this.error.set(httpErrorMessage(err, 'Could not load this deck.'));
+        else this.error.set(httpErrorMessage(err, $localize`Could not load this deck.`));
         this.loading.set(false);
       },
     });
@@ -75,8 +75,8 @@ export class SharedDeckPage {
         this.copying.set(false);
         this.copyError.set(
           err.status === 404
-            ? 'This deck is no longer shared.'
-            : httpErrorMessage(err, 'Could not copy this deck.'),
+            ? $localize`This deck is no longer shared.`
+            : httpErrorMessage(err, $localize`Could not copy this deck.`),
         );
       },
     });

@@ -6,7 +6,7 @@ import { Component, input, output } from '@angular/core';
   template: `
     <span>{{ message() }}</span>
     @if (retryable()) {
-      <button type="button" class="secondary" (click)="retry.emit()">Try again</button>
+      <button type="button" class="secondary" (click)="retry.emit()" i18n>Try again</button>
     }
   `,
   styles: `

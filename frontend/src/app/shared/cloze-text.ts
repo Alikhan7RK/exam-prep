@@ -20,7 +20,7 @@ type Part = { text: string } | { fill: string } | { blank: true };
     } @else if ('fill' in part) {
       <mark class="filled">{{ part.fill }}</mark>
     } @else {
-      <span class="blank"><span class="visually-hidden">blank</span></span>
+      <span class="blank"><span class="visually-hidden" i18n>blank</span></span>
     }
   }`,
   styles: `

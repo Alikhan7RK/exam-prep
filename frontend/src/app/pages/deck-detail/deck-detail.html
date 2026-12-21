@@ -1,13 +1,13 @@
 @if (loading()) {
-  <app-loading label="Loading deck…" />
+  <app-loading label="Loading deck…" i18n-label />
 } @else if (error()) {
   <app-error-message [message]="error()" (retry)="load()" />
-  <a routerLink="/decks">Back to decks</a>
+  <a routerLink="/decks" i18n>Back to decks</a>
 } @else if (deck(); as deck) {
   <header class="header">
     <a class="back" routerLink="/decks">
       <app-icon name="arrowLeft" [size]="18" />
-      All decks
+      <ng-container i18n>All decks</ng-container>
     </a>
     <h1>{{ deck.title }}</h1>
     @if (deck.description) {
@@ -18,12 +18,20 @@
         <input
           formControlName="tags"
           aria-label="Tags, separated by commas"
+          i18n-aria-label
           placeholder="e.g. biology, midterm"
+          i18n-placeholder
         />
         <button type="submit" [disabled]="savingTags()">
-          {{ savingTags() ? 'Saving…' : 'Save tags' }}
+          @if (savingTags()) {
+            <ng-container i18n>Saving…</ng-container>
+          } @else {
+            <ng-container i18n>Save tags</ng-container>
+          }
         </button>
-        <button type="button" class="secondary" (click)="editingTags.set(false)">Cancel</button>
+        <button type="button" class="secondary" (click)="editingTags.set(false)" i18n>
+          Cancel
+        </button>
       </form>
       @if (tagsError()) {
         <app-error-message [message]="tagsError()" [retryable]="false" />
@@ -34,48 +42,58 @@
           <a class="tag" routerLink="/decks" [queryParams]="{ tag }">#{{ tag }}</a>
         }
         <button type="button" class="link" (click)="startTagEdit(deck)">
-          {{ deck.tags.length ? 'Edit tags' : '+ Add tags' }}
+          @if (deck.tags.length) {
+            <ng-container i18n>Edit tags</ng-container>
+          } @else {
+            <ng-container i18n>+ Add tags</ng-container>
+          }
         </button>
       </div>
     }
   </header>
 
   <div class="overview">
-    <section class="study-panel" aria-label="Study this deck">
+    <section class="study-panel" aria-label="Study this deck" i18n-aria-label>
       @let due = deck.due_count;
       @if (due === 0) {
         <p class="due-line">
           <app-icon name="check" [size]="22" />
-          <span><strong>Nothing due today.</strong> Study or quiz yourself any time.</span>
+          <span i18n><strong>Nothing due today.</strong> Study or quiz yourself any time.</span>
         </p>
       } @else {
         <p class="due-line">
           <span class="due-number">{{ due }}</span>
-          <span>{{ due === 1 ? 'card is' : 'cards are' }} due for review today</span>
+          <span i18n>{due, plural,
+            =1 {card is due for review today}
+            other {cards are due for review today}
+          }</span>
         </p>
       }
       <div class="study-actions">
         @if (due === 0) {
           <a class="button big" [routerLink]="['/decks', deck.id, 'study']">
             <app-icon name="notes" />
-            Study
+            <ng-container i18n>Study</ng-container>
           </a>
-          <a class="button secondary" [routerLink]="['/decks', deck.id, 'review']">
+          <a class="button secondary" [routerLink]="['/decks', deck.id, 'review']" i18n>
             Check for due cards
           </a>
         } @else {
           <a class="button big" [routerLink]="['/decks', deck.id, 'review']">
             <app-icon name="repeat" />
-            Review {{ due }} due {{ due === 1 ? 'card' : 'cards' }}
+            <ng-container i18n>{due, plural,
+              =1 {Review 1 due card}
+              other {Review {{ due }} due cards}
+            }</ng-container>
           </a>
           <a class="button secondary" [routerLink]="['/decks', deck.id, 'study']">
             <app-icon name="notes" [size]="18" />
-            Study
+            <ng-container i18n>Study</ng-container>
           </a>
         }
         <a class="button secondary" [routerLink]="['/decks', deck.id, 'quiz']">
           <app-icon name="quiz" [size]="18" />
-          Take quiz
+          <ng-container i18n>Take quiz</ng-container>
         </a>
       </div>
       @if (starredCount(); as starred) {
@@ -85,16 +103,16 @@
           [queryParams]="{ starred: 1 }"
         >
           <app-icon name="star" [size]="16" [filled]="true" />
-          Review starred only ({{ starred }})
+          <ng-container i18n>Review starred only ({{ starred }})</ng-container>
         </a>
       }
     </section>
 
     @if (accuracy(); as acc) {
-      <section class="accuracy" aria-label="Review accuracy">
-        <h2 class="panel-label">Accuracy</h2>
+      <section class="accuracy" aria-label="Review accuracy" i18n-aria-label>
+        <h2 class="panel-label" i18n>Accuracy</h2>
         @if (acc.accuracy !== null) {
-          <p>
+          <p i18n>
             <strong class="accuracy-value">{{ acc.accuracy | percent }}</strong> accuracy ·
             {{ acc.correct }} known, {{ acc.wrong }} missed in reviews
           </p>
@@ -102,13 +120,13 @@
             <span [style.width.%]="acc.accuracy * 100"></span>
           </div>
         } @else {
-          <p class="muted">No review answers yet. Accuracy appears after your first review.</p>
+          <p class="muted" i18n>No review answers yet. Accuracy appears after your first review.</p>
         }
       </section>
     }
   </div>
 
-  <div class="manage" role="group" aria-label="Manage deck">
+  <div class="manage" role="group" aria-label="Manage deck" i18n-aria-label>
     <button
       type="button"
       class="secondary small"
@@ -116,7 +134,11 @@
       (click)="exportDeck(deck, 'json')"
     >
       <app-icon name="download" [size]="16" />
-      {{ exporting() === 'json' ? 'Exporting…' : 'Export JSON' }}
+      @if (exporting() === 'json') {
+        <ng-container i18n>Exporting…</ng-container>
+      } @else {
+        <ng-container i18n>Export JSON</ng-container>
+      }
     </button>
     <button
       type="button"
@@ -125,7 +147,11 @@
       (click)="exportDeck(deck, 'csv')"
     >
       <app-icon name="download" [size]="16" />
-      {{ exporting() === 'csv' ? 'Exporting…' : 'Export CSV' }}
+      @if (exporting() === 'csv') {
+        <ng-container i18n>Exporting…</ng-container>
+      } @else {
+        <ng-container i18n>Export CSV</ng-container>
+      }
     </button>
     <button
       type="button"
@@ -134,11 +160,19 @@
       (click)="duplicateDeck(deck)"
     >
       <app-icon name="copy" [size]="16" />
-      {{ duplicating() ? 'Duplicating…' : 'Duplicate deck' }}
+      @if (duplicating()) {
+        <ng-container i18n>Duplicating…</ng-container>
+      } @else {
+        <ng-container i18n>Duplicate deck</ng-container>
+      }
     </button>
     <button type="button" class="danger small" [disabled]="deleting()" (click)="deleteDeck(deck)">
       <app-icon name="trash" [size]="16" />
-      {{ deleting() ? 'Deleting…' : 'Delete deck' }}
+      @if (deleting()) {
+        <ng-container i18n>Deleting…</ng-container>
+      } @else {
+        <ng-container i18n>Delete deck</ng-container>
+      }
     </button>
   </div>
 
@@ -146,12 +180,15 @@
     <div class="share-head">
       <span class="share-icon"><app-icon name="link" /></span>
       <div class="share-text">
-        <h2 id="share-heading">Share with classmates</h2>
+        <h2 id="share-heading" i18n>Share with classmates</h2>
         <p>
           @if (deck.is_public) {
-            Anyone with the link can see these cards and copy the deck. Your progress stays private.
+            <ng-container i18n
+              >Anyone with the link can see these cards and copy the deck. Your progress stays
+              private.</ng-container
+            >
           } @else {
-            Only you can see this deck.
+            <ng-container i18n>Only you can see this deck.</ng-container>
           }
         </p>
       </div>
@@ -164,7 +201,7 @@
           (change)="setShared(deck, $any($event.target).checked)"
         />
         <span class="track" aria-hidden="true"></span>
-        <span class="switch-label">Share</span>
+        <span class="switch-label" i18n>Share</span>
       </label>
     </div>
     @if (deck.is_public) {
@@ -173,12 +210,17 @@
           #linkField
           readonly
           aria-label="Share link"
+          i18n-aria-label
           [value]="shareUrl(deck)"
           (focus)="linkField.select()"
         />
         <button type="button" (click)="copyShareLink(deck, linkField)">
           <app-icon [name]="linkCopied() ? 'check' : 'copy'" [size]="18" />
-          {{ linkCopied() ? 'Copied' : 'Copy link' }}
+          @if (linkCopied()) {
+            <ng-container i18n>Copied</ng-container>
+          } @else {
+            <ng-container i18n>Copy link</ng-container>
+          }
         </button>
       </div>
       <label class="show-owner">
@@ -188,27 +230,31 @@
           [disabled]="savingShare()"
           (change)="setShowOwner(deck, $any($event.target).checked)"
         />
-        Show my username on the share page
+        <ng-container i18n>Show my username on the share page</ng-container>
       </label>
       @if (confirmingNewLink()) {
-        <div class="new-link-confirm" role="group" aria-label="Confirm new link">
-          <p>Make a new link? The current link stops working for everyone who has it.</p>
+        <div class="new-link-confirm" role="group" aria-label="Confirm new link" i18n-aria-label>
+          <p i18n>Make a new link? The current link stops working for everyone who has it.</p>
           <button
             type="button"
             class="danger small"
             [disabled]="savingShare()"
             (click)="regenerateLink(deck)"
           >
-            {{ savingShare() ? 'Making link…' : 'Make new link' }}
+            @if (savingShare()) {
+              <ng-container i18n>Making link…</ng-container>
+            } @else {
+              <ng-container i18n>Make new link</ng-container>
+            }
           </button>
-          <button type="button" class="secondary small" (click)="confirmingNewLink.set(false)">
+          <button type="button" class="secondary small" (click)="confirmingNewLink.set(false)" i18n>
             Cancel
           </button>
         </div>
       } @else {
         <p class="new-link">
           @if (linkReplaced()) {
-            <span class="new-link-done" role="status"
+            <span class="new-link-done" role="status" i18n
               >New link made. The old link no longer works.</span
             >
           }
@@ -216,6 +262,7 @@
             type="button"
             class="link"
             (click)="confirmingNewLink.set(true); linkReplaced.set(false)"
+            i18n
           >
             New link
           </button>
@@ -237,7 +284,10 @@
 
   <div class="cards-top">
     <h2 class="cards-heading">
-      {{ cards().length }} {{ cards().length === 1 ? 'card' : 'cards' }}
+      <ng-container i18n>{cards().length, plural,
+        =1 {1 card}
+        other {{{ cards().length }} cards}
+      }</ng-container>
     </h2>
     @if (cards().length) {
       <div class="card-search">
@@ -245,7 +295,9 @@
         <input
           type="search"
           aria-label="Search cards"
+          i18n-aria-label
           placeholder="Search cards"
+          i18n-placeholder
           [value]="cardQuery()"
           (input)="cardQuery.set($any($event.target).value)"
         />
@@ -254,10 +306,15 @@
   </div>
   @if (cardQuery().trim()) {
     <p class="search-count" role="status">
-      {{ shownCards().length }} of {{ cards().length }}
-      {{ cards().length === 1 ? 'card matches' : 'cards match' }}
+      <ng-container i18n
+        >{{ shownCards().length }} of
+        {cards().length, plural,
+          =1 {{{ cards().length }} card matches}
+          other {{{ cards().length }} cards match}
+        }</ng-container
+      >
       @if (!shownCards().length) {
-        · <button type="button" class="link" (click)="cardQuery.set('')">Clear search</button>
+        · <button type="button" class="link" (click)="cardQuery.set('')" i18n>Clear search</button>
       }
     </p>
   }
@@ -267,15 +324,17 @@
         <li class="editing">
           <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveEdit(card)">
             <label>
-              Question
+              <ng-container i18n>Question</ng-container>
               <textarea formControlName="question" rows="2"></textarea>
             </label>
             <label>
-              Answer
+              <ng-container i18n>Answer</ng-container>
               <textarea formControlName="answer" rows="3"></textarea>
             </label>
             <label>
-              Hint <small>(optional, shown on request while studying)</small>
+              <ng-container i18n
+                >Hint <small>(optional, shown on request while studying)</small></ng-container
+              >
               <input formControlName="hint" maxlength="300" />
             </label>
             @if (cardError()) {
@@ -283,9 +342,13 @@
             }
             <div class="edit-actions">
               <button type="submit" [disabled]="saving()">
-                {{ saving() ? 'Saving…' : 'Save' }}
+                @if (saving()) {
+                  <ng-container i18n>Saving…</ng-container>
+                } @else {
+                  <ng-container i18n>Save</ng-container>
+                }
               </button>
-              <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+              <button type="button" class="secondary" (click)="cancelEdit()" i18n>Cancel</button>
             </div>
           </form>
         </li>
@@ -309,6 +372,7 @@
               class="icon-button"
               (click)="startEdit(card)"
               aria-label="Edit card"
+              i18n-aria-label
             >
               <app-icon name="pencil" [size]="18" />
             </button>
@@ -317,6 +381,7 @@
               class="icon-button delete"
               (click)="deleteCard(card)"
               aria-label="Delete card"
+              i18n-aria-label
             >
               <app-icon name="trash" [size]="18" />
             </button>
@@ -327,9 +392,11 @@
       <!-- With cards, an empty list means the search matched nothing; the count says so. -->
       @if (!cards().length) {
         <li>
-          <app-empty-state icon="layers" heading="No cards yet">
-            This deck has no cards yet. Cards are generated from notes like “Term - definition” or
-            “Q: … / A: …” when you create a deck.
+          <app-empty-state icon="layers" heading="No cards yet" i18n-heading>
+            <ng-container i18n
+              >This deck has no cards yet. Cards are generated from notes like “Term - definition”
+              or “Q: … / A: …” when you create a deck.</ng-container
+            >
           </app-empty-state>
         </li>
       }

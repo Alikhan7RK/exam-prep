@@ -124,7 +124,7 @@ export class DeckDetail {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(httpErrorMessage(err, 'Could not load this deck.'));
+        this.error.set(httpErrorMessage(err, $localize`Could not load this deck.`));
         this.loading.set(false);
       },
     });
@@ -157,7 +157,7 @@ export class DeckDetail {
         this.savingShare.set(false);
       },
       error: (err) => {
-        this.shareError.set(httpErrorMessage(err, 'Could not change sharing.'));
+        this.shareError.set(httpErrorMessage(err, $localize`Could not change sharing.`));
         this.savingShare.set(false);
       },
     });
@@ -173,7 +173,7 @@ export class DeckDetail {
         this.savingShare.set(false);
       },
       error: (err) => {
-        this.shareError.set(httpErrorMessage(err, 'Could not change this setting.'));
+        this.shareError.set(httpErrorMessage(err, $localize`Could not change this setting.`));
         this.savingShare.set(false);
       },
     });
@@ -192,7 +192,7 @@ export class DeckDetail {
         this.linkReplaced.set(true);
       },
       error: (err) => {
-        this.shareError.set(httpErrorMessage(err, 'Could not make a new link.'));
+        this.shareError.set(httpErrorMessage(err, $localize`Could not make a new link.`));
         this.savingShare.set(false);
       },
     });
@@ -216,7 +216,9 @@ export class DeckDetail {
   private selectLink(field: HTMLInputElement): void {
     field.focus();
     field.select();
-    this.shareError.set('Could not copy automatically. The link is selected: copy it by hand.');
+    this.shareError.set(
+      $localize`Could not copy automatically. The link is selected: copy it by hand.`,
+    );
   }
 
   /** Copy the deck (cards and tags, not progress) and open the copy. */
@@ -231,7 +233,7 @@ export class DeckDetail {
       },
       error: (err) => {
         this.duplicating.set(false);
-        this.cardError.set(httpErrorMessage(err, 'Could not duplicate this deck.'));
+        this.cardError.set(httpErrorMessage(err, $localize`Could not duplicate this deck.`));
       },
     });
   }
@@ -257,7 +259,7 @@ export class DeckDetail {
         this.savingTags.set(false);
       },
       error: (err) => {
-        this.tagsError.set(httpErrorMessage(err, 'Could not save the tags.'));
+        this.tagsError.set(httpErrorMessage(err, $localize`Could not save the tags.`));
         this.savingTags.set(false);
       },
     });
@@ -283,11 +285,13 @@ export class DeckDetail {
     const answer = this.editForm.controls.answer.value.trim();
     const hint = this.editForm.controls.hint.value.trim();
     if (!question || !answer) {
-      this.cardError.set('Question and answer cannot be empty.');
+      this.cardError.set($localize`Question and answer cannot be empty.`);
       return;
     }
     if (question.length > 500 || answer.length > 2000 || hint.length > 300) {
-      this.cardError.set('Too long: questions can have 500 characters, answers 2000, hints 300.');
+      this.cardError.set(
+        $localize`Too long: questions can have 500 characters, answers 2000, hints 300.`,
+      );
       return;
     }
     this.saving.set(true);
@@ -300,13 +304,13 @@ export class DeckDetail {
       },
       error: (err) => {
         this.saving.set(false);
-        this.cardError.set(httpErrorMessage(err, 'Could not save the card.'));
+        this.cardError.set(httpErrorMessage(err, $localize`Could not save the card.`));
       },
     });
   }
 
   protected deleteCard(card: Card): void {
-    if (!confirm(`Delete the card "${card.question}"?`)) {
+    if (!confirm($localize`Delete the card “${card.question}:question:”?`)) {
       return;
     }
     this.api.deleteCard(card.id).subscribe({
@@ -314,7 +318,8 @@ export class DeckDetail {
         this.cards.update((cards) => cards.filter((c) => c.id !== card.id));
         this.refreshCounts(card.deck);
       },
-      error: (err) => this.cardError.set(httpErrorMessage(err, 'Could not delete the card.')),
+      error: (err) =>
+        this.cardError.set(httpErrorMessage(err, $localize`Could not delete the card.`)),
     });
   }
 
@@ -337,19 +342,19 @@ export class DeckDetail {
       },
       error: (err) => {
         this.exporting.set(null);
-        this.cardError.set(httpErrorMessage(err, 'Could not export the deck.'));
+        this.cardError.set(httpErrorMessage(err, $localize`Could not export the deck.`));
       },
     });
   }
 
   protected deleteDeck(deck: Deck): void {
-    if (confirm(`Delete "${deck.title}" and all its cards?`)) {
+    if (confirm($localize`Delete “${deck.title}:title:” and all its cards?`)) {
       this.deleting.set(true);
       this.api.deleteDeck(deck.id).subscribe({
         next: () => this.router.navigate(['/decks']),
         error: (err) => {
           this.deleting.set(false);
-          this.cardError.set(httpErrorMessage(err, 'Could not delete the deck.'));
+          this.cardError.set(httpErrorMessage(err, $localize`Could not delete the deck.`));
         },
       });
     }

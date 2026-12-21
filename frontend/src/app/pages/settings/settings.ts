@@ -94,7 +94,7 @@ export class Settings implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.loadError.set(httpErrorMessage(err, 'Could not load your settings.'));
+        this.loadError.set(httpErrorMessage(err, $localize`Could not load your settings.`));
         this.loading.set(false);
       },
     });
@@ -111,7 +111,9 @@ export class Settings implements OnInit {
     this.goalSaved.set(false);
     const goal = this.goalForm.controls.dailyGoal;
     if (goal.invalid || !Number.isInteger(goal.value)) {
-      this.goalError.set(`Choose a whole number of cards from 1 to ${MAX_DAILY_GOAL}.`);
+      this.goalError.set(
+        $localize`Choose a whole number of cards from 1 to ${MAX_DAILY_GOAL}:max:.`,
+      );
       return;
     }
     this.savingGoal.set(true);
@@ -125,7 +127,7 @@ export class Settings implements OnInit {
       error: (err) => {
         this.savingGoal.set(false);
         this.goalError.set(
-          err.error?.daily_goal?.[0] ?? httpErrorMessage(err, 'Could not save your goal.'),
+          err.error?.daily_goal?.[0] ?? httpErrorMessage(err, $localize`Could not save your goal.`),
         );
       },
     });
@@ -150,7 +152,8 @@ export class Settings implements OnInit {
       error: (err) => {
         this.savingTimezone.set(false);
         this.timezoneError.set(
-          err.error?.timezone?.[0] ?? httpErrorMessage(err, 'Could not save your time zone.'),
+          err.error?.timezone?.[0] ??
+            httpErrorMessage(err, $localize`Could not save your time zone.`),
         );
       },
     });
@@ -165,11 +168,13 @@ export class Settings implements OnInit {
   protected deleteAccount(): void {
     const { password, understood } = this.deleteForm.getRawValue();
     if (!understood) {
-      this.deleteError.set('Tick the box to confirm that your data will be deleted for good.');
+      this.deleteError.set(
+        $localize`Tick the box to confirm that your data will be deleted for good.`,
+      );
       return;
     }
     if (!password) {
-      this.deleteError.set('Enter your password to delete your account.');
+      this.deleteError.set($localize`Enter your password to delete your account.`);
       return;
     }
     this.deletingAccount.set(true);
@@ -180,7 +185,8 @@ export class Settings implements OnInit {
         this.deletingAccount.set(false);
         const messages = (err.error?.password ?? []) as string[];
         this.deleteError.set(
-          messages[0] ?? httpErrorMessage(err, 'Could not delete your account. Please try again.'),
+          messages[0] ??
+            httpErrorMessage(err, $localize`Could not delete your account. Please try again.`),
         );
       },
     });
@@ -190,11 +196,11 @@ export class Settings implements OnInit {
     this.passwordChanged.set(false);
     const { current, next, confirm } = this.passwordForm.getRawValue();
     if (!current || !next) {
-      this.passwordErrors.set(['Enter your current password and a new one.']);
+      this.passwordErrors.set([$localize`Enter your current password and a new one.`]);
       return;
     }
     if (next !== confirm) {
-      this.passwordErrors.set(['The new passwords do not match.']);
+      this.passwordErrors.set([$localize`The new passwords do not match.`]);
       return;
     }
     this.savingPassword.set(true);
@@ -212,7 +218,7 @@ export class Settings implements OnInit {
         this.passwordErrors.set(
           messages.length
             ? messages
-            : [httpErrorMessage(err, 'Could not change your password. Please try again.')],
+            : [httpErrorMessage(err, $localize`Could not change your password. Please try again.`)],
         );
       },
     });

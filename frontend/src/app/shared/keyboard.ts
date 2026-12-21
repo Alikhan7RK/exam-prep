@@ -40,7 +40,7 @@ export interface Shortcut {
 @Component({
   selector: 'app-shortcut-hint',
   template: `
-    <span class="title">Shortcuts:</span>
+    <span class="title" i18n>Shortcuts:</span>
     @for (shortcut of shortcuts(); track shortcut.label) {
       <span class="item">
         @for (key of shortcut.keys; track key) {
@@ -78,8 +78,9 @@ export interface Shortcut {
       opacity: 1; /* the global kbd fades to 0.8, too faint on the muted text */
     }
   `,
-  host: { 'aria-label': 'Keyboard shortcuts' },
+  host: { '[attr.aria-label]': 'label' },
 })
 export class ShortcutHint {
   readonly shortcuts = input.required<Shortcut[]>();
+  protected readonly label = $localize`Keyboard shortcuts`;
 }

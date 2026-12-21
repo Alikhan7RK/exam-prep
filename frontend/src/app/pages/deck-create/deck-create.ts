@@ -10,12 +10,16 @@ import { parseTags, tagsProblem } from '../../shared/tags';
 
 /** File types the backend can read, with their size limits (must match the API). */
 export const SUPPORTED_FILE_TYPES = [
-  { extension: '.txt', label: 'Plain text', maxBytes: 1024 * 1024 },
-  { extension: '.md', label: 'Markdown', maxBytes: 1024 * 1024 },
-  { extension: '.pdf', label: 'PDF (text-based, not scanned)', maxBytes: 10 * 1024 * 1024 },
+  { extension: '.txt', label: $localize`Plain text`, maxBytes: 1024 * 1024 },
+  { extension: '.md', label: $localize`Markdown`, maxBytes: 1024 * 1024 },
+  {
+    extension: '.pdf',
+    label: $localize`PDF (text-based, not scanned)`,
+    maxBytes: 10 * 1024 * 1024,
+  },
 ];
 
-const EXAMPLE_NOTES = `Photosynthesis - process plants use to turn light into energy
+const EXAMPLE_NOTES = $localize`Photosynthesis - process plants use to turn light into energy
 Mitochondria: powerhouse of the cell
 Q: What molecule carries genetic information?
 A: DNA
@@ -53,7 +57,7 @@ export class DeckCreate {
       const name = file.name.toLowerCase();
       const type = SUPPORTED_FILE_TYPES.find((t) => name.endsWith(t.extension));
       if (!type) {
-        this.error.set('Only .txt, .md and .pdf files are supported.');
+        this.error.set($localize`Only .txt, .md and .pdf files are supported.`);
         input.value = '';
         this.file.set(null);
         return;
@@ -73,7 +77,7 @@ export class DeckCreate {
   protected submit(): void {
     const { title, description, tags: tagText, notes } = this.form.getRawValue();
     if (!title.trim()) {
-      this.error.set('Give your deck a title.');
+      this.error.set($localize`Give your deck a title.`);
       return;
     }
     const tags = parseTags(tagText);
@@ -85,7 +89,7 @@ export class DeckCreate {
     const useFile = this.source() === 'file';
     const file = this.file();
     if (useFile && !file) {
-      this.error.set('Choose a .txt, .md or .pdf file to upload.');
+      this.error.set($localize`Choose a .txt, .md or .pdf file to upload.`);
       return;
     }
     this.saving.set(true);
@@ -106,7 +110,9 @@ export class DeckCreate {
             // Keep the deck even if no cards could be parsed; pass the message along.
             catchError((err: HttpErrorResponse) => {
               this.error.set(
-                err.error?.file?.[0] ?? err.error?.notes?.[0] ?? 'Could not generate cards.',
+                err.error?.file?.[0] ??
+                  err.error?.notes?.[0] ??
+                  $localize`Could not generate cards.`,
               );
               return of(deck);
             }),
@@ -122,7 +128,7 @@ export class DeckCreate {
         },
         error: (err) => {
           this.saving.set(false);
-          this.error.set(httpErrorMessage(err, 'Could not create the deck.'));
+          this.error.set(httpErrorMessage(err, $localize`Could not create the deck.`));
         },
       });
   }

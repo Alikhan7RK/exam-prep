@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 
+import { activeLanguage, plural } from '../../core/i18n';
 import { ActivityDay } from '../../core/models';
 
 /** Lower bounds of the colour levels 1–4 (0 means no reviews that day). */
@@ -17,7 +18,11 @@ interface Cell extends ActivityDay {
   label: string;
 }
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** Short weekday names, Monday first, in the UI language (5 Jan 2026 was a Monday). */
+function weekdayNames(): string[] {
+  const format = new Intl.DateTimeFormat(activeLanguage(), { weekday: 'short' });
+  return Array.from({ length: 7 }, (_, i) => format.format(new Date(2026, 0, 5 + i)));
+}
 
 /** A month-style calendar of review activity: one column per weekday, one row per week. */
 @Component({
@@ -46,11 +51,11 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         </span>
       }
       <span class="legend" aria-hidden="true">
-        Less
+        <ng-container i18n>Less</ng-container>
         @for (level of [0, 1, 2, 3, 4]; track level) {
           <span class="cell" [attr.data-level]="level"></span>
         }
-        More
+        <ng-container i18n>More</ng-container>
       </span>
     </div>
   `,
@@ -122,7 +127,7 @@ export class ActivityHeatmap {
   /** Days in order, oldest first (as returned by /api/stats/). */
   readonly days = input.required<ActivityDay[]>();
 
-  protected readonly weekdays = WEEKDAYS;
+  protected readonly weekdays = weekdayNames();
 
   protected readonly cells = computed<Cell[]>(() => {
     const days = this.days();
@@ -136,11 +141,7 @@ export class ActivityHeatmap {
         // Row 1 holds the weekday labels.
         row: Math.floor(position / 7) + 2,
         column: (position % 7) + 1,
-        label: `${formatDay(day.date)}: ${
-          day.reviewed === 0
-            ? 'no reviews'
-            : `${day.reviewed} ${day.reviewed === 1 ? 'card' : 'cards'} reviewed, ${day.correct} correct`
-        }`,
+        label: `${formatDay(day.date)}: ${dayLabel(day)}`,
       };
     });
   });
@@ -149,7 +150,13 @@ export class ActivityHeatmap {
     const days = this.days();
     const active = days.filter((d) => d.reviewed > 0);
     const total = active.reduce((sum, d) => sum + d.reviewed, 0);
-    return `Review activity: ${total} cards reviewed on ${active.length} of the last ${days.length} days.`;
+    const reviewed = plural(total, {
+      one: $localize`:@@heatmap.summary.one:Review activity: ${total}:count: card reviewed`,
+      few: $localize`:@@heatmap.summary.few:Review activity: ${total}:count: cards reviewed`,
+      many: $localize`:@@heatmap.summary.many:Review activity: ${total}:count: cards reviewed`,
+      other: $localize`:@@heatmap.summary.other:Review activity: ${total}:count: cards reviewed`,
+    });
+    return $localize`${reviewed}:reviewed: on ${active.length}:active: of the last ${days.length}:days: days.`;
   });
 }
 
@@ -163,8 +170,19 @@ function parseDay(date: string): Date {
   return new Date(y, m - 1, d);
 }
 
+function dayLabel(day: ActivityDay): string {
+  if (day.reviewed === 0) return $localize`no reviews`;
+  const reviewed = plural(day.reviewed, {
+    one: $localize`:@@heatmap.day.one:${day.reviewed}:count: card reviewed`,
+    few: $localize`:@@heatmap.day.few:${day.reviewed}:count: cards reviewed`,
+    many: $localize`:@@heatmap.day.many:${day.reviewed}:count: cards reviewed`,
+    other: $localize`:@@heatmap.day.other:${day.reviewed}:count: cards reviewed`,
+  });
+  return $localize`${reviewed}:reviewed:, ${day.correct}:correct: correct`;
+}
+
 function formatDay(date: string): string {
-  return parseDay(date).toLocaleDateString('en-US', {
+  return parseDay(date).toLocaleDateString(activeLanguage(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

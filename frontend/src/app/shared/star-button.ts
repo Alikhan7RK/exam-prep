@@ -13,8 +13,8 @@ import { Icon } from './icon';
       class="star"
       [class.on]="starred()"
       [attr.aria-pressed]="starred()"
-      [attr.aria-label]="starred() ? 'Unstar card' : 'Star card'"
-      [title]="starred() ? 'Starred' : 'Star this card'"
+      [attr.aria-label]="starred() ? text.unstar : text.star"
+      [title]="starred() ? text.starred : text.starThis"
       [disabled]="saving()"
       (click)="toggle($event)"
     >
@@ -53,6 +53,12 @@ export class StarButton {
   readonly starred = model(false);
   readonly size = input(20);
   protected readonly saving = signal(false);
+  protected readonly text = {
+    star: $localize`Star card`,
+    unstar: $localize`Unstar card`,
+    starred: $localize`Starred`,
+    starThis: $localize`Star this card`,
+  };
 
   protected toggle(event: Event): void {
     event.stopPropagation(); // e.g. don't flip the card it sits on

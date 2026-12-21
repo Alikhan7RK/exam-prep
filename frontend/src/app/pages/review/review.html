@@ -2,21 +2,36 @@
   <header class="mode-top">
     <a class="mode-back" [routerLink]="['/decks', id()]">
       <app-icon name="arrowLeft" [size]="18" />
-      Back to deck
+      <ng-container i18n>Back to deck</ng-container>
     </a>
-    <h1>{{ starred() ? 'Review starred' : 'Review' }}</h1>
+    <h1>
+      @if (starred()) {
+        <ng-container i18n>Review starred</ng-container>
+      } @else {
+        <ng-container i18n>Review</ng-container>
+      }
+    </h1>
   </header>
 
   @if (loading()) {
-    <app-loading label="Loading due cards…" />
+    <app-loading label="Loading due cards…" i18n-label />
   } @else if (cards().length === 0 && error()) {
     <app-error-message [message]="error()" (retry)="load()" />
   } @else if (cards().length === 0) {
-    <app-empty-state icon="sparkle" heading="All caught up">
-      No {{ starred() ? 'starred cards' : 'cards' }} are due today. Come back later! Cards you
-      answer come back after 1 to 14 days, depending on how well you know them.
-      <a actions class="button secondary" [routerLink]="['/decks', id(), 'study']">Study anyway</a>
-      <a actions class="button secondary" routerLink="/dashboard">See your progress</a>
+    <app-empty-state icon="sparkle" heading="All caught up" i18n-heading>
+      @if (starred()) {
+        <ng-container i18n>No starred cards are due today.</ng-container>
+      } @else {
+        <ng-container i18n>No cards are due today.</ng-container>
+      }
+      <ng-container i18n
+        >Come back later! Cards you answer come back after 1 to 14 days, depending on how well you
+        know them.</ng-container
+      >
+      <a actions class="button secondary" [routerLink]="['/decks', id(), 'study']" i18n
+        >Study anyway</a
+      >
+      <a actions class="button secondary" routerLink="/dashboard" i18n>See your progress</a>
     </app-empty-state>
   } @else if (done()) {
     <app-review-summary
@@ -30,14 +45,17 @@
     />
   } @else if (current(); as card) {
     <div class="mode-status">
-      <p class="mode-count">Card {{ index() + 1 }} of {{ cards().length }}</p>
+      <p class="mode-count" i18n>Card {{ index() + 1 }} of {{ cards().length }}</p>
       <span class="status-end">
         @if (card.box) {
           <span class="badge box"
-            ><span class="dot" [class]="'dot box-' + card.box"></span>Box {{ card.box }}</span
+            ><span class="dot" [class]="'dot box-' + card.box"></span
+            ><ng-container i18n>Box {{ card.box }}</ng-container></span
           >
         } @else {
-          <span class="badge box"><app-icon name="sparkle" [size]="14" />New card</span>
+          <span class="badge box"
+            ><app-icon name="sparkle" [size]="14" /><ng-container i18n>New card</ng-container></span
+          >
         }
         <app-star-button
           [cardId]="card.id"
@@ -50,6 +68,7 @@
       class="mode-progress"
       role="progressbar"
       aria-label="Review progress"
+      i18n-aria-label
       aria-valuemin="0"
       [attr.aria-valuemax]="cards().length"
       [attr.aria-valuenow]="index()"
@@ -85,16 +104,16 @@
     <div class="mode-actions">
       @if (!revealed()) {
         <button type="button" class="reveal" (click)="reveal()">
-          Show answer <kbd>Space</kbd>
+          <ng-container i18n>Show answer <kbd>Space</kbd></ng-container>
         </button>
       } @else {
         <button type="button" class="miss" [disabled]="sending()" (click)="answer(false)">
           <app-icon name="x" [size]="18" />
-          I didn't <kbd>1</kbd>
+          <ng-container i18n>I didn't</ng-container> <kbd>1</kbd>
         </button>
         <button type="button" class="hit" [disabled]="sending()" (click)="answer(true)">
           <app-icon name="check" [size]="18" />
-          I knew it <kbd>2</kbd>
+          <ng-container i18n>I knew it</ng-container> <kbd>2</kbd>
         </button>
       }
     </div>
@@ -103,7 +122,7 @@
       <p class="undo">
         <button type="button" class="link" [disabled]="sending()" (click)="undo()">
           <app-icon name="undo" [size]="16" />
-          Undo last answer <kbd>U</kbd>
+          <ng-container i18n>Undo last answer</ng-container> <kbd>U</kbd>
         </button>
       </p>
     }
@@ -115,8 +134,10 @@
       @for (shown of [t]; track shown.key) {
         <p class="toast" [class.missed]="!shown.correct" (animationend)="toast.set(null)">
           <app-icon [name]="shown.correct ? 'check' : 'repeat'" [size]="18" />
-          Moved to box {{ shown.progress.box }}, next review
-          {{ shown.progress.next_review | date: 'mediumDate' }}
+          <ng-container i18n
+            >Moved to box {{ shown.progress.box }}, next review
+            {{ shown.progress.next_review | date: 'mediumDate' }}</ng-container
+          >
         </p>
       }
     }

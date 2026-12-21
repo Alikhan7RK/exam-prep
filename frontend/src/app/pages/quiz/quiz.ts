@@ -51,7 +51,7 @@ export class Quiz implements OnInit {
         this.loading.set(false);
       },
       error: (err: HttpErrorResponse) => {
-        this.error.set(httpErrorMessage(err, 'Could not load the quiz.'));
+        this.error.set(httpErrorMessage(err, $localize`Could not load the quiz.`));
         this.loading.set(false);
       },
     });

@@ -11,7 +11,7 @@ import { ServerWake } from '../../core/server-wake';
     @if (wake.waking()) {
       <p class="notice">
         <span class="pulse" aria-hidden="true"></span>
-        <span
+        <span i18n
           ><strong>Waking up the server,</strong> this can take up to a minute on the free
           plan.</span
         >

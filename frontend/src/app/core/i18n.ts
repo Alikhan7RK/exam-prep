@@ -92,3 +92,14 @@ export function switchLanguage(
   localStorage.setItem(LANGUAGE_KEY, language);
   if (language !== active) reload();
 }
+
+export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+
+/**
+ * The form of a counted phrase for `count` in the current language: English uses one and
+ * other, Russian also few and many. Give every form as its own $localize message (with its
+ * own @@id), so each language can translate the forms it needs.
+ */
+export function plural(count: number, forms: PluralForms): string {
+  return forms[new Intl.PluralRules(active).select(count)] ?? forms.other;
+}

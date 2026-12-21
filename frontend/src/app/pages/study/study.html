@@ -2,18 +2,18 @@
   <header class="mode-top">
     <a class="mode-back" [routerLink]="['/decks', id()]">
       <app-icon name="arrowLeft" [size]="18" />
-      Back to deck
+      <ng-container i18n>Back to deck</ng-container>
     </a>
-    <h1>Study</h1>
+    <h1 i18n>Study</h1>
   </header>
 
   @if (loading()) {
-    <app-loading label="Loading cards…" />
+    <app-loading label="Loading cards…" i18n-label />
   } @else if (error()) {
     <app-error-message [message]="error()" (retry)="load()" />
   } @else if (current(); as card) {
     <div class="mode-status">
-      <p class="mode-count">Card {{ index() + 1 }} of {{ cards().length }}</p>
+      <p class="mode-count" i18n>Card {{ index() + 1 }} of {{ cards().length }}</p>
       <div class="order">
         <app-star-button
           [cardId]="card.id"
@@ -21,7 +21,7 @@
           (starredChange)="setStarred(card, $event)"
         />
         @if (shuffled()) {
-          <button type="button" class="link" (click)="reshuffle()">Reshuffle</button>
+          <button type="button" class="link" (click)="reshuffle()" i18n>Reshuffle</button>
         }
         <label class="toggle">
           <input
@@ -29,7 +29,7 @@
             [checked]="shuffled()"
             (change)="setShuffled($any($event.target).checked)"
           />
-          Shuffle
+          <ng-container i18n>Shuffle</ng-container>
         </label>
         <label class="toggle">
           <input
@@ -37,7 +37,7 @@
             [checked]="reversed()"
             (change)="setReversed($any($event.target).checked)"
           />
-          Reverse
+          <ng-container i18n>Reverse</ng-container>
         </label>
       </div>
     </div>
@@ -45,6 +45,7 @@
       class="mode-progress"
       role="progressbar"
       aria-label="Position in the deck"
+      i18n-aria-label
       aria-valuemin="1"
       [attr.aria-valuemax]="cards().length"
       [attr.aria-valuenow]="index() + 1"
@@ -56,8 +57,8 @@
       <app-flashcard
         class="flashcard card-deal"
         [flipped]="flipped()"
-        [frontLabel]="reversed() ? 'Answer' : 'Question'"
-        [backLabel]="reversed() ? 'Question' : 'Answer'"
+        [frontLabel]="reversed() ? text.answer : text.question"
+        [backLabel]="reversed() ? text.question : text.answer"
         (click)="onCardClick($event)"
       >
         <p front class="text card-question">
@@ -84,7 +85,7 @@
             {{ c.answer }}
           }
         </p>
-        <span back-foot class="tap">Tap the card to flip it back</span>
+        <span back-foot class="tap" i18n>Tap the card to flip it back</span>
       </app-flashcard>
     }
 
@@ -95,12 +96,18 @@
         (click)="previous()"
         [disabled]="index() === 0"
         aria-label="Previous card"
+        i18n-aria-label
       >
         <app-icon name="arrowLeft" [size]="18" />
-        <span class="wide">Previous</span>
+        <span class="wide" i18n>Previous</span>
       </button>
       <button type="button" class="flip" (click)="flip()">
-        {{ flipped() !== reversed() ? 'Show question' : 'Show answer' }} <kbd>Space</kbd>
+        @if (flipped() !== reversed()) {
+          <ng-container i18n>Show question</ng-container>
+        } @else {
+          <ng-container i18n>Show answer</ng-container>
+        }
+        <kbd i18n>Space</kbd>
       </button>
       <button
         type="button"
@@ -108,16 +115,20 @@
         (click)="next()"
         [disabled]="index() === cards().length - 1"
         aria-label="Next card"
+        i18n-aria-label
       >
-        <span class="wide">Next</span>
+        <span class="wide" i18n>Next</span>
         <app-icon name="arrowRight" [size]="18" />
       </button>
     </div>
     <app-shortcut-hint [shortcuts]="shortcuts" />
   } @else {
-    <app-empty-state icon="layers" heading="Nothing to study yet">
-      This deck has no cards to study yet. Add some from your notes on the deck page.
-      <a actions class="button" [routerLink]="['/decks', id()]">Go to the deck</a>
+    <app-empty-state icon="layers" heading="Nothing to study yet" i18n-heading>
+      <ng-container i18n
+        >This deck has no cards to study yet. Add some from your notes on the deck
+        page.</ng-container
+      >
+      <a actions class="button" [routerLink]="['/decks', id()]" i18n>Go to the deck</a>
     </app-empty-state>
   }
 </div>

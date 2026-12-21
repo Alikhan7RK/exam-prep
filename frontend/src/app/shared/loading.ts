@@ -33,5 +33,5 @@ import { Component, input } from '@angular/core';
   host: { role: 'status' },
 })
 export class Loading {
-  readonly label = input('Loading…');
+  readonly label = input($localize`Loading…`);
 }

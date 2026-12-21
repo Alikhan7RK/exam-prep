@@ -1,14 +1,14 @@
 @if (loading()) {
-  <app-loading label="Loading the shared deck…" />
+  <app-loading label="Loading the shared deck…" i18n-label />
 } @else if (notFound()) {
-  <h1 class="missing">Deck not found</h1>
-  <app-empty-state icon="compass" heading="This deck isn't shared">
-    <p>The link may be mistyped, or its owner may have stopped sharing it.</p>
+  <h1 class="missing" i18n>Deck not found</h1>
+  <app-empty-state icon="compass" heading="This deck isn't shared" i18n-heading>
+    <p i18n>The link may be mistyped, or its owner may have stopped sharing it.</p>
     <div actions style="display: contents">
       @if (auth.isLoggedIn()) {
-        <a class="button" routerLink="/decks">Go to your decks</a>
+        <a class="button" routerLink="/decks" i18n>Go to your decks</a>
       } @else {
-        <a class="button" routerLink="/">Go to the home page</a>
+        <a class="button" routerLink="/" i18n>Go to the home page</a>
       }
     </div>
   </app-empty-state>
@@ -16,7 +16,9 @@
   <app-error-message [message]="error()" (retry)="load()" />
 } @else if (deck(); as deck) {
   <header class="header">
-    <p class="eyebrow"><app-icon name="link" [size]="16" /> Shared deck</p>
+    <p class="eyebrow">
+      <app-icon name="link" [size]="16" /><ng-container i18n>Shared deck</ng-container>
+    </p>
     <h1>{{ deck.title }}</h1>
     @if (deck.description) {
       <p class="description">{{ deck.description }}</p>
@@ -24,10 +26,13 @@
     <p class="meta">
       <span class="count">
         <app-icon name="layers" [size]="16" />
-        {{ deck.card_count }} {{ deck.card_count === 1 ? 'card' : 'cards' }}
+        <ng-container i18n>{deck.card_count, plural,
+          =1 {1 card}
+          other {{{ deck.card_count }} cards}
+        }</ng-container>
       </span>
       @if (deck.owner) {
-        <span
+        <span i18n
           >Shared by <strong>{{ deck.owner }}</strong></span
         >
       }
@@ -43,8 +48,8 @@
 
   <section class="copy-panel" aria-labelledby="copy-heading">
     <div>
-      <h2 id="copy-heading">Study it yourself</h2>
-      <p>
+      <h2 id="copy-heading" i18n>Study it yourself</h2>
+      <p i18n>
         Copy the deck to review it with spaced repetition, study and quiz yourself. Your copy and
         your progress are yours; the original deck stays as it is.
       </p>
@@ -53,11 +58,15 @@
       @if (auth.isLoggedIn()) {
         <button type="button" class="big" [disabled]="copying()" (click)="copy()">
           <app-icon name="copy" />
-          {{ copying() ? 'Copying…' : 'Copy to my decks' }}
+          @if (copying()) {
+            <ng-container i18n>Copying…</ng-container>
+          } @else {
+            <ng-container i18n>Copy to my decks</ng-container>
+          }
         </button>
       } @else {
-        <a class="button big" routerLink="/login" [queryParams]="here()">Log in to copy</a>
-        <a class="button secondary" routerLink="/register" [queryParams]="here()">
+        <a class="button big" routerLink="/login" [queryParams]="here()" i18n>Log in to copy</a>
+        <a class="button secondary" routerLink="/register" [queryParams]="here()" i18n>
           Create an account
         </a>
       }
@@ -67,7 +76,7 @@
     }
   </section>
 
-  <h2 class="cards-heading">Cards</h2>
+  <h2 class="cards-heading" i18n>Cards</h2>
   @if (deck.cards.length) {
     <ol class="cards">
       @for (card of deck.cards; track $index) {
@@ -83,6 +92,6 @@
       }
     </ol>
   } @else {
-    <p class="muted">This deck has no cards yet.</p>
+    <p class="muted" i18n>This deck has no cards yet.</p>
   }
 }

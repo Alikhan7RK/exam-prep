@@ -1,8 +1,8 @@
-<h1>Dashboard</h1>
+<h1 i18n>Dashboard</h1>
 
 @if (loading()) {
   <div role="status">
-    <span class="visually-hidden">Loading stats…</span>
+    <span class="visually-hidden" i18n>Loading stats…</span>
     <div class="skeleton-page" aria-hidden="true">
       <div class="tiles">
         @for (tile of [1, 2, 3, 4]; track tile) {
@@ -47,22 +47,22 @@
     <div class="tile highlight">
       <app-icon class="tile-icon" name="calendar" />
       <span class="value">{{ s.due_today }}</span>
-      <span class="label">Cards due today</span>
+      <span class="label" i18n>Cards due today</span>
     </div>
     <div class="tile">
       <app-icon class="tile-icon" name="sparkle" />
       <span class="value">{{ s.new_cards }}</span>
-      <span class="label">New cards</span>
+      <span class="label" i18n>New cards</span>
     </div>
     <div class="tile">
       <app-icon class="tile-icon" name="layers" />
       <span class="value">{{ s.total_cards }}</span>
-      <span class="label">Cards</span>
+      <span class="label" i18n>Cards</span>
     </div>
     <div class="tile">
       <app-icon class="tile-icon" name="inbox" />
       <span class="value">{{ s.total_decks }}</span>
-      <span class="label">Decks</span>
+      <span class="label" i18n>Decks</span>
     </div>
   </div>
 
@@ -71,15 +71,18 @@
       <section class="goal" aria-labelledby="goal-label">
         <div class="goal-text">
           <span id="goal-label">
-            <strong>Today's goal:</strong> {{ s.reviewed_today }} / {{ s.daily_goal }} cards
+            <ng-container i18n
+              ><strong>Today's goal:</strong> {{ s.reviewed_today }} /
+              {{ s.daily_goal }} cards</ng-container
+            >
             @if (goalReached()) {
-              · reached
+              · <ng-container i18n>reached</ng-container>
             }
           </span>
           @if (goalReached()) {
             <app-icon class="reached-icon" name="check" [size]="18" />
           }
-          <a routerLink="/settings">Change goal</a>
+          <a routerLink="/settings" i18n>Change goal</a>
         </div>
         <div
           class="goal-track"
@@ -97,7 +100,7 @@
         </div>
       </section>
 
-      <section class="tiles streak" aria-label="Study streak">
+      <section class="tiles streak" aria-label="Study streak" i18n-aria-label>
         <div class="tile">
           <span class="value">
             @if (s.current_streak > 0) {
@@ -105,42 +108,38 @@
             }
             {{ s.current_streak }}
           </span>
-          <span class="label">Day streak</span>
+          <span class="label" i18n>Day streak</span>
         </div>
         <div class="tile">
           <span class="value">{{ s.longest_streak }}</span>
-          <span class="label">Longest streak (days)</span>
+          <span class="label" i18n>Longest streak (days)</span>
         </div>
         <div class="tile">
           <span class="value">{{ s.reviewed_today }}</span>
-          <span class="label">Reviewed today</span>
+          <span class="label" i18n>Reviewed today</span>
         </div>
         <p class="streak-note">{{ streakMessage() }}</p>
       </section>
     </div>
 
     <section class="panel activity">
-      <h2>Activity in the last 30 days</h2>
-      <p class="caption">Each square is a day; darker means more cards reviewed.</p>
+      <h2 i18n>Activity in the last 30 days</h2>
+      <p class="caption" i18n>Each square is a day; darker means more cards reviewed.</p>
       <app-activity-heatmap [days]="s.activity" />
     </section>
   </div>
 
   <section class="panel">
-    <h2>Reviewed cards per Leitner box</h2>
-    <p class="caption">
+    <h2 i18n>Reviewed cards per Leitner box</h2>
+    <p class="caption" i18n>
       A correct answer moves a card up one box; a miss sends it back to box 1. New cards ({{
         s.new_cards
       }}) are not in a box yet.
     </p>
     <ul class="bars">
       @for (row of boxes(); track row.box) {
-        <li
-          [title]="
-            'Box ' + row.box + ': ' + row.count + ' cards, reviewed every ' + row.days + ' days'
-          "
-        >
-          <span class="bar-label"
+        <li [title]="boxTitle(row)">
+          <span class="bar-label" i18n
             >Box {{ row.box }} <small>every {{ row.days }}d</small></span
           >
           <span class="track">
@@ -155,11 +154,14 @@
   </section>
 
   @if (s.total_decks === 0) {
-    <app-empty-state icon="chart" heading="No stats yet">
-      You have no decks yet. Create one from your notes and your study progress shows up here.
-      <a actions class="button" routerLink="/decks/new">Create a deck</a>
+    <app-empty-state icon="chart" heading="No stats yet" i18n-heading>
+      <ng-container i18n
+        >You have no decks yet. Create one from your notes and your study progress shows up
+        here.</ng-container
+      >
+      <a actions class="button" routerLink="/decks/new" i18n>Create a deck</a>
     </app-empty-state>
   } @else {
-    <p><a routerLink="/decks">Go to your decks</a> to start a review.</p>
+    <p i18n><a routerLink="/decks">Go to your decks</a> to start a review.</p>
   }
 }

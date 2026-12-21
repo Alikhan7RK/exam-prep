@@ -74,7 +74,7 @@ export class DeckList {
       error: (err) => {
         this.importing.set(false);
         this.importError.set(
-          err.error?.file?.[0] ?? httpErrorMessage(err, 'Could not import this file.'),
+          err.error?.file?.[0] ?? httpErrorMessage(err, $localize`Could not import this file.`),
         );
       },
     });
@@ -93,6 +93,10 @@ export class DeckList {
       this.search();
       untracked(() => this.load());
     });
+  }
+
+  protected tagLabel(name: string): string {
+    return $localize`Show decks tagged ${name}:tag:`;
   }
 
   protected clearSearch(): void {
@@ -117,7 +121,7 @@ export class DeckList {
       },
       error: (err) => {
         if (request !== this.requestId) return;
-        this.error.set(httpErrorMessage(err, 'Could not load your decks.'));
+        this.error.set(httpErrorMessage(err, $localize`Could not load your decks.`));
         this.loading.set(false);
         this.searching.set(false);
       },
@@ -142,7 +146,7 @@ export class DeckList {
         this.loadingMore.set(false);
       },
       error: (err) => {
-        this.loadMoreError.set(httpErrorMessage(err, 'Could not load more decks.'));
+        this.loadMoreError.set(httpErrorMessage(err, $localize`Could not load more decks.`));
         this.loadingMore.set(false);
       },
     });

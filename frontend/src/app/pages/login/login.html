@@ -1,13 +1,13 @@
 <div class="auth-card">
-  <h1>Log in</h1>
+  <h1 i18n>Log in</h1>
 
   <form [formGroup]="form" (ngSubmit)="submit()" class="form">
     <label>
-      Username
+      <ng-container i18n>Username</ng-container>
       <input formControlName="username" autocomplete="username" required />
     </label>
     <label>
-      Password
+      <ng-container i18n>Password</ng-container>
       <input formControlName="password" type="password" autocomplete="current-password" required />
     </label>
 
@@ -15,10 +15,19 @@
       <p class="error">{{ error() }}</p>
     }
 
-    <button type="submit" [disabled]="loading()">{{ loading() ? 'Logging in…' : 'Log in' }}</button>
+    <button type="submit" [disabled]="loading()">
+      @if (loading()) {
+        <ng-container i18n>Logging in…</ng-container>
+      } @else {
+        <ng-container i18n>Log in</ng-container>
+      }
+    </button>
   </form>
 
   <p class="switch">
-    No account yet? <a routerLink="/register" queryParamsHandling="preserve">Create one</a>
+    <ng-container i18n
+      >No account yet?
+      <a routerLink="/register" queryParamsHandling="preserve">Create one</a></ng-container
+    >
   </p>
 </div>

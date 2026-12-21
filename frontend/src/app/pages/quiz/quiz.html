@@ -2,41 +2,48 @@
   <header class="mode-top">
     <a class="mode-back" [routerLink]="['/decks', id()]">
       <app-icon name="arrowLeft" [size]="18" />
-      Back to deck
+      <ng-container i18n>Back to deck</ng-container>
     </a>
-    <h1>Quiz</h1>
+    <h1 i18n>Quiz</h1>
   </header>
 
   @if (loading()) {
-    <app-loading label="Building your quiz…" />
+    <app-loading label="Building your quiz…" i18n-label />
   } @else if (error()) {
     <app-error-message [message]="error()" (retry)="start()" />
   } @else if (finished()) {
     <section class="result" aria-labelledby="result-heading">
       <h2 id="result-heading">
-        {{ score() === questions().length ? 'Perfect' : 'Quiz' }} <span class="hl">score</span>
+        @if (score() === questions().length) {
+          <ng-container i18n>Perfect <span class="hl">score</span></ng-container>
+        } @else {
+          <ng-container i18n>Quiz <span class="hl">score</span></ng-container>
+        }
       </h2>
       <p class="score">{{ score() }} / {{ questions().length }}</p>
       <p class="verdict">
-        You got {{ Math.round((score() / questions().length) * 100) }}% right.
+        <ng-container i18n
+          >You got {{ Math.round((score() / questions().length) * 100) }}% right.</ng-container
+        >
         @if (score() === questions().length) {
-          Perfect score!
+          <ng-container i18n>Perfect score!</ng-container>
         }
       </p>
       <div class="controls">
-        <button type="button" (click)="start()">Try again</button>
-        <a class="button secondary" [routerLink]="['/decks', id(), 'study']">Study cards</a>
+        <button type="button" (click)="start()" i18n>Try again</button>
+        <a class="button secondary" [routerLink]="['/decks', id(), 'study']" i18n>Study cards</a>
       </div>
     </section>
   } @else if (current(); as q) {
     <div class="mode-status">
-      <p class="mode-count">Question {{ index() + 1 }} of {{ questions().length }}</p>
-      <span class="badge">Score {{ score() }}</span>
+      <p class="mode-count" i18n>Question {{ index() + 1 }} of {{ questions().length }}</p>
+      <span class="badge" i18n>Score {{ score() }}</span>
     </div>
     <div
       class="mode-progress"
       role="progressbar"
       aria-label="Quiz progress"
+      i18n-aria-label
       aria-valuemin="0"
       [attr.aria-valuemax]="questions().length"
       [attr.aria-valuenow]="index()"
@@ -45,7 +52,12 @@
     </div>
 
     @for (item of [q]; track index()) {
-      <app-flashcard class="card-deal" backLabel="Result" [flipped]="selected() !== null">
+      <app-flashcard
+        class="card-deal"
+        backLabel="Result"
+        i18n-backLabel
+        [flipped]="selected() !== null"
+      >
         <h2 front class="card-question question"><app-cloze-text [text]="item.question" /></h2>
         <p back class="card-question-small">
           <app-cloze-text [text]="item.question" [answer]="item.answer" />
@@ -53,10 +65,10 @@
         @if (selected() === item.answer) {
           <p back class="card-answer feedback right">
             <app-icon name="check" [size]="28" />
-            Correct!
+            <ng-container i18n>Correct!</ng-container>
           </p>
         } @else {
-          <p back class="card-answer feedback">Not quite. The answer is: {{ item.answer }}</p>
+          <p back class="card-answer feedback" i18n>Not quite. The answer is: {{ item.answer }}</p>
         }
       </app-flashcard>
     }
@@ -77,7 +89,11 @@
 
     <div class="mode-actions quiz-actions">
       <button type="button" [disabled]="selected() === null" (click)="next()">
-        {{ isLast() ? 'See score' : 'Next question' }}
+        @if (isLast()) {
+          <ng-container i18n>See score</ng-container>
+        } @else {
+          <ng-container i18n>Next question</ng-container>
+        }
         <app-icon name="arrowRight" [size]="18" />
       </button>
     </div>

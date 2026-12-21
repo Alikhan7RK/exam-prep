@@ -1,19 +1,24 @@
 <div class="header">
-  <h1>Your <span class="hl">decks</span></h1>
+  <h1 i18n>Your <span class="hl">decks</span></h1>
   <div class="header-actions">
     <label class="button secondary" [class.disabled]="importing()">
       <app-icon name="upload" [size]="18" />
-      {{ importing() ? 'Importing…' : 'Import deck' }}
+      @if (importing()) {
+        <ng-container i18n>Importing…</ng-container>
+      } @else {
+        <ng-container i18n>Import deck</ng-container>
+      }
       <input
         type="file"
         accept=".json,.csv"
         class="visually-hidden"
         aria-label="Import a deck from a JSON or CSV file"
+        i18n-aria-label
         [disabled]="importing()"
         (change)="importFile($event)"
       />
     </label>
-    <a routerLink="/decks/new" class="button">+ New deck</a>
+    <a routerLink="/decks/new" class="button" i18n>+ New deck</a>
   </div>
 </div>
 
@@ -23,7 +28,7 @@
 
 @if (loading()) {
   <div role="status">
-    <span class="visually-hidden">Loading decks…</span>
+    <span class="visually-hidden" i18n>Loading decks…</span>
     <ul class="deck-list" aria-hidden="true">
       @for (width of skeletonTitles; track $index) {
         <li class="deck skeleton-deck">
@@ -45,8 +50,10 @@
 } @else {
   @if (tag()) {
     <p class="tag-filter">
-      Showing decks tagged <span class="tag">#{{ tag() }}</span>
-      <a routerLink="/decks">Show all decks</a>
+      <ng-container i18n
+        >Showing decks tagged <span class="tag">#{{ tag() }}</span></ng-container
+      >
+      <a routerLink="/decks" i18n>Show all decks</a>
     </p>
   }
 
@@ -55,19 +62,22 @@
       <input
         type="search"
         placeholder="Search decks…"
+        i18n-placeholder
         aria-label="Search decks"
+        i18n-aria-label
         [value]="query()"
         (input)="query.set($any($event.target).value)"
       />
       <select
         aria-label="Sort decks"
+        i18n-aria-label
         [value]="sort()"
         (change)="sort.set($any($event.target).value)"
       >
-        <option value="newest">Newest first</option>
-        <option value="title">Title A–Z</option>
-        <option value="cards">Most cards</option>
-        <option value="due">Most due first</option>
+        <option value="newest" i18n>Newest first</option>
+        <option value="title" i18n>Title A–Z</option>
+        <option value="cards" i18n>Most cards</option>
+        <option value="due" i18n>Most due first</option>
       </select>
     </div>
   }
@@ -83,17 +93,20 @@
           <span class="facts">
             <span class="count">
               <app-icon name="layers" [size]="16" />
-              {{ deck.card_count }} {{ deck.card_count === 1 ? 'card' : 'cards' }}
+              <ng-container i18n>{deck.card_count, plural,
+                =1 {1 card}
+                other {{{ deck.card_count }} cards}
+              }</ng-container>
             </span>
             @if (deck.due_count) {
-              <span class="badge due">{{ deck.due_count }} due today</span>
+              <span class="badge due" i18n>{{ deck.due_count }} due today</span>
             } @else if (deck.card_count) {
               <span class="badge quiet">
                 <app-icon name="check" [size]="14" />
-                Up to date
+                <ng-container i18n>Up to date</ng-container>
               </span>
             }
-            <span class="date">Added {{ deck.created_at | date: 'mediumDate' }}</span>
+            <span class="date" i18n>Added {{ deck.created_at | date: 'mediumDate' }}</span>
           </span>
         </a>
         @if (deck.tags.length) {
@@ -103,7 +116,7 @@
                 class="tag"
                 routerLink="/decks"
                 [queryParams]="{ tag: name }"
-                [attr.aria-label]="'Show decks tagged ' + name"
+                [attr.aria-label]="tagLabel(name)"
                 >#{{ name }}</a
               >
             }
@@ -113,17 +126,19 @@
     } @empty {
       @if (search()) {
         <li class="empty">
-          No decks match “{{ search() }}”.
-          <button type="button" class="link" (click)="clearSearch()">Clear search</button>
+          <ng-container i18n>No decks match “{{ search() }}”.</ng-container>
+          <button type="button" class="link" (click)="clearSearch()" i18n>Clear search</button>
         </li>
       } @else if (decks().length === 0 && tag()) {
-        <li class="empty">No decks are tagged “{{ tag() }}”.</li>
+        <li class="empty" i18n>No decks are tagged “{{ tag() }}”.</li>
       } @else if (decks().length === 0) {
         <li>
-          <app-empty-state icon="notes" heading="No decks yet">
-            Paste your lecture notes and exam-prep turns them into flashcards and a quiz. You can
-            also import a deck you exported before.
-            <a actions class="button" routerLink="/decks/new">Create your first deck</a>
+          <app-empty-state icon="notes" heading="No decks yet" i18n-heading>
+            <ng-container i18n
+              >Paste your lecture notes and exam-prep turns them into flashcards and a quiz. You can
+              also import a deck you exported before.</ng-container
+            >
+            <a actions class="button" routerLink="/decks/new" i18n>Create your first deck</a>
           </app-empty-state>
         </li>
       }
@@ -132,12 +147,16 @@
 
   @if (nextPage() !== null) {
     <div class="load-more">
-      <p class="meta">Showing {{ decks().length }} of {{ total() }} decks</p>
+      <p class="meta" i18n>Showing {{ decks().length }} of {{ total() }} decks</p>
       @if (loadMoreError()) {
         <app-error-message [message]="loadMoreError()" [retryable]="false" />
       }
       <button type="button" class="secondary" [disabled]="loadingMore()" (click)="loadMore()">
-        {{ loadingMore() ? 'Loading…' : 'Load more' }}
+        @if (loadingMore()) {
+          <ng-container i18n>Loading…</ng-container>
+        } @else {
+          <ng-container i18n>Load more</ng-container>
+        }
       </button>
     </div>
   }

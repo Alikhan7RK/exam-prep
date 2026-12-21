@@ -35,11 +35,11 @@ export class Register {
     this.fieldErrors.set({});
     const { username, email, password, confirm } = this.form.getRawValue();
     if (!username || !password) {
-      this.error.set('Username and password are required.');
+      this.error.set($localize`Username and password are required.`);
       return;
     }
     if (password !== confirm) {
-      this.fieldErrors.set({ password: ['Passwords do not match.'] });
+      this.fieldErrors.set({ password: [$localize`Passwords do not match.`] });
       return;
     }
     this.loading.set(true);
@@ -50,7 +50,9 @@ export class Register {
         if (err.status === 400 && err.error && typeof err.error === 'object') {
           this.fieldErrors.set(err.error);
         } else {
-          this.error.set(httpErrorMessage(err, 'Could not create the account. Please try again.'));
+          this.error.set(
+            httpErrorMessage(err, $localize`Could not create the account. Please try again.`),
+          );
         }
       },
     });

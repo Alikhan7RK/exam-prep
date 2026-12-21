@@ -10,6 +10,7 @@
     "e2e": "playwright test",
     "screenshots": "playwright test --config playwright.screenshots.config.ts",
     "lint": "ng lint",
+    "i18n:extract": "ng extract-i18n",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

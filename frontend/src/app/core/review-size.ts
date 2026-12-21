@@ -2,9 +2,9 @@
 export type ReviewSize = 10 | 20 | 0;
 
 export const REVIEW_SIZES: { value: ReviewSize; label: string }[] = [
-  { value: 10, label: '10 cards' },
-  { value: 20, label: '20 cards' },
-  { value: 0, label: 'All due cards' },
+  { value: 10, label: $localize`10 cards` },
+  { value: 20, label: $localize`20 cards` },
+  { value: 0, label: $localize`All due cards` },
 ];
 
 const KEY = 'exam-prep.review-size';

@@ -10,35 +10,39 @@
     }
   </div>
   <h2 id="summary-heading">
-    {{ missed() === 0 ? 'Perfect review' : 'Review' }} <span class="hl">done</span>
+    @if (missed() === 0) {
+      <ng-container i18n>Perfect review <span class="hl">done</span></ng-container>
+    } @else {
+      <ng-container i18n>Review <span class="hl">done</span></ng-container>
+    }
   </h2>
   <dl class="figures">
     <div>
-      <dt>Cards reviewed</dt>
+      <dt i18n>Cards reviewed</dt>
       <dd>{{ reviewed() }}</dd>
     </div>
     <div>
-      <dt>Correct</dt>
+      <dt i18n>Correct</dt>
       <dd>{{ percentCorrect() }}%</dd>
-      <dd class="sub">{{ knew() }} / {{ reviewed() }} known</dd>
+      <dd class="sub" i18n>{{ knew() }} / {{ reviewed() }} known</dd>
     </div>
     <div>
-      <dt>Day streak</dt>
+      <dt i18n>Day streak</dt>
       <dd>
         <app-icon name="flame" [size]="30" />
         {{ streak() ?? '–' }}
       </dd>
     </div>
   </dl>
-  <p class="verdict">
+  <p class="verdict" i18n>
     You knew {{ knew() }} and missed {{ missed() }}. Missed cards come back tomorrow.
   </p>
   <div class="buttons">
-    <button type="button" (click)="again.emit()">Check for more</button>
-    <a class="button secondary" [routerLink]="['/decks', deckId()]">Back to deck</a>
-    <a class="button secondary" routerLink="/dashboard">See your progress</a>
+    <button type="button" (click)="again.emit()" i18n>Check for more</button>
+    <a class="button secondary" [routerLink]="['/decks', deckId()]" i18n>Back to deck</a>
+    <a class="button secondary" routerLink="/dashboard" i18n>See your progress</a>
     @if (canUndo()) {
-      <button type="button" class="secondary" (click)="undo.emit()">Undo last answer</button>
+      <button type="button" class="secondary" (click)="undo.emit()" i18n>Undo last answer</button>
     }
   </div>
 </section>

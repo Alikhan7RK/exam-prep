@@ -11,7 +11,7 @@ import { Icon } from '../../shared/icon';
   selector: 'app-navbar',
   imports: [RouterLink, RouterLinkActive, Icon],
   template: `
-    <nav class="navbar" aria-label="Main" [class.crowded]="!auth.isLoggedIn()">
+    <nav class="navbar" aria-label="Main" i18n-aria-label [class.crowded]="!auth.isLoggedIn()">
       <a [routerLink]="auth.isLoggedIn() ? '/decks' : '/'" class="brand">
         <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
           <rect width="64" height="64" rx="14" class="mark-bg" />
@@ -35,37 +35,39 @@ import { Icon } from '../../shared/icon';
             routerLink="/decks"
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: true }"
+            i18n
             >Decks</a
           >
-          <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
-          <a routerLink="/decks/new" routerLinkActive="active">New deck</a>
-          <a routerLink="/settings" routerLinkActive="active">Settings</a>
+          <a routerLink="/dashboard" routerLinkActive="active" i18n>Dashboard</a>
+          <a routerLink="/decks/new" routerLinkActive="active" i18n>New deck</a>
+          <a routerLink="/settings" routerLinkActive="active" i18n>Settings</a>
         </div>
         <div class="account">
           <span class="user">{{ auth.username() }}</span>
           <button type="button" class="link logout" (click)="auth.logout()">
             <app-icon name="logout" [size]="18" />
-            <span class="logout-text">Log out</span>
+            <span class="logout-text" i18n>Log out</span>
           </button>
         </div>
       } @else {
         <div class="account">
-          <a routerLink="/login" routerLinkActive="active">Log in</a>
-          <a routerLink="/register" class="button register">Register</a>
+          <a routerLink="/login" routerLinkActive="active" i18n>Log in</a>
+          <a routerLink="/register" class="button register" i18n>Register</a>
         </div>
       }
       @if (installer.available()) {
         <button type="button" class="secondary install" (click)="installer.install()">
           <app-icon name="download" [size]="18" />
-          <span class="install-text">Install app</span>
+          <span class="install-text" i18n>Install app</span>
         </button>
       }
       <label class="language">
-        <span class="visually-hidden">Language</span>
+        <span class="visually-hidden" i18n>Language</span>
         <select
           [value]="language"
           (change)="changeLanguage($any($event.target).value)"
           title="Language"
+          i18n-title
         >
           @for (option of languages; track option.code) {
             <option [value]="option.code" [attr.lang]="option.code" [title]="option.name">
@@ -77,11 +79,9 @@ import { Icon } from '../../shared/icon';
       <button
         type="button"
         class="link theme-toggle"
-        [attr.aria-label]="
-          theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-        "
+        [attr.aria-label]="theme.theme() === 'dark' ? text.toLight : text.toDark"
         [attr.aria-pressed]="theme.theme() === 'dark'"
-        [title]="theme.theme() === 'dark' ? 'Light mode' : 'Dark mode'"
+        [title]="theme.theme() === 'dark' ? text.light : text.dark"
         (click)="theme.toggle()"
       >
         <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
@@ -272,6 +272,12 @@ export class Navbar {
   protected readonly installer = inject(InstallPrompt);
   protected readonly languages = LANGUAGES;
   protected readonly language = activeLanguage();
+  protected readonly text = {
+    toLight: $localize`Switch to light mode`,
+    toDark: $localize`Switch to dark mode`,
+    light: $localize`Light mode`,
+    dark: $localize`Dark mode`,
+  };
 
   protected changeLanguage(code: Language): void {
     switchLanguage(code);

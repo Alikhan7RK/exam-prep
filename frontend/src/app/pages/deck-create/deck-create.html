@@ -1,23 +1,28 @@
-<h1>New <span class="hl">deck</span></h1>
+<h1 i18n>New <span class="hl">deck</span></h1>
 
 <form [formGroup]="form" (ngSubmit)="submit()" class="form">
   <label>
-    Title
-    <input formControlName="title" required placeholder="e.g. Biology – Lecture 3" />
+    <ng-container i18n>Title</ng-container>
+    <input
+      formControlName="title"
+      required
+      placeholder="e.g. Biology – Lecture 3"
+      i18n-placeholder
+    />
   </label>
 
   <label>
-    <span>Description <small>(optional)</small></span>
+    <span i18n>Description <small>(optional)</small></span>
     <input formControlName="description" />
   </label>
 
   <label>
-    <span>Tags <small>(optional, separated by commas)</small></span>
-    <input formControlName="tags" placeholder="e.g. biology, midterm" />
+    <span i18n>Tags <small>(optional, separated by commas)</small></span>
+    <input formControlName="tags" placeholder="e.g. biology, midterm" i18n-placeholder />
   </label>
 
   <fieldset class="source">
-    <legend>Cards from</legend>
+    <legend i18n>Cards from</legend>
     <label class="choice">
       <input
         type="radio"
@@ -26,7 +31,7 @@
         [checked]="source() === 'paste'"
         (change)="source.set('paste')"
       />
-      Paste notes
+      <ng-container i18n>Paste notes</ng-container>
     </label>
     <label class="choice">
       <input
@@ -36,28 +41,28 @@
         [checked]="source() === 'file'"
         (change)="source.set('file')"
       />
-      Upload a file
+      <ng-container i18n>Upload a file</ng-container>
     </label>
   </fieldset>
 
   @if (source() === 'paste') {
     <label>
-      Paste your notes
+      <ng-container i18n>Paste your notes</ng-container>
       <textarea formControlName="notes" rows="12" [placeholder]="placeholder"></textarea>
     </label>
   } @else {
     <label>
-      Notes file
+      <ng-container i18n>Notes file</ng-container>
       <input type="file" [accept]="accept" (change)="onFileSelected($event)" />
       @if (file(); as f) {
         <small class="file-info">{{ f.name }} · {{ (f.size / 1024).toFixed(1) }} KB</small>
       }
     </label>
     <div class="file-types">
-      <span>Supported files:</span>
+      <span i18n>Supported files:</span>
       <ul>
         @for (type of fileTypes; track type.extension) {
-          <li>
+          <li i18n>
             <code>{{ type.extension }}</code> {{ type.label }}, up to
             {{ type.maxBytes / (1024 * 1024) }} MB
           </li>
@@ -65,7 +70,7 @@
       </ul>
     </div>
   }
-  <p class="hint">
+  <p class="hint" i18n>
     One card per line: <code>Term - definition</code>, <code>Term: definition</code>, or a
     <code>Q: …</code> line followed by an <code>A: …</code> line. For a fill-in-the-blank card, put
     the hidden word in double braces:
@@ -78,6 +83,10 @@
   }
 
   <button type="submit" [disabled]="saving()">
-    {{ saving() ? 'Creating…' : 'Create deck & generate cards' }}
+    @if (saving()) {
+      <ng-container i18n>Creating…</ng-container>
+    } @else {
+      <ng-container i18n>Create deck &amp; generate cards</ng-container>
+    }
   </button>
 </form>

@@ -75,11 +75,11 @@ export class Review implements OnInit {
   protected readonly lastAnswer = signal<{ card: ReviewCard; correct: boolean } | null>(null);
 
   protected readonly shortcuts: Shortcut[] = [
-    { keys: ['Space'], label: 'show answer' },
-    { keys: ['1'], label: "I didn't" },
-    { keys: ['2'], label: 'I knew it' },
-    { keys: ['U'], label: 'undo' },
-    { keys: ['?'], label: 'all shortcuts' },
+    { keys: [$localize`Space`], label: $localize`show answer` },
+    { keys: ['1'], label: $localize`I didn't` },
+    { keys: ['2'], label: $localize`I knew it` },
+    { keys: ['U'], label: $localize`undo` },
+    { keys: ['?'], label: $localize`all shortcuts` },
   ];
   /** Current study streak, fetched when the session ends. */
   protected readonly streak = signal<number | null>(null);
@@ -105,7 +105,7 @@ export class Review implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(httpErrorMessage(err, 'Could not load the cards due for review.'));
+        this.error.set(httpErrorMessage(err, $localize`Could not load the cards due for review.`));
         this.loading.set(false);
       },
     });
@@ -154,7 +154,7 @@ export class Review implements OnInit {
       },
       error: (err) => {
         this.sending.set(false);
-        this.error.set(httpErrorMessage(err, 'Could not save your answer. Try again.'));
+        this.error.set(httpErrorMessage(err, $localize`Could not save your answer. Try again.`));
       },
     });
   }
@@ -184,7 +184,7 @@ export class Review implements OnInit {
       },
       error: (err) => {
         this.sending.set(false);
-        this.error.set(httpErrorMessage(err, 'Could not undo the answer.'));
+        this.error.set(httpErrorMessage(err, $localize`Could not undo the answer.`));
       },
     });
   }
