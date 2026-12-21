@@ -11,6 +11,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
 import { activeLanguage } from './core/i18n';
+import { languageInterceptor } from './core/language.interceptor';
 import { serverWakeInterceptor } from './core/server-wake';
 
 export const appConfig: ApplicationConfig = {
@@ -18,7 +19,9 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // Dates and numbers follow the UI language chosen before bootstrap (see core/i18n.ts).
     { provide: LOCALE_ID, useFactory: activeLanguage },
-    provideHttpClient(withInterceptors([serverWakeInterceptor, authInterceptor])),
+    provideHttpClient(
+      withInterceptors([serverWakeInterceptor, languageInterceptor, authInterceptor]),
+    ),
     provideRouter(routes, withComponentInputBinding()),
     // Production builds only. ngsw-config.json caches the app's own static files;
     // API responses are never cached (there are no dataGroups).
