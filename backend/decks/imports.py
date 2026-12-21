@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .anki import read_apkg
+from .duplicates import without_duplicates
 from .models import Card, Deck
 from .serializers import DeckSerializer
 from .transfer import MAX_IMPORT_CARDS, MAX_TITLE_LENGTH
@@ -84,9 +85,12 @@ class QuizletImportSerializer(serializers.Serializer):
 class ImportResultSerializer(DeckSerializer):
     imported = serializers.IntegerField(help_text='Cards created.')
     skipped = serializers.IntegerField(help_text='Rows left out: incomplete or too long.')
+    duplicates = serializers.IntegerField(
+        help_text='Cards left out because an earlier card has the same question.'
+    )
 
     class Meta(DeckSerializer.Meta):
-        fields = [*DeckSerializer.Meta.fields, 'imported', 'skipped']
+        fields = [*DeckSerializer.Meta.fields, 'imported', 'skipped', 'duplicates']
 
 
 class QuizletImportView(APIView):
@@ -106,6 +110,7 @@ class QuizletImportView(APIView):
         params.is_valid(raise_exception=True)
         data = params.validated_data
         cards, skipped = parse_quizlet(data['text'], data['separator'], data['row_separator'])
+        cards, duplicates = without_duplicates(cards)
         if not cards:
             return Response(
                 {'text': [_('No cards found. Check the separators you chose.')]},
@@ -121,7 +126,8 @@ class QuizletImportView(APIView):
             Card.objects.bulk_create(Card(deck=deck, question=q, answer=a) for q, a in cards)
         body = DeckSerializer(deck, context={'request': request}).data
         return Response(
-            {**body, 'imported': len(cards), 'skipped': skipped}, status=status.HTTP_201_CREATED
+            {**body, 'imported': len(cards), 'skipped': skipped, 'duplicates': duplicates},
+            status=status.HTTP_201_CREATED,
         )
 
 
@@ -158,6 +164,7 @@ class AnkiImportView(APIView):
             cards, skipped = read_apkg(upload)
         except ValueError as exc:
             return Response({'file': [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
+        cards, duplicates = without_duplicates(cards)
         if not cards:
             return Response(
                 {'file': [_('No basic cards with a front and a back were found in this deck.')]},
@@ -175,5 +182,6 @@ class AnkiImportView(APIView):
             Card.objects.bulk_create(Card(deck=deck, question=q, answer=a) for q, a in cards)
         body = DeckSerializer(deck, context={'request': request}).data
         return Response(
-            {**body, 'imported': len(cards), 'skipped': skipped}, status=status.HTTP_201_CREATED
+            {**body, 'imported': len(cards), 'skipped': skipped, 'duplicates': duplicates},
+            status=status.HTTP_201_CREATED,
         )

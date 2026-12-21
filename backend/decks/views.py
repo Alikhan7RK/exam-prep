@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from accounts.models import Profile
 from accounts.throttling import AuthRateThrottle
 
+from .duplicates import without_duplicates
 from .leitner import (
     due_cards,
     progress_by_card,
@@ -145,6 +146,8 @@ class DeckViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Questions already in the deck, or earlier in these notes, are not added twice.
+        pairs, duplicates = without_duplicates(pairs, deck.cards.values_list('question', flat=True))
         with transaction.atomic():
             cards = Card.objects.bulk_create(
                 Card(deck=deck, question=q, answer=a) for q, a in pairs
@@ -152,7 +155,8 @@ class DeckViewSet(viewsets.ModelViewSet):
         return Response(
             {
                 'created': len(cards),
-                'skipped': len(found) - len(pairs),
+                'skipped': len(found) - len(pairs) - duplicates,
+                'duplicates': duplicates,
                 'cards': CardSerializer(cards, many=True).data,
             },
             status=status.HTTP_201_CREATED,
