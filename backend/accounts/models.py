@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone as django_timezone
+from django.utils.translation import gettext as _
 
 
 def validate_timezone(value):
@@ -12,7 +13,8 @@ def validate_timezone(value):
     try:
         ZoneInfo(value)
     except (ZoneInfoNotFoundError, ValueError) as exc:
-        raise ValidationError(f'"{value}" is not a known time zone.') from exc
+        message = _('"%(value)s" is not a known time zone.') % {'value': value}
+        raise ValidationError(message) from exc
 
 
 class Profile(models.Model):

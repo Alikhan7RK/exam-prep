@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from accounts.models import Profile
@@ -42,7 +43,7 @@ class CardSerializer(serializers.ModelSerializer):
     def validate_deck(self, deck):
         # A card stays in the deck it was created in; edits only change its text.
         if self.instance is not None and deck != self.instance.deck:
-            raise serializers.ValidationError('A card cannot be moved to another deck.')
+            raise serializers.ValidationError(_('A card cannot be moved to another deck.'))
         return deck
 
 
@@ -79,7 +80,7 @@ class DeckSerializer(serializers.ModelSerializer):
 
     def validate_title(self, title):
         if not title.strip():
-            raise serializers.ValidationError('This field may not be blank.')
+            raise serializers.ValidationError(_('This field may not be blank.'))
         return title.strip()
 
     # The deck views annotate both counts (see leitner.with_card_counts); a freshly

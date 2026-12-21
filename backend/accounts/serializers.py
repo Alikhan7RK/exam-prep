@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from .models import Profile, validate_timezone
@@ -63,14 +64,14 @@ class ChangePasswordSerializer(serializers.Serializer):
 
     def validate_current_password(self, value):
         if not self.context['request'].user.check_password(value):
-            raise serializers.ValidationError('Your current password is not correct.')
+            raise serializers.ValidationError(_('Your current password is not correct.'))
         return value
 
     def validate(self, attrs):
         user = self.context['request'].user
         if attrs['new_password'] == attrs['current_password']:
             raise serializers.ValidationError(
-                {'new_password': ['The new password must be different from the current one.']}
+                {'new_password': [_('The new password must be different from the current one.')]}
             )
         try:
             validate_password(attrs['new_password'], user)
@@ -92,5 +93,5 @@ class DeleteAccountSerializer(serializers.Serializer):
 
     def validate_password(self, value):
         if not self.context['request'].user.check_password(value):
-            raise serializers.ValidationError('Your password is not correct.')
+            raise serializers.ValidationError(_('Your password is not correct.'))
         return value

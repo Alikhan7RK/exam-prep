@@ -2,6 +2,7 @@ from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -111,7 +112,7 @@ class DeckViewSet(viewsets.ModelViewSet):
         if not isinstance(notes, str) or not notes.strip():
             return Response(
                 {'notes': [
-                    'Paste some notes or upload a .txt, .md or .pdf file to generate cards from.'
+                    _('Paste some notes or upload a .txt, .md or .pdf file to generate cards from.')
                 ]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -125,17 +126,21 @@ class DeckViewSet(viewsets.ModelViewSet):
         if not pairs and found:
             return Response(
                 {'notes': [
-                    f'All cards found were too long (question max {Card.MAX_QUESTION_LENGTH}, '
-                    f'answer max {Card.MAX_ANSWER_LENGTH} characters).'
+                    _(
+                        'All cards found were too long (question max %(question)d, '
+                        'answer max %(answer)d characters).'
+                    ) % {'question': Card.MAX_QUESTION_LENGTH, 'answer': Card.MAX_ANSWER_LENGTH}
                 ]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if not pairs:
             return Response(
                 {'notes': [
-                    'No cards found. Use lines like "Term - definition", '
-                    '"Term: definition", "Q: ..." followed by "A: ..." or '
-                    '"The {{hidden word}} in a sentence".'
+                    _(
+                        'No cards found. Use lines like "Term - definition", '
+                        '"Term: definition", "Q: ..." followed by "A: ..." or '
+                        '"The {{hidden word}} in a sentence".'
+                    )
                 ]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -162,7 +167,7 @@ class DeckViewSet(viewsets.ModelViewSet):
             n = int(request.query_params.get('n', DEFAULT_QUIZ_SIZE))
         except ValueError:
             return Response(
-                {'n': ['Must be a whole number.']},
+                {'n': [_('Must be a whole number.')]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         n = max(1, min(n, MAX_QUIZ_SIZE))
@@ -170,7 +175,7 @@ class DeckViewSet(viewsets.ModelViewSet):
         cards = deck.cards.all()
         if cards.count() < 2:
             return Response(
-                {'detail': 'A quiz needs at least 2 cards in the deck.'},
+                {'detail': _('A quiz needs at least 2 cards in the deck.')},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response({'deck': deck.pk, 'questions': build_quiz(cards, n)})
@@ -217,7 +222,7 @@ class DeckViewSet(viewsets.ModelViewSet):
             elif 'cards' in request.data:
                 title, description, cards = deck_from_dict(dict(request.data))
             else:
-                raise ValueError('Upload a .json or .csv file to import.')
+                raise ValueError(_('Upload a .json or .csv file to import.'))
         except ValueError as exc:
             return Response({'file': [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -241,7 +246,7 @@ class DeckViewSet(viewsets.ModelViewSet):
             response = HttpResponse(deck_to_csv(deck), content_type='text/csv; charset=utf-8')
         else:
             return Response(
-                {'format': ['Use "json" or "csv".']}, status=status.HTTP_400_BAD_REQUEST
+                {'format': [_('Use "json" or "csv".')]}, status=status.HTTP_400_BAD_REQUEST
             )
         filename = export_filename(deck, fmt)
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
@@ -297,7 +302,7 @@ class CardViewSet(viewsets.ModelViewSet):
             progress = undo_answer(request.user, card)
         except CardProgress.DoesNotExist:
             return Response(
-                {'detail': 'There is no answer on this card to undo.'},
+                {'detail': _('There is no answer on this card to undo.')},
                 status=status.HTTP_409_CONFLICT,
             )
         if progress is None:  # it was the card's first answer: the card is new again

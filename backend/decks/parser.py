@@ -20,6 +20,8 @@ contains both a dash and a colon separator, the one that comes first wins.
 import os
 import re
 
+from django.utils.translation import gettext as _
+
 BULLET_RE = re.compile(r'^\s*(?:[-*•]|\d+[.)])\s+')
 MARKDOWN_EMPHASIS_RE = re.compile(r'\*\*|__')
 QUESTION_RE = re.compile(r'^q(?:uestion)?\s*:\s*(.+)$', re.IGNORECASE)
@@ -99,15 +101,15 @@ def read_notes_file(upload):
     """Return the text of an uploaded .txt/.md/.pdf file, or raise ValueError."""
     extension = os.path.splitext(upload.name or '')[1].lower()
     if extension not in ALLOWED_FILE_EXTENSIONS:
-        raise ValueError('Only .txt, .md and .pdf files are supported.')
+        raise ValueError(_('Only .txt, .md and .pdf files are supported.'))
     if extension == PDF_FILE_EXTENSION:
         return _read_pdf(upload)
     if upload.size > MAX_FILE_SIZE:
-        raise ValueError('File is too large (max 1 MB).')
+        raise ValueError(_('File is too large (max 1 MB).'))
     try:
         return upload.read().decode('utf-8-sig')
     except UnicodeDecodeError:
-        raise ValueError('File must be UTF-8 encoded text.') from None
+        raise ValueError(_('File must be UTF-8 encoded text.')) from None
 
 
 def _read_pdf(upload):
@@ -119,11 +121,11 @@ def _read_pdf(upload):
     try:
         reader = PdfReader(upload)
         if reader.is_encrypted:
-            raise ValueError('Password-protected PDFs are not supported.')
+            raise ValueError(_('Password-protected PDFs are not supported.'))
         if len(reader.pages) > MAX_PDF_PAGES:
-            raise ValueError(f'PDF has too many pages (max {MAX_PDF_PAGES}).')
+            raise ValueError(_('PDF has too many pages (max %(max)d).') % {'max': MAX_PDF_PAGES})
         return '\n'.join(page.extract_text() or '' for page in reader.pages)
     except ValueError:
         raise
     except Exception:  # pypdf raises many error types for malformed files
-        raise ValueError('Could not read this PDF file.') from None
+        raise ValueError(_('Could not read this PDF file.')) from None

@@ -1,0 +1,187 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 19:27+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: .\accounts\models.py:16
+#, python-format
+msgid "\"%(value)s\" is not a known time zone."
+msgstr "«%(value)s» — неизвестный часовой пояс."
+
+#: .\accounts\serializers.py:67
+msgid "Your current password is not correct."
+msgstr "Текущий пароль указан неверно."
+
+#: .\accounts\serializers.py:74
+msgid "The new password must be different from the current one."
+msgstr "Новый пароль должен отличаться от текущего."
+
+#: .\accounts\serializers.py:96
+msgid "Your password is not correct."
+msgstr "Пароль указан неверно."
+
+#: .\decks\parser.py:104
+msgid "Only .txt, .md and .pdf files are supported."
+msgstr "Поддерживаются только файлы .txt, .md и .pdf."
+
+#: .\decks\parser.py:108
+msgid "File is too large (max 1 MB)."
+msgstr "Файл слишком большой (максимум 1 МБ)."
+
+#: .\decks\parser.py:112
+msgid "File must be UTF-8 encoded text."
+msgstr "Файл должен быть текстом в кодировке UTF-8."
+
+#: .\decks\parser.py:124
+msgid "Password-protected PDFs are not supported."
+msgstr "PDF-файлы с паролем не поддерживаются."
+
+#: .\decks\parser.py:126
+#, python-format
+msgid "PDF has too many pages (max %(max)d)."
+msgstr "В PDF слишком много страниц (максимум %(max)d)."
+
+#: .\decks\parser.py:131
+msgid "Could not read this PDF file."
+msgstr "Не удалось прочитать этот PDF-файл."
+
+#: .\decks\serializers.py:46
+msgid "A card cannot be moved to another deck."
+msgstr "Карточку нельзя перенести в другую колоду."
+
+#: .\decks\serializers.py:83
+msgid "This field may not be blank."
+msgstr "Это поле не может быть пустым."
+
+#: .\decks\transfer.py:64
+msgid "\"cards\" must be a list."
+msgstr "«cards» должно быть списком."
+
+#: .\decks\transfer.py:66
+#, python-format
+msgid "Too many cards (max %(max)d)."
+msgstr "Слишком много карточек (максимум %(max)d)."
+
+#: .\decks\transfer.py:71
+#, python-format
+msgid "Card %(number)d must be an object with \"question\" and \"answer\"."
+msgstr ""
+"Карточка %(number)d должна быть объектом с полями «question» и «answer»."
+
+#: .\decks\transfer.py:77
+#, python-format
+msgid "Card %(number)d needs a text \"question\" and \"answer\"."
+msgstr "У карточки %(number)d должны быть текстовые «question» и «answer»."
+
+#: .\decks\transfer.py:82
+#, python-format
+msgid "Card %(number)d has an empty question or answer."
+msgstr "У карточки %(number)d пустой вопрос или ответ."
+
+#: .\decks\transfer.py:87
+#, python-format
+msgid ""
+"Card %(number)d is too long (question max %(question)d, answer max "
+"%(answer)d characters)."
+msgstr ""
+"Карточка %(number)d слишком длинная (вопрос — до %(question)d, ответ — до "
+"%(answer)d символов)."
+
+#: .\decks\transfer.py:103
+msgid "The JSON file must contain a deck object."
+msgstr "JSON-файл должен содержать объект колоды."
+
+#: .\decks\transfer.py:105
+msgid "This is not an exam-prep deck export."
+msgstr "Это не экспорт колоды exam-prep."
+
+#: .\decks\transfer.py:109
+msgid "\"title\" must be text."
+msgstr "«title» должно быть текстом."
+
+#: .\decks\transfer.py:111
+msgid "\"description\" must be text."
+msgstr "«description» должно быть текстом."
+
+#: .\decks\transfer.py:120
+msgid ""
+"The CSV file needs a header row with \"question\" and \"answer\" columns."
+msgstr ""
+"В CSV-файле нужна строка заголовков со столбцами «question» и «answer»."
+
+#: .\decks\transfer.py:140
+msgid "Upload a .json or .csv file exported from exam-prep."
+msgstr "Загрузите файл .json или .csv, экспортированный из exam-prep."
+
+#: .\decks\transfer.py:142
+msgid "File is too large (max 2 MB)."
+msgstr "Файл слишком большой (максимум 2 МБ)."
+
+#: .\decks\transfer.py:146
+msgid "File must be UTF-8 encoded."
+msgstr "Файл должен быть в кодировке UTF-8."
+
+#: .\decks\transfer.py:152
+msgid "The file is not valid JSON."
+msgstr "Файл не является корректным JSON."
+
+#: .\decks\views.py:115
+msgid ""
+"Paste some notes or upload a .txt, .md or .pdf file to generate cards from."
+msgstr ""
+"Вставьте конспект или загрузите файл .txt, .md или .pdf, чтобы создать "
+"карточки."
+
+#: .\decks\views.py:130
+#, python-format
+msgid ""
+"All cards found were too long (question max %(question)d, answer max "
+"%(answer)d characters)."
+msgstr ""
+"Все найденные карточки слишком длинные (вопрос — до %(question)d, ответ — до "
+"%(answer)d символов)."
+
+#: .\decks\views.py:140
+msgid ""
+"No cards found. Use lines like \"Term - definition\", \"Term: definition\", "
+"\"Q: ...\" followed by \"A: ...\" or \"The {{hidden word}} in a sentence\"."
+msgstr ""
+"Карточки не найдены. Используйте строки вида «Термин - определение», "
+"«Термин: определение», «Q: ...» и следующую за ней «A: ...» или «Предложение "
+"со {{скрытым словом}}»."
+
+#: .\decks\views.py:170
+msgid "Must be a whole number."
+msgstr "Должно быть целым числом."
+
+#: .\decks\views.py:178
+msgid "A quiz needs at least 2 cards in the deck."
+msgstr "Для теста в колоде нужно хотя бы 2 карточки."
+
+#: .\decks\views.py:225
+msgid "Upload a .json or .csv file to import."
+msgstr "Загрузите файл .json или .csv для импорта."
+
+#: .\decks\views.py:249
+msgid "Use \"json\" or \"csv\"."
+msgstr "Укажите «json» или «csv»."
+
+#: .\decks\views.py:305
+msgid "There is no answer on this card to undo."
+msgstr "На этой карточке нет ответа, который можно отменить."
