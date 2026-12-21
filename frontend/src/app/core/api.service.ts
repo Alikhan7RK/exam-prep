@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
+import type { DeckStats } from '../pages/deck-detail/deck-stats';
 import {
   Card,
   CardProgress,
@@ -40,6 +41,11 @@ export class ApiService {
 
   getDeck(id: number): Observable<Deck> {
     return this.http.get<Deck>(`${API_URL}/decks/${id}/`);
+  }
+
+  /** One deck's boxes, accuracy per day over 30 days and hardest cards. */
+  getDeckStats(id: number): Observable<DeckStats> {
+    return this.http.get<DeckStats>(`${API_URL}/decks/${id}/stats/`);
   }
 
   createDeck(deck: NewDeck): Observable<Deck> {

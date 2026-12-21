@@ -16,6 +16,7 @@ import { Icon } from '../../shared/icon';
 import { StarButton } from '../../shared/star-button';
 import { parseTags, tagsProblem } from '../../shared/tags';
 import { Loading } from '../../shared/loading';
+import { DeckStats, DeckStatsPanel } from './deck-stats';
 
 @Component({
   selector: 'app-deck-detail',
@@ -29,6 +30,7 @@ import { Loading } from '../../shared/loading';
     EmptyState,
     Icon,
     StarButton,
+    DeckStatsPanel,
   ],
   templateUrl: './deck-detail.html',
   styleUrls: ['./deck-detail.css', './deck-detail.print.css'],
@@ -70,6 +72,7 @@ export class DeckDetail {
   protected readonly duplicating = signal(false);
   /** Review answers for this deck; null while loading or if stats are unavailable. */
   protected readonly accuracy = signal<DeckAccuracy | null>(null);
+  protected readonly deckStats = signal<DeckStats | null>(null);
   protected readonly exporting = signal<ExportFormat | null>(null);
   protected readonly savingShare = signal(false);
   protected readonly shareError = signal('');
@@ -121,6 +124,7 @@ export class DeckDetail {
         this.deck.set(deck);
         this.cards.set(cards);
         this.loadAccuracy(deck.id);
+        this.loadDeckStats(deck.id);
         this.loading.set(false);
       },
       error: (err) => {
@@ -136,6 +140,14 @@ export class DeckDetail {
       next: (stats) => this.accuracy.set(stats.decks.find((d) => d.deck === deckId) ?? null),
       // Accuracy is a nice extra: the page works without it.
       error: () => this.accuracy.set(null),
+    });
+  }
+
+  /** Boxes, 30-day accuracy and hardest cards; the page works without them. */
+  private loadDeckStats(deckId: number): void {
+    this.api.getDeckStats(deckId).subscribe({
+      next: (stats) => this.deckStats.set(stats),
+      error: () => this.deckStats.set(null),
     });
   }
 
@@ -330,6 +342,7 @@ export class DeckDetail {
       // The counts stay as they were; the next page load corrects them.
       error: () => undefined,
     });
+    this.loadDeckStats(deckId);
   }
 
   protected exportDeck(deck: Deck, format: ExportFormat): void {

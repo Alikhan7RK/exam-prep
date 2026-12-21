@@ -278,6 +278,12 @@
     <p class="warning">{{ warning() }}</p>
   }
 
+  @if (deckStats(); as stats) {
+    @if (stats.total_cards) {
+      <app-deck-stats [stats]="stats" />
+    }
+  }
+
   @if (cardError() && editingId() === null) {
     <app-error-message [message]="cardError()" [retryable]="false" />
   }

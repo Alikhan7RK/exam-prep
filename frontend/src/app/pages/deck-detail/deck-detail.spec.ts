@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { Card, Deck, Stats } from '../../core/models';
 import { DeckDetail } from './deck-detail';
+import { DeckStats } from './deck-stats';
 
 const deck = (due_count: number): Deck => ({
   id: 7,
@@ -27,12 +28,31 @@ const cards: Card[] = [1, 2, 3].map((id) => ({
   hint: '',
 }));
 
+const deckStats: DeckStats = {
+  deck: 7,
+  total_cards: 3,
+  new_cards: 1,
+  boxes: { '1': 1, '2': 0, '3': 1, '4': 0, '5': 0 },
+  reviewed_30d: 4,
+  accuracy_30d: 0.75,
+  accuracy: Array.from({ length: 30 }, (_, i) => ({
+    date: `2026-11-${String(i + 1).padStart(2, '0')}`,
+    reviewed: i === 29 ? 4 : 0,
+    correct: i === 29 ? 3 : 0,
+    accuracy: i === 29 ? 0.75 : null,
+  })),
+  hardest: [
+    { id: 2, question: 'Question 2', answer: 'Answer 2', box: 1, correct_count: 0, wrong_count: 1 },
+  ],
+};
+
 describe('DeckDetail', () => {
   let fixture: ComponentFixture<DeckDetail>;
   const api = {
     getDeck: vi.fn(),
     getDeckCards: vi.fn(() => of(cards)),
     getStats: vi.fn(() => of({ decks: [] } as unknown as Stats)),
+    getDeckStats: vi.fn(() => of(deckStats)),
     getReview: vi.fn(),
     updateDeck: vi.fn(),
     regenerateShareLink: vi.fn(),
@@ -238,5 +258,25 @@ describe('DeckDetail', () => {
       await render(2);
       expect(button('New link')).toBeUndefined();
     });
+  });
+
+  it('shows the deck stats and reloads them after a card is deleted', async () => {
+    api.getDeck.mockReturnValue(of(deck(1)));
+    api.deleteCard.mockReturnValue(of(undefined));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fixture = TestBed.createComponent(DeckDetail);
+    fixture.componentRef.setInput('id', '7');
+    await fixture.whenStable();
+    const stats = (fixture.nativeElement as HTMLElement).querySelector('app-deck-stats')!;
+    expect(stats.textContent).toContain('Progress in this deck');
+    expect(stats.textContent).toContain('75%');
+    expect(stats.querySelector('.hardest li')?.textContent).toContain('Question 2');
+    expect(api.getDeckStats).toHaveBeenCalledWith(7);
+    const calls = api.getDeckStats.mock.calls.length;
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('button[aria-label="Delete card"]')!
+      .click();
+    await fixture.whenStable();
+    expect(api.getDeckStats.mock.calls.length).toBe(calls + 1);
   });
 });
