@@ -29,6 +29,8 @@ export type ExportFormat = 'json' | 'csv';
 
 export interface ImportResult extends Deck {
   imported: number;
+  /** Rows or notes left out (Quizlet and Anki imports): incomplete or too long. */
+  skipped?: number;
 }
 
 /** A deck someone shared, as anyone with its link sees it (GET /api/shared/<slug>/). */

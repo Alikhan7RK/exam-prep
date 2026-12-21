@@ -43,9 +43,25 @@
       />
       <ng-container i18n>Upload a file</ng-container>
     </label>
+    <label class="choice">
+      <input
+        type="radio"
+        name="source"
+        value="quizlet"
+        [checked]="source() === 'quizlet'"
+        (change)="source.set('quizlet')"
+      />
+      <ng-container i18n>Import from Quizlet</ng-container>
+    </label>
   </fieldset>
 
-  @if (source() === 'paste') {
+  @if (source() === 'quizlet') {
+    <app-quizlet-import
+      [(text)]="quizletText"
+      [(separator)]="separator"
+      [(rowSeparator)]="rowSeparator"
+    />
+  } @else if (source() === 'paste') {
     <label>
       <ng-container i18n>Paste your notes</ng-container>
       <textarea formControlName="notes" rows="12" [placeholder]="placeholder"></textarea>
@@ -70,13 +86,16 @@
       </ul>
     </div>
   }
-  <p class="hint" i18n>
-    One card per line: <code>Term - definition</code>, <code>Term: definition</code>, or a
-    <code>Q: …</code> line followed by an <code>A: …</code> line. For a fill-in-the-blank card, put
-    the hidden word in double braces:
-    <code class="sentence">The {{ '{{' }}mitochondria{{ '}}' }} is the powerhouse of the cell</code
-    >.
-  </p>
+  @if (source() !== 'quizlet') {
+    <p class="hint" i18n>
+      One card per line: <code>Term - definition</code>, <code>Term: definition</code>, or a
+      <code>Q: …</code> line followed by an <code>A: …</code> line. For a fill-in-the-blank card,
+      put the hidden word in double braces:
+      <code class="sentence"
+        >The {{ '{{' }}mitochondria{{ '}}' }} is the powerhouse of the cell</code
+      >.
+    </p>
+  }
 
   @if (error()) {
     <p class="error">{{ error() }}</p>
@@ -86,7 +105,11 @@
     @if (saving()) {
       <ng-container i18n>Creating…</ng-container>
     } @else {
-      <ng-container i18n>Create deck &amp; generate cards</ng-container>
+      @if (source() === 'quizlet') {
+        <ng-container i18n>Create deck &amp; import cards</ng-container>
+      } @else {
+        <ng-container i18n>Create deck &amp; generate cards</ng-container>
+      }
     }
   </button>
 </form>

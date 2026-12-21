@@ -76,6 +76,16 @@ export class ApiService {
     return this.http.post<ImportResult>(`${API_URL}/decks/import/`, body);
   }
 
+  /** A new deck from text exported by Quizlet: one card per row. */
+  importQuizlet(body: {
+    title: string;
+    text: string;
+    separator: string;
+    row_separator: string;
+  }): Observable<ImportResult> {
+    return this.http.post<ImportResult>(`${API_URL}/decks/import/quizlet/`, body);
+  }
+
   getSharedDeck(slug: string): Observable<SharedDeck> {
     return this.http.get<SharedDeck>(`${API_URL}/shared/${encodeURIComponent(slug)}/`);
   }

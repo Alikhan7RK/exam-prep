@@ -7,6 +7,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { httpErrorMessage } from '../../shared/http-error';
 import { parseTags, tagsProblem } from '../../shared/tags';
+import { QuizletImport } from './quizlet-import';
 
 /** File types the backend can read, with their size limits (must match the API). */
 export const SUPPORTED_FILE_TYPES = [
@@ -27,7 +28,7 @@ The {{nucleus}} holds the cell's DNA`;
 
 @Component({
   selector: 'app-deck-create',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, QuizletImport],
   templateUrl: './deck-create.html',
   styleUrl: './deck-create.css',
 })
@@ -41,7 +42,10 @@ export class DeckCreate {
     tags: new FormControl('', { nonNullable: true }),
     notes: new FormControl('', { nonNullable: true }),
   });
-  protected readonly source = signal<'paste' | 'file'>('paste');
+  protected readonly source = signal<'paste' | 'file' | 'quizlet'>('paste');
+  protected readonly quizletText = signal('');
+  protected readonly separator = signal('\t');
+  protected readonly rowSeparator = signal('\n');
   protected readonly file = signal<File | null>(null);
   protected readonly placeholder = EXAMPLE_NOTES;
   protected readonly fileTypes = SUPPORTED_FILE_TYPES;
@@ -87,6 +91,10 @@ export class DeckCreate {
       this.error.set(tagError);
       return;
     }
+    if (this.source() === 'quizlet') {
+      this.importQuizlet(title.trim(), description.trim(), tags);
+      return;
+    }
     const useFile = this.source() === 'file';
     const file = this.file();
     if (useFile && !file) {
@@ -130,6 +138,57 @@ export class DeckCreate {
         error: (err) => {
           this.saving.set(false);
           this.error.set(httpErrorMessage(err, $localize`Could not create the deck.`));
+        },
+      });
+  }
+
+  /** Quizlet's export becomes the deck; description and tags are saved on it afterwards. */
+  private importQuizlet(title: string, description: string, tags: string[]): void {
+    const text = this.quizletText();
+    if (!text.trim()) {
+      this.error.set($localize`Paste the text you exported from Quizlet.`);
+      return;
+    }
+    this.saving.set(true);
+    this.error.set('');
+    this.api
+      .importQuizlet({
+        title,
+        text,
+        separator: this.separator(),
+        row_separator: this.rowSeparator(),
+      })
+      .pipe(
+        switchMap((deck) =>
+          description || tags.length
+            ? this.api.updateDeck(deck.id, { description, tags }).pipe(
+                map(() => deck),
+                catchError(() => of(deck)),
+              )
+            : of(deck),
+        ),
+      )
+      .subscribe({
+        next: (deck) => {
+          this.saving.set(false);
+          const skipped = deck.skipped ?? 0;
+          this.router.navigate(['/decks', deck.id], {
+            state: {
+              warning: skipped
+                ? $localize`Cards imported: ${deck.imported}:imported:. Rows skipped: ${skipped}:skipped: (without both a term and a definition, or too long for a card).`
+                : null,
+            },
+          });
+        },
+        error: (err: HttpErrorResponse) => {
+          this.saving.set(false);
+          const fields = err.error ?? {};
+          this.error.set(
+            fields.text?.[0] ??
+              fields.separator?.[0] ??
+              fields.title?.[0] ??
+              httpErrorMessage(err, $localize`Could not import from Quizlet.`),
+          );
         },
       });
   }
