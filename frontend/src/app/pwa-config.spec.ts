@@ -11,7 +11,7 @@ describe('service worker config', () => {
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
       expect(file).not.toMatch(/api/);
-      expect(file).toMatch(/^\/(index\.html|[^/]*\.\w+|\*\.\w+|(icons|media)\/\*\*)$/);
+      expect(file).toMatch(/^\/(index\.html|[^/]*\.\w+|\*\.\w+|(icons|media|i18n)\/\*\*)$/);
     }
   });
 

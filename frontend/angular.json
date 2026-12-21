@@ -54,7 +54,8 @@
               "@fontsource-variable/bricolage-grotesque/opsz.css",
               "@fontsource-variable/atkinson-hyperlegible-next/wght.css",
               "src/styles.css"
-            ]
+            ],
+            "polyfills": ["@angular/localize/init"]
           },
           "configurations": {
             "production": {
@@ -110,6 +111,15 @@
               "playwright.config.ts",
               "playwright.screenshots.config.ts"
             ]
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "buildTarget": "frontend:build",
+            "format": "json",
+            "outputPath": "public/i18n",
+            "outFile": "en.json"
           }
         },
         "test": {

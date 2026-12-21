@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
+import { Language, LANGUAGES, activeLanguage, switchLanguage } from '../../core/i18n';
 import { InstallPrompt } from '../../core/install-prompt';
 import { ThemeService } from '../../core/theme.service';
 import { Icon } from '../../shared/icon';
@@ -10,11 +11,7 @@ import { Icon } from '../../shared/icon';
   selector: 'app-navbar',
   imports: [RouterLink, RouterLinkActive, Icon],
   template: `
-    <nav
-      class="navbar"
-      aria-label="Main"
-      [class.crowded]="installer.available() && !auth.isLoggedIn()"
-    >
+    <nav class="navbar" aria-label="Main" [class.crowded]="!auth.isLoggedIn()">
       <a [routerLink]="auth.isLoggedIn() ? '/decks' : '/'" class="brand">
         <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
           <rect width="64" height="64" rx="14" class="mark-bg" />
@@ -63,6 +60,20 @@ import { Icon } from '../../shared/icon';
           <span class="install-text">Install app</span>
         </button>
       }
+      <label class="language">
+        <span class="visually-hidden">Language</span>
+        <select
+          [value]="language"
+          (change)="changeLanguage($any($event.target).value)"
+          title="Language"
+        >
+          @for (option of languages; track option.code) {
+            <option [value]="option.code" [attr.lang]="option.code" [title]="option.name">
+              {{ option.short }}
+            </option>
+          }
+        </select>
+      </label>
       <button
         type="button"
         class="link theme-toggle"
@@ -168,6 +179,13 @@ import { Icon } from '../../shared/icon';
       min-height: 38px;
       padding-block: 0.35rem;
     }
+    .language select {
+      width: auto;
+      min-height: 36px;
+      padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
+      font-size: var(--text-sm);
+      font-weight: 700;
+    }
     .theme-toggle {
       width: 40px;
       height: 40px;
@@ -222,7 +240,7 @@ import { Icon } from '../../shared/icon';
         clip-path: inset(50%);
         white-space: nowrap;
       }
-      /* Logged out with the install button there is no room for the wordmark on a phone;
+      /* Logged out, with the language switch, there is no room for the wordmark on a phone;
          the logo link keeps it as its name for screen readers. */
       .crowded .wordmark {
         position: absolute;
@@ -252,4 +270,10 @@ export class Navbar {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
   protected readonly installer = inject(InstallPrompt);
+  protected readonly languages = LANGUAGES;
+  protected readonly language = activeLanguage();
+
+  protected changeLanguage(code: Language): void {
+    switchLanguage(code);
+  }
 }
