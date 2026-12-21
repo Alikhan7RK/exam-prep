@@ -130,6 +130,12 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# DJANGO_FAST_PASSWORD_HASHER=1 hashes passwords with MD5 instead of PBKDF2. Only for
+# throwaway debug servers such as the E2E run, where many test accounts register and log
+# in each minute and slow hashing makes the browser tests time out on slow machines.
+if DEBUG and env_bool('DJANGO_FAST_PASSWORD_HASHER', False):
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/

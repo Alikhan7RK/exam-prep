@@ -41,6 +41,8 @@ export default defineConfig({
         DJANGO_DB_NAME: join(backendDir, 'e2e.sqlite3'),
         DJANGO_DEBUG: '1',
         DJANGO_AUTH_THROTTLE: '0',
+        // Test accounts only: fast hashing keeps register and login well inside the timeouts.
+        DJANGO_FAST_PASSWORD_HASHER: '1',
       },
       reuseExistingServer: false,
       timeout: 120_000,

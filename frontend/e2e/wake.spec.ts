@@ -9,9 +9,12 @@ test('a slow first API call shows the waking-up note until the server answers', 
 }) => {
   await register(page);
 
-  // Hold every API call for 6.5 seconds after a fresh load, like a server starting up.
-  const wakeAt = Date.now() + 6_500;
+  // Hold every API call until 8 seconds after the first one, like a server starting up.
+  // The clock starts at the first call, not at page load, so a slow page load on a busy
+  // machine does not use up the wait before the app has asked anything.
+  let wakeAt: number | undefined;
   await page.route('http://localhost:8000/api/**', async (route) => {
+    wakeAt ??= Date.now() + 8_000;
     const wait = wakeAt - Date.now();
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     await route.continue();
@@ -20,8 +23,8 @@ test('a slow first API call shows the waking-up note until the server answers', 
 
   const notice = page.getByRole('status').filter({ hasText: NOTICE });
   await expect(notice).toBeHidden();
-  await expect(notice).toBeVisible({ timeout: 6_000 });
-  await expect(notice).toBeHidden({ timeout: 5_000 });
+  await expect(notice).toBeVisible({ timeout: 15_000 });
+  await expect(notice).toBeHidden({ timeout: 10_000 });
   await expect(page.getByText('No decks yet')).toBeVisible();
 });
 
