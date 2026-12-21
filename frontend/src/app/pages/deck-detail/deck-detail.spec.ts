@@ -58,6 +58,7 @@ describe('DeckDetail', () => {
     regenerateShareLink: vi.fn(),
     updateCard: vi.fn(),
     deleteCard: vi.fn(),
+    getDeckChoices: vi.fn(),
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -278,5 +279,33 @@ describe('DeckDetail', () => {
       .click();
     await fixture.whenStable();
     expect(api.getDeckStats.mock.calls.length).toBe(calls + 1);
+  });
+
+  it('moves a card to another of your decks', async () => {
+    api.getDeckChoices.mockReturnValue(
+      of([
+        deck(0),
+        { ...deck(0), id: 9, title: 'Chemistry' },
+        { ...deck(0), id: 11, title: 'Art' },
+      ]),
+    );
+    api.updateCard.mockReturnValue(of({ ...cards[1], deck: 11 }));
+    await render(1);
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelectorAll<HTMLButtonElement>('button[aria-label="Move to deck"]')[1].click();
+    await fixture.whenStable();
+    const select = el.querySelector<HTMLSelectElement>('.move-form select')!;
+    // The deck the card is in is not offered.
+    expect(Array.from(select.options).map((o) => o.textContent?.trim())).toEqual([
+      'Chemistry',
+      'Art',
+    ]);
+    select.value = '11';
+    select.dispatchEvent(new Event('change'));
+    el.querySelector<HTMLButtonElement>('.move-form button[type="submit"]')!.click();
+    await fixture.whenStable();
+    expect(api.updateCard).toHaveBeenCalledWith(2, { deck: 11 });
+    expect(el.querySelector('ol.cards')?.textContent).not.toContain('Question 2');
+    expect(el.querySelector('.moved')?.textContent).toContain('Moved “Question 2” to Art.');
   });
 });

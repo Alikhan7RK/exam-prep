@@ -98,6 +98,14 @@ export class DeckDetail {
   });
   protected readonly saving = signal(false);
   protected readonly cardError = signal('');
+  /** The card whose "move to deck" picker is open. */
+  protected readonly movingId = signal<number | null>(null);
+  /** The user's other decks a card can move to; null until first needed. */
+  protected readonly moveTargets = signal<Deck[] | null>(null);
+  /** The id of the deck chosen in the picker. */
+  protected readonly moveTo = signal('');
+  /** The card just moved away, for the confirmation line. */
+  protected readonly moved = signal<{ question: string; deck: Deck } | null>(null);
 
   protected readonly editingTags = signal(false);
   protected readonly tagsForm = new FormGroup({
@@ -117,6 +125,9 @@ export class DeckDetail {
   protected load(): void {
     const deckId = Number(this.id());
     this.editingId.set(null);
+    this.movingId.set(null);
+    this.moveTargets.set(null);
+    this.moved.set(null);
     this.editingTags.set(false);
     this.cardError.set('');
     this.cardQuery.set('');
@@ -284,7 +295,48 @@ export class DeckDetail {
     this.cards.update((cards) => cards.map((c) => (c.id === card.id ? { ...c, starred } : c)));
   }
 
+  /** Show the deck picker for `card`, loading the user's other decks the first time. */
+  protected startMove(card: Card): void {
+    this.movingId.set(card.id);
+    this.editingId.set(null);
+    this.cardError.set('');
+    this.moveTo.set(String(this.moveTargets()?.[0]?.id ?? ''));
+    if (this.moveTargets() === null) {
+      this.api.getDeckChoices().subscribe({
+        next: (decks) => {
+          const others = decks.filter((d) => d.id !== card.deck);
+          this.moveTargets.set(others);
+          this.moveTo.set(String(others[0]?.id ?? ''));
+        },
+        error: (err) => {
+          this.movingId.set(null);
+          this.cardError.set(httpErrorMessage(err, $localize`Could not load your decks.`));
+        },
+      });
+    }
+  }
+
+  protected moveCard(card: Card, deckId: string): void {
+    const target = this.moveTargets()?.find((d) => d.id === Number(deckId));
+    if (!target) return;
+    this.saving.set(true);
+    this.api.updateCard(card.id, { deck: target.id }).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.movingId.set(null);
+        this.cards.update((cards) => cards.filter((c) => c.id !== card.id));
+        this.moved.set({ question: card.question, deck: target });
+        this.refreshCounts(card.deck);
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.cardError.set(httpErrorMessage(err, $localize`Could not move the card.`));
+      },
+    });
+  }
+
   protected startEdit(card: Card): void {
+    this.movingId.set(null);
     this.editingId.set(card.id);
     this.editForm.setValue({
       question: card.question,

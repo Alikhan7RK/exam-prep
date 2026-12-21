@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
@@ -32,6 +32,13 @@ export class ApiService {
    * One page of the user's decks (newest first), optionally only those with `tag`
    * and those matching every word of `search` (title, description or tags).
    */
+  /** The user's decks for a picker: up to 100, newest first, without paging. */
+  getDeckChoices(): Observable<Deck[]> {
+    return this.http
+      .get<Page<Deck>>(`${API_URL}/decks/`, { params: { page_size: '100' } })
+      .pipe(map((page) => page.results));
+  }
+
   getDecks(tag = '', page = 1, search = ''): Observable<Page<Deck>> {
     const params: Record<string, string> = { page: String(page) };
     if (tag) params['tag'] = tag;
@@ -115,7 +122,7 @@ export class ApiService {
 
   updateCard(
     id: number,
-    changes: Partial<Pick<Card, 'question' | 'answer' | 'hint' | 'image_url'>>,
+    changes: Partial<Pick<Card, 'question' | 'answer' | 'hint' | 'image_url' | 'deck'>>,
   ): Observable<Card> {
     return this.http.patch<Card>(`${API_URL}/cards/${id}/`, changes);
   }
