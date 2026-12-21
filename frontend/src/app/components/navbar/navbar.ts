@@ -2,8 +2,9 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
-import { Language, LANGUAGES, activeLanguage, switchLanguage } from '../../core/i18n';
+import { Language, LANGUAGES, activeLanguage } from '../../core/i18n';
 import { InstallPrompt } from '../../core/install-prompt';
+import { LanguageSync } from '../../core/language-sync';
 import { ThemeService } from '../../core/theme.service';
 import { Icon } from '../../shared/icon';
 
@@ -270,6 +271,7 @@ export class Navbar {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
   protected readonly installer = inject(InstallPrompt);
+  private readonly languageSync = inject(LanguageSync);
   protected readonly languages = LANGUAGES;
   protected readonly language = activeLanguage();
   protected readonly text = {
@@ -280,6 +282,6 @@ export class Navbar {
   };
 
   protected changeLanguage(code: Language): void {
-    switchLanguage(code);
+    this.languageSync.change(code);
   }
 }

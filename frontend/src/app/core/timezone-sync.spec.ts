@@ -42,19 +42,19 @@ describe('TimezoneSync', () => {
   });
 
   it('saves the browser time zone when the user has none', () => {
-    start({ daily_goal: 20, timezone: '' });
+    start({ daily_goal: 20, timezone: '', language: 'en' });
     expect(api.updateSettings).toHaveBeenCalledWith({ timezone: 'Asia/Qyzylorda' });
   });
 
   it('keeps a time zone the user already chose', () => {
-    start({ daily_goal: 20, timezone: 'Europe/Berlin' });
+    start({ daily_goal: 20, timezone: 'Europe/Berlin', language: 'en' });
     expect(api.getSettings).toHaveBeenCalledTimes(1);
     expect(api.updateSettings).not.toHaveBeenCalled();
   });
 
   it('does nothing while logged out and syncs after login', () => {
     loggedIn.set(false);
-    start({ daily_goal: 20, timezone: '' });
+    start({ daily_goal: 20, timezone: '', language: 'en' });
     expect(api.getSettings).not.toHaveBeenCalled();
 
     loggedIn.set(true);

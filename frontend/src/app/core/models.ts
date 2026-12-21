@@ -1,3 +1,5 @@
+import type { Language } from './i18n';
+
 export interface Deck {
   id: number;
   title: string;
@@ -128,6 +130,8 @@ export interface UserSettings {
   daily_goal: number;
   /** IANA time zone in which the user's study days start; '' means UTC. */
   timezone: string;
+  /** UI language saved on the account; '' until the user has one. */
+  language: Language | '';
 }
 
 export interface ActivityDay {
