@@ -9,7 +9,7 @@ from datetime import timedelta
 from django.db.models import Count, Exists, F, OuterRef, Q
 from django.utils import timezone
 
-from .models import Card, CardProgress, StarredCard, StudySession
+from .models import Card, CardProgress, DeckStudyDay, StarredCard, StudySession
 
 REVIEW_INTERVAL_DAYS = {1: 1, 2: 2, 3: 4, 4: 7, 5: 14}
 
@@ -38,7 +38,7 @@ def record_answer(user, card, correct, today=None):
     else:
         progress.wrong_count += 1
     progress.save()
-    record_study(user, correct, today)
+    record_study(user, correct, today, deck_id=card.deck_id)
     return progress
 
 
@@ -49,12 +49,16 @@ def undo_answer(user, card):
     again), or raises CardProgress.DoesNotExist when there is no answer to take back.
     """
     progress = CardProgress.objects.get(user=user, card=card, last_correct__isnull=False)
+    take_back = {
+        'cards_reviewed': F('cards_reviewed') - 1,
+        'correct': F('correct') - (1 if progress.last_correct else 0),
+    }
     StudySession.objects.filter(
         user=user, date=progress.last_answered_on, cards_reviewed__gt=0
-    ).update(
-        cards_reviewed=F('cards_reviewed') - 1,
-        correct=F('correct') - (1 if progress.last_correct else 0),
-    )
+    ).update(**take_back)
+    DeckStudyDay.objects.filter(
+        user=user, deck_id=card.deck_id, date=progress.last_answered_on, cards_reviewed__gt=0
+    ).update(**take_back)
     if progress.box_before is None:
         progress.delete()
         return None
@@ -70,15 +74,20 @@ def undo_answer(user, card):
     return progress
 
 
-def record_study(user, correct, today=None):
-    """Count one review answer in the user's study session for ``today``."""
+def record_study(user, correct, today=None, deck_id=None):
+    """Count one review answer in the user's study session for ``today``, and in the
+    deck's own count for the day when ``deck_id`` is given."""
     today = today or timezone.localdate()
-    session, _ = StudySession.objects.get_or_create(user=user, date=today)
     # F() expressions keep the counts right when answers arrive at the same time.
-    StudySession.objects.filter(pk=session.pk).update(
-        cards_reviewed=F('cards_reviewed') + 1,
-        correct=F('correct') + (1 if correct else 0),
-    )
+    add = {
+        'cards_reviewed': F('cards_reviewed') + 1,
+        'correct': F('correct') + (1 if correct else 0),
+    }
+    session, _ = StudySession.objects.get_or_create(user=user, date=today)
+    StudySession.objects.filter(pk=session.pk).update(**add)
+    if deck_id is not None:
+        day, _ = DeckStudyDay.objects.get_or_create(user=user, deck_id=deck_id, date=today)
+        DeckStudyDay.objects.filter(pk=day.pk).update(**add)
 
 
 def due_cards(user, deck=None, today=None):

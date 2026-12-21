@@ -151,3 +151,26 @@ class StudySession(models.Model):
 
     def __str__(self):
         return f'{self.user} · {self.date} · {self.correct}/{self.cards_reviewed}'
+
+
+class DeckStudyDay(models.Model):
+    """Review answers a user gave in one deck on one day: the deck's accuracy over time."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='deck_study_days'
+    )
+    deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name='study_days')
+    date = models.DateField(default=timezone.localdate)
+    cards_reviewed = models.PositiveIntegerField(default=0)
+    correct = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['date']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'deck', 'date'], name='one_deck_study_day_per_user'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.user} · {self.deck} · {self.date} · {self.correct}/{self.cards_reviewed}'
