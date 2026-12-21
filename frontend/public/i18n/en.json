@@ -96,6 +96,7 @@
     "6642446933689539318": "PDF (text-based, not scanned)",
     "1458411770366770405": "Photosynthesis - process plants use to turn light into energy\nMitochondria: powerhouse of the cell\nQ: What molecule carries genetic information?\nA: DNA\nThe {{nucleus}} holds the cell's DNA",
     "7970919252124234211": "Only .txt, .md and .pdf files are supported.",
+    "6298510537049771064": "File is too large (max {$max} MB for {$type}).",
     "215351216363626601": "Give your deck a title.",
     "941421550526070482": "Choose a .txt, .md or .pdf file to upload.",
     "5333795696935925198": "Could not generate cards.",

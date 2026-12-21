@@ -63,8 +63,9 @@ export class DeckCreate {
         return;
       }
       if (file.size > type.maxBytes) {
+        const max = type.maxBytes / (1024 * 1024);
         this.error.set(
-          `File is too large (max ${type.maxBytes / (1024 * 1024)} MB for ${type.extension}).`,
+          $localize`File is too large (max ${max}:max: MB for ${type.extension}:type:).`,
         );
         input.value = '';
         this.file.set(null);
