@@ -29,7 +29,7 @@ class CardSerializer(serializers.ModelSerializer):
 
     def get_fields(self):
         fields = super().get_fields()
-        # Cards can only be added to the requesting user's own decks.
+        # Cards can only be added to, or moved into, the requesting user's own decks.
         request = self.context.get('request')
         if (
             request is not None
@@ -39,12 +39,6 @@ class CardSerializer(serializers.ModelSerializer):
         ):
             fields['deck'].queryset = Deck.objects.filter(owner=request.user)
         return fields
-
-    def validate_deck(self, deck):
-        # A card stays in the deck it was created in; edits only change its text.
-        if self.instance is not None and deck != self.instance.deck:
-            raise serializers.ValidationError(_('A card cannot be moved to another deck.'))
-        return deck
 
 
 class TagListField(serializers.ListField):

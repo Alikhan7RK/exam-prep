@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from decks.models import Card, Deck
+from decks.models import Card, CardProgress, Deck
 
 
 class CardUpdateDeleteTests(APITestCase):
@@ -27,12 +27,38 @@ class CardUpdateDeleteTests(APITestCase):
         self.card.refresh_from_db()
         self.assertEqual(self.card.answer, 'A')
 
-    def test_card_cannot_be_moved_to_another_deck(self):
+    def test_card_can_be_moved_to_another_of_your_decks(self):
         other = Deck.objects.create(owner=self.user, title='Other')
+        CardProgress.objects.create(user=self.user, card=self.card, box=3)
         response = self.client.patch(self.url, {'deck': other.pk}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json()['deck'], other.pk)
+        self.card.refresh_from_db()
+        self.assertEqual(self.card.deck, other)
+        # Its review progress goes with it.
+        self.assertEqual(CardProgress.objects.get(card=self.card).box, 3)
+        self.assertEqual((self.deck.cards.count(), other.cards.count()), (0, 1))
+
+    def test_card_cannot_be_moved_to_someone_elses_deck(self):
+        bob = get_user_model().objects.create_user('bob')
+        theirs = Deck.objects.create(owner=bob, title='Theirs')
+        response = self.client.patch(self.url, {'deck': theirs.pk}, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('deck', response.json())
         self.card.refresh_from_db()
         self.assertEqual(self.card.deck, self.deck)
+
+    def test_someone_elses_card_cannot_be_moved(self):
+        bob = get_user_model().objects.create_user('bob')
+        card = Card.objects.create(
+            deck=Deck.objects.create(owner=bob, title='Theirs'), question='Q', answer='A'
+        )
+        response = self.client.patch(
+            f'/api/cards/{card.pk}/', {'deck': self.deck.pk}, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        card.refresh_from_db()
+        self.assertEqual(card.deck.owner, bob)
 
     def test_put_with_same_deck_is_allowed(self):
         response = self.client.put(
