@@ -131,3 +131,32 @@ for (const { theme, finish } of RUNS) {
     await save(page, 'shared-deck', theme);
   });
 }
+
+// The Russian and Kazakh UI, in light mode: the deck page with its progress section, a
+// card under review and the dashboard. "Networking basics" still has due cards here.
+for (const language of ['ru', 'kk']) {
+  test(`capture the UI in ${language}`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem('exam-prep.language', l), language);
+    await page.addInitScript(() => localStorage.setItem('exam-prep.theme', 'light'));
+    await page.goto('/login');
+    const username = page.locator('input[formcontrolname=username]');
+    await expect(username).toHaveClass(/\bng-untouched\b/);
+    await username.fill('demo');
+    await page.locator('input[formcontrolname=password]').fill('exam-prep-demo');
+    await page.locator('button[type=submit]').click();
+    await expect(page.locator('.badge.due').first()).toBeVisible();
+
+    await page.locator('.deck-list a', { hasText: 'Networking basics' }).click();
+    await expect(page.locator('app-deck-stats svg')).toBeVisible();
+    await save(page, 'deck', language);
+
+    await page.goto(page.url() + '/review');
+    await page.locator('.mode-actions button.reveal').click();
+    await page.waitForTimeout(900);
+    await save(page, 'review', language);
+
+    await page.goto('/dashboard');
+    await expect(page.locator('.week-figures')).toBeVisible();
+    await save(page, 'dashboard', language);
+  });
+}

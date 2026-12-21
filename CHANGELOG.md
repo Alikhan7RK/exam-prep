@@ -2,6 +2,54 @@
 
 All notable changes to exam-prep, grouped by date. Entries are summarized from the git history.
 
+## 2026-12-21
+
+### Added
+- English, Russian and Kazakh UI with `@angular/localize` runtime translations
+  (`public/i18n/{en,ru,kk}.json`, extracted with `npm run i18n:extract`). The navbar's
+  EN / RU / KZ switch reloads the app in the chosen language, remembered in the browser.
+  Plurals use ICU messages, so Russian gets its one / few / many forms.
+- `language` in `/api/auth/settings/` (`en`, `ru`, `kk`, blank until chosen). The app
+  saves the switch there and applies it after login on any device.
+- API error messages in Russian and Kazakh (`LocaleMiddleware`, `backend/locale/`),
+  chosen by the `Accept-Language` header the app now sends with every request.
+- `POST /api/decks/import/quizlet/` and **Import from Quizlet** on the new-deck page:
+  paste Quizlet's export and pick its separators.
+- `POST /api/decks/import/anki/` and **Import an Anki deck**: basic notes of an `.apkg`
+  become cards (HTML stripped, media skipped); the deck page reports imported and
+  skipped notes.
+- Duplicate detection: imports and generating from notes skip a card whose question is
+  already in the deck or earlier in the same import (`duplicates` in the response).
+- `GET /api/decks/<id>/stats/` and a progress section on the deck page: cards per box,
+  a 30-day accuracy chart and the 5 hardest cards. Per-deck answers are counted per day
+  in a new `DeckStudyDay` table.
+- **Practice hardest cards** (`/review/?hardest=true`): a review of the deck's 10
+  most-missed cards, due or not.
+- Optional `image_url` on cards (https only), shown in review, study, quiz and the
+  deck page, and set in the card editor.
+- Moving a card to another of your decks (PATCH `deck`) and **Move to deck** on the
+  deck page.
+- `POST /api/decks/<id>/cards/bulk-delete/` and a select mode on the deck page with
+  **Delete selected**.
+- `week` in `/api/stats/` (the last 7 days against the 7 before) and a **This week**
+  tile on the dashboard; `due_tomorrow` and `due_this_week` and a **Coming up** tile.
+- E2E tests for the language switch, Quizlet and Anki imports.
+- `seed_demo` gives the reviewed demo decks a daily history, and `npm run screenshots`
+  also captures the deck page, review and dashboard in Russian and Kazakh.
+
+### Changed
+- Cards can now be moved between your own decks (they used to stay in the deck they
+  were made in).
+- Test runs are steadier on a busy machine: a 15 s unit test timeout, fast password
+  hashing on the throwaway E2E server, and the server-wake test timed from the first
+  API call.
+- The per-component style budget is 10 kB (was 8 kB) for the deck page.
+
+### Fixed
+- The navbar language switch always showed English.
+- The "file is too large" message on the new-deck page was not translated.
+- Three long Russian and Kazakh API messages came back doubled.
+
 ## 2026-12-20
 
 ### Added (evening)

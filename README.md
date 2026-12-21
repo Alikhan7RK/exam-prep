@@ -24,6 +24,8 @@ multiple-choice quizzes.
 | ![A shared deck as a classmate sees it: the cards read-only and a Log in to copy button](docs/screenshots/shared-deck-light.png) | ![The new deck form with the line formats, including fill-in-the-blank, explained under the notes](docs/screenshots/new-deck-light.png) |
 | **Dark mode: review** | **Dark mode: dashboard** |
 | ![Reviewing a card in dark mode](docs/screenshots/review-dark.png) | ![The dashboard in dark mode](docs/screenshots/dashboard-dark.png) |
+| ![The deck page in Russian, with its progress section: cards per box, the 30-day accuracy chart and the hardest cards](docs/screenshots/deck-ru.png) | ![The dashboard in Kazakh, with the weekly summary and the cards coming up](docs/screenshots/dashboard-kk.png) |
+| ![Reviewing a card in Russian](docs/screenshots/review-ru.png) | ![Reviewing a card in Kazakh](docs/screenshots/review-kk.png) |
 
 <p>
   <img src="docs/screenshots/mobile-decks.png" width="240" alt="The deck list on a 375px wide phone screen">
@@ -41,6 +43,10 @@ shots, to `docs/screenshots/`.
 
 ## Features
 
+- **English, Russian and Kazakh**: the navbar's language switch (EN / RU / KZ) changes
+  the whole UI. The choice is saved in the browser and on your account, so it follows you
+  to other devices after login. The app sends the language with every API request
+  (`Accept-Language`), and API error messages come back in Russian or Kazakh too.
 - **Landing page** at `/` for visitors, with what the app does and Register / Log in
   buttons. Logged-in users go straight to their decks at `/decks`. Unknown addresses
   show a 404 page.
@@ -62,6 +68,16 @@ shots, to `docs/screenshots/`.
   **New link** (after a confirm step) replaces the link so the old one stops working
   for good. The share page shows your username only if you tick **Show my username
   on the share page**; it's off by default.
+- **Import from Quizlet**: on the new-deck page, choose **Import from Quizlet**, paste the
+  text Quizlet exports and pick its separators (Tab, comma or your own between term and
+  definition; new line, semicolon or your own between cards). The form counts the cards
+  as you type.
+- **Import Anki decks**: upload an Anki `.apkg` package (up to 20 MB). The front and back
+  of each basic note become a card; HTML formatting is removed and pictures and sounds are
+  left out. The deck page then says how many cards were imported and how many notes were
+  skipped (cloze and other note types, empty or too long sides).
+- **No duplicate cards**: imports and generating cards from notes skip a card whose
+  question (ignoring case and spacing) is already in the deck or earlier in the import.
 - **Tags**: tag decks (e.g. `biology, midterm`) when creating them or on the deck
   page, and click a tag to list only the decks with that tag
 - **Generate from notes**: paste notes, or upload a file, and get one card per line:
@@ -81,6 +97,12 @@ shots, to `docs/screenshots/`.
   500 characters and an answer up to 2000; empty values are rejected. The due and
   card counts update after each change, and a search box filters the cards by every
   word you type (question, answer or hint).
+- **Card pictures**: a card can have an image address (`https://` only), set when editing
+  it. The picture shows above the question in review, study and quiz, and as a thumbnail
+  on the deck page; a link that does not load is simply hidden.
+- **Move and bulk delete**: **Move to deck** on a card moves it (with your progress) to
+  another of your decks. **Select** on the deck page adds a checkbox to each card and a
+  **Delete selected** bar.
 - **Stars**: star any card in review, study or on the deck page (stars are personal).
   When a deck has starred cards, **Review starred only** reviews just the starred
   cards that are due.
@@ -119,9 +141,17 @@ shots, to `docs/screenshots/`.
   - **Local study days**: a day starts at midnight in your own time zone (saved
     from the browser when you register, changeable in settings), so a review
     at 00:30 counts for the new day. Without a time zone the server uses UTC.
+  - **This week**: cards reviewed in the last 7 days, with the change against the 7
+    days before (▲ more / ▼ fewer) and the share answered right
+  - **Coming up**: cards that come due tomorrow and in the next 7 days
   - **Activity heatmap**: the last 30 days, GitHub-style, darker for more reviews
     (1–4, 5–9, 10–19 and 20+ cards a day)
 - **Accuracy**: the deck page shows how many review answers were right and wrong
+- **Deck progress**: each deck page has a progress section with a bar of its cards per
+  Leitner box, a line chart of review accuracy per day over the last 30 days (hover a
+  day for its numbers; a table for screen readers) and the 5 hardest cards.
+  **Practice hardest cards** starts a review of the deck's 10 most-missed cards, due or
+  not.
 - **Empty states** that explain what to do next when there are no decks, no cards
   or no cards due
 - **Cold starts on the free plan**: the decks list and dashboard show placeholder
@@ -394,7 +424,7 @@ title, so importing a CSV uses the file name unless you send `title`.
 | POST                    | `/api/auth/login/`           | –    | Get `access` + `refresh` tokens                                 |
 | POST                    | `/api/auth/refresh/`         | –    | Body `{"refresh": "..."}`: get a new `access` token             |
 | GET                     | `/api/auth/me/`              | ✓    | The current user                                                |
-| GET, PATCH              | `/api/auth/settings/`        | ✓    | Your settings: `{"daily_goal": 20, "timezone": "Asia/Qyzylorda"}` (goal 1–500, IANA zone or `""` for UTC) |
+| GET, PATCH              | `/api/auth/settings/`        | ✓    | Your settings: `{"daily_goal": 20, "timezone": "Asia/Qyzylorda", "language": "kk"}` (goal 1–500, IANA zone or `""` for UTC, language `en`, `ru`, `kk` or `""`) |
 | POST                    | `/api/auth/password/`        | ✓    | `current_password`, `new_password`: change your password (`204`) |
 | GET                     | `/api/auth/export/`          | ✓    | Download all your data as JSON: account, settings, decks, cards, stars, progress, study history |
 | POST                    | `/api/auth/delete/`          | ✓    | Body `{"password": "..."}`: delete your account and all its data (`204`) |
@@ -406,17 +436,24 @@ title, so importing a CSV uses the file name unless you send `title`.
 | POST                    | `/api/decks/<id>/generate/`  | ✓    | JSON `{"notes": "..."}` or multipart `file` (.txt/.md/.pdf): create cards |
 | GET                     | `/api/decks/<id>/export/?format=json\|csv` | ✓ | Download the deck (JSON is the default)              |
 | POST                    | `/api/decks/import/`         | ✓    | Multipart `file` (.json/.csv export, optional `title`) or a JSON body: new deck |
+| POST                    | `/api/decks/import/quizlet/` | ✓    | `title`, `text`, optional `separator` (Tab) and `row_separator` (new line): new deck; returns `imported`, `skipped`, `duplicates` |
+| POST                    | `/api/decks/import/anki/`    | ✓    | Multipart `file` (.apkg, max 20 MB), optional `title`: new deck from the basic notes |
+| GET                     | `/api/decks/<id>/stats/`     | ✓    | Cards per box, accuracy per day over the last 30 days and the 10 hardest cards |
+| POST                    | `/api/decks/<id>/cards/bulk-delete/` | ✓ | Body `{"ids": [1, 2]}`: delete those cards of the deck; returns `{"deleted": 2}` |
 | GET                     | `/api/decks/<id>/quiz/?n=10` | ✓    | `n` random cards as multiple-choice questions (1–50)            |
-| GET                     | `/api/decks/<id>/review/`    | ✓    | Cards due for review today, with their current box (`?starred=true`: starred cards only) |
+| GET                     | `/api/decks/<id>/review/`    | ✓    | Cards due for review today, with their current box (`?starred=true`: starred cards only; `?hardest=true`: the 10 most-missed cards, due or not) |
 | POST                    | `/api/decks/<id>/share/regenerate/` | ✓ | Give the deck a new `share_slug`; the old link stops working |
 | GET                     | `/api/shared/<slug>/`        | –    | A shared deck and its cards (`404` if it isn't shared)          |
 | POST                    | `/api/shared/<slug>/copy/`   | ✓    | Copy a shared deck and its cards into your decks (no progress)  |
-| GET, POST               | `/api/cards/`                | ✓    | List your cards / create one (`deck`, `question`, `answer`, optional `hint`) |
-| GET, PUT, PATCH, DELETE | `/api/cards/<id>/`           | ✓    | Read, edit or delete a card (it can't be moved to another deck) |
+| GET, POST               | `/api/cards/`                | ✓    | List your cards / create one (`deck`, `question`, `answer`, optional `hint` and `image_url`) |
+| GET, PUT, PATCH, DELETE | `/api/cards/<id>/`           | ✓    | Read, edit or delete a card; PATCH `deck` moves it to another of your decks |
 | POST                    | `/api/cards/<id>/answer/`    | ✓    | Body `{"correct": true \| false}`: record a review answer     |
 | POST                    | `/api/cards/<id>/undo/`      | ✓    | Take back the last answer on the card (`409` if there is none)  |
 | POST                    | `/api/cards/<id>/star/`      | ✓    | Body `{"starred": true \| false}`, or empty to toggle: star a card |
-| GET                     | `/api/stats/`                | ✓    | Totals, cards due today, cards per box, streaks, daily goal, 30-day activity and accuracy per deck |
+| GET                     | `/api/stats/`                | ✓    | Totals, cards due today, tomorrow and this week, cards per box, streaks, daily goal, 30-day activity, this week against last week and accuracy per deck |
+
+API error messages follow the `Accept-Language` header: `ru` and `kk` get Russian and
+Kazakh, anything else English.
 
 Another user's decks and cards return `404`. Requests without a token return `401`.
 
