@@ -103,6 +103,12 @@ class StatsResponseSerializer(serializers.Serializer):
     total_decks = serializers.IntegerField()
     total_cards = serializers.IntegerField()
     due_today = serializers.IntegerField()
+    due_tomorrow = serializers.IntegerField(
+        help_text='Cards not due today whose next review is tomorrow.'
+    )
+    due_this_week = serializers.IntegerField(
+        help_text='Cards not due today whose next review is in the next 7 days.'
+    )
     new_cards = serializers.IntegerField(help_text='Cards that were never reviewed.')
     cards_per_box = serializers.DictField(
         child=serializers.IntegerField(), help_text='Reviewed cards per Leitner box, keyed "1"-"5".'

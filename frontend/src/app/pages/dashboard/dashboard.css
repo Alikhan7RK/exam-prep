@@ -210,6 +210,32 @@ h1 {
   background: var(--miss-soft);
 }
 
+.due-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.due-list div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+}
+
+.due-list dt {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.due-list dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1;
+}
+
 .week-detail {
   margin: var(--space-3) 0 0;
   color: var(--muted);

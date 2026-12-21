@@ -152,6 +152,21 @@
           }
         </p>
       </section>
+
+      <section class="panel coming-up" aria-labelledby="coming-up-heading">
+        <h2 id="coming-up-heading" i18n>Coming up</h2>
+        <p class="caption" i18n>Cards that come due after today.</p>
+        <dl class="due-list">
+          <div>
+            <dt i18n>Due tomorrow</dt>
+            <dd>{{ s.due_tomorrow }}</dd>
+          </div>
+          <div>
+            <dt i18n>Due this week</dt>
+            <dd>{{ s.due_this_week }}</dd>
+          </div>
+        </dl>
+      </section>
     </div>
   }
 

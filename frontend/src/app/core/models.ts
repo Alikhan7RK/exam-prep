@@ -115,6 +115,10 @@ export interface Stats {
   total_decks: number;
   total_cards: number;
   due_today: number;
+  /** Cards not due today that come due tomorrow. */
+  due_tomorrow: number;
+  /** Cards not due today that come due in the next 7 days (tomorrow included). */
+  due_this_week: number;
   new_cards: number;
   /** Cards per Leitner box, keyed "1".."5". */
   cards_per_box: Record<string, number>;

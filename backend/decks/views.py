@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import HttpResponse, JsonResponse
@@ -431,6 +433,7 @@ class StatsView(APIView):
             'total_decks': Deck.objects.filter(owner=user).count(),
             'total_cards': total_cards,
             'due_today': due_cards(user, today=today).count(),
+            **due_soon(user, today),
             'new_cards': total_cards - sum(boxes.values()),
             'cards_per_box': boxes,
             'current_streak': current_streak,
@@ -450,6 +453,21 @@ class StatsView(APIView):
                 for deck in decks
             ],
         })
+
+
+def due_soon(user, today):
+    """Cards that come due tomorrow, and in the 7 days after today (tomorrow included).
+
+    Cards already due today are not counted again; new cards are always due today.
+    """
+    upcoming = CardProgress.objects.filter(
+        user=user, card__deck__owner=user, next_review__gt=today,
+        next_review__lte=today + timedelta(days=7),
+    )
+    return {
+        'due_tomorrow': upcoming.filter(next_review=today + timedelta(days=1)).count(),
+        'due_this_week': upcoming.count(),
+    }
 
 
 def accuracy(correct, wrong):
