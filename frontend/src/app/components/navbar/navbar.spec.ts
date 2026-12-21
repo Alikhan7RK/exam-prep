@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { startLanguage } from '../../core/i18n';
 import { Navbar } from './navbar';
 
 /** A stand-in for Chromium's beforeinstallprompt event. */
@@ -50,5 +51,36 @@ describe('Navbar install button', () => {
     window.dispatchEvent(new Event('appinstalled'));
     await fixture.whenStable();
     expect(button()).toBeUndefined();
+  });
+});
+
+describe('Navbar language switch', () => {
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    await startLanguage('en');
+  });
+
+  async function render(): Promise<HTMLSelectElement> {
+    TestBed.configureTestingModule({ imports: [Navbar], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Navbar);
+    await fixture.whenStable();
+    return (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+      '.language select',
+    )!;
+  }
+
+  it('offers the three languages and shows the current one', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ translations: {} }))),
+    );
+    await startLanguage('kk');
+    const select = await render();
+    expect(Array.from(select.options).map((o) => o.value)).toEqual(['en', 'ru', 'kk']);
+    expect(select.value).toBe('kk');
+  });
+
+  it('shows English by default', async () => {
+    expect((await render()).value).toBe('en');
   });
 });

@@ -63,14 +63,14 @@ import { Icon } from '../../shared/icon';
       }
       <label class="language">
         <span class="visually-hidden" i18n>Language</span>
-        <select
-          [value]="language"
-          (change)="changeLanguage($any($event.target).value)"
-          title="Language"
-          i18n-title
-        >
+        <select (change)="changeLanguage($any($event.target).value)" title="Language" i18n-title>
           @for (option of languages; track option.code) {
-            <option [value]="option.code" [attr.lang]="option.code" [title]="option.name">
+            <option
+              [value]="option.code"
+              [selected]="option.code === language"
+              [attr.lang]="option.code"
+              [title]="option.name"
+            >
               {{ option.short }}
             </option>
           }
