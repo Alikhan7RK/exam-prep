@@ -1,4 +1,5 @@
 import en from '../../../public/i18n/en.json';
+import kk from '../../../public/i18n/kk.json';
 import ru from '../../../public/i18n/ru.json';
 
 /** Placeholders such as {$INTERPOLATION} and {$START_LINK}, in order of appearance, sorted. */
@@ -8,6 +9,7 @@ function placeholders(text: string): string[] {
 
 const translations: Record<string, { locale: string; translations: Record<string, string> }> = {
   ru,
+  kk,
 };
 
 describe('translation files', () => {
