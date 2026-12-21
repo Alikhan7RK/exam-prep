@@ -59,6 +59,7 @@ describe('DeckDetail', () => {
     updateCard: vi.fn(),
     deleteCard: vi.fn(),
     getDeckChoices: vi.fn(),
+    bulkDeleteCards: vi.fn(),
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -307,5 +308,36 @@ describe('DeckDetail', () => {
     expect(api.updateCard).toHaveBeenCalledWith(2, { deck: 11 });
     expect(el.querySelector('ol.cards')?.textContent).not.toContain('Question 2');
     expect(el.querySelector('.moved')?.textContent).toContain('Moved “Question 2” to Art.');
+  });
+
+  it('deletes the selected cards in select mode', async () => {
+    api.bulkDeleteCards.mockReturnValue(of({ deleted: 2 }));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await render(1);
+    const el = fixture.nativeElement as HTMLElement;
+    const select = Array.from(el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Select',
+    )!;
+    select.click();
+    await fixture.whenStable();
+    const deleteButton = () =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('.select-bar button')).find((b) =>
+        b.textContent?.includes('Delete selected'),
+      )!;
+    expect(deleteButton().disabled).toBe(true);
+    const checks = el.querySelectorAll<HTMLInputElement>('input.card-check');
+    expect(checks.length).toBe(3);
+    for (const check of [checks[0], checks[2]]) {
+      check.checked = true;
+      check.dispatchEvent(new Event('change'));
+    }
+    await fixture.whenStable();
+    expect(el.querySelector('.select-count')?.textContent).toContain('2 cards selected');
+    deleteButton().click();
+    await fixture.whenStable();
+    expect(api.bulkDeleteCards).toHaveBeenCalledWith(7, [1, 3]);
+    expect(el.querySelectorAll('ol.cards > li').length).toBe(1);
+    expect(text()).toContain('Question 2');
+    expect(el.querySelector('.select-bar')).toBeNull();
   });
 });

@@ -304,6 +304,18 @@
       }</ng-container>
     </h2>
     @if (cards().length) {
+      <button
+        type="button"
+        class="secondary small select-toggle"
+        [attr.aria-pressed]="selecting()"
+        (click)="toggleSelecting()"
+      >
+        @if (selecting()) {
+          <ng-container i18n>Done</ng-container>
+        } @else {
+          <ng-container i18n>Select</ng-container>
+        }
+      </button>
       <div class="card-search">
         <app-icon name="search" [size]="18" />
         <input
@@ -332,7 +344,29 @@
       }
     </p>
   }
-  <ol class="cards">
+  @if (selecting()) {
+    <div class="select-bar" role="toolbar" aria-label="Selected cards" i18n-aria-label>
+      <label class="choice">
+        <input type="checkbox" [checked]="allShownSelected()" (change)="toggleAllShown()" />
+        <ng-container i18n>Select all</ng-container>
+      </label>
+      <span class="select-count" role="status" i18n>{selected().size, plural,
+        =0 {No cards selected}
+        =1 {1 card selected}
+        other {{{ selected().size }} cards selected}
+      }</span>
+      <button
+        type="button"
+        class="danger small"
+        [disabled]="!selected().size || bulkDeleting()"
+        (click)="deleteSelected(deck.id)"
+      >
+        <app-icon name="trash" [size]="16" />
+        <ng-container i18n>Delete selected</ng-container>
+      </button>
+    </div>
+  }
+  <ol class="cards" [class.selecting]="selecting()">
     @for (card of shownCards(); track card.id) {
       @if (editingId() === card.id) {
         <li class="editing">
@@ -374,7 +408,16 @@
           </form>
         </li>
       } @else {
-        <li>
+        <li [class.selected]="selected().has(card.id)">
+          @if (selecting()) {
+            <input
+              type="checkbox"
+              class="card-check"
+              [checked]="selected().has(card.id)"
+              (change)="toggleSelected(card, $any($event.target).checked)"
+              [attr.aria-label]="selectLabel(card)"
+            />
+          }
           <div class="card-text">
             @if (card.image_url) {
               <app-card-image class="thumb" [url]="card.image_url" />

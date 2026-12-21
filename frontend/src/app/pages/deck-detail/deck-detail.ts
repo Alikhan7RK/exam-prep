@@ -16,6 +16,7 @@ import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
 import { StarButton } from '../../shared/star-button';
 import { parseTags, tagsProblem } from '../../shared/tags';
+import { plural } from '../../core/i18n';
 import { Loading } from '../../shared/loading';
 import { DeckStats, DeckStatsPanel } from './deck-stats';
 
@@ -98,6 +99,14 @@ export class DeckDetail {
   });
   protected readonly saving = signal(false);
   protected readonly cardError = signal('');
+  /** Select mode: checkboxes on the cards and a "Delete selected" bar. */
+  protected readonly selecting = signal(false);
+  protected readonly selected = signal<ReadonlySet<number>>(new Set());
+  protected readonly bulkDeleting = signal(false);
+  protected readonly allShownSelected = computed(() => {
+    const shown = this.shownCards();
+    return shown.length > 0 && shown.every((c) => this.selected().has(c.id));
+  });
   /** The card whose "move to deck" picker is open. */
   protected readonly movingId = signal<number | null>(null);
   /** The user's other decks a card can move to; null until first needed. */
@@ -128,6 +137,8 @@ export class DeckDetail {
     this.movingId.set(null);
     this.moveTargets.set(null);
     this.moved.set(null);
+    this.selecting.set(false);
+    this.selected.set(new Set());
     this.editingTags.set(false);
     this.cardError.set('');
     this.cardQuery.set('');
@@ -384,6 +395,65 @@ export class DeckDetail {
         this.cardError.set(
           err.error?.image_url?.[0] ?? httpErrorMessage(err, $localize`Could not save the card.`),
         );
+      },
+    });
+  }
+
+  protected selectLabel(card: Card): string {
+    return $localize`Select card: ${card.question}:question:`;
+  }
+
+  protected toggleSelecting(): void {
+    this.selecting.update((on) => !on);
+    this.selected.set(new Set());
+    this.editingId.set(null);
+    this.cardError.set('');
+  }
+
+  protected toggleSelected(card: Card, on: boolean): void {
+    this.selected.update((ids) => {
+      const next = new Set(ids);
+      if (on) next.add(card.id);
+      else next.delete(card.id);
+      return next;
+    });
+  }
+
+  /** Select every card the search shows, or clear the selection when all are selected. */
+  protected toggleAllShown(): void {
+    const shown = this.shownCards().map((c) => c.id);
+    const all = shown.every((id) => this.selected().has(id));
+    this.selected.set(all ? new Set() : new Set(shown));
+  }
+
+  protected deleteSelected(deckId: number): void {
+    const ids = [...this.selected()];
+    if (!ids.length) return;
+    if (
+      !confirm(
+        plural(ids.length, {
+          one: $localize`:@@bulkDelete.confirm.one:Delete ${ids.length}:count: card? This cannot be undone.`,
+          few: $localize`:@@bulkDelete.confirm.few:Delete ${ids.length}:count: cards? This cannot be undone.`,
+          many: $localize`:@@bulkDelete.confirm.many:Delete ${ids.length}:count: cards? This cannot be undone.`,
+          other: $localize`:@@bulkDelete.confirm.other:Delete ${ids.length}:count: cards? This cannot be undone.`,
+        }),
+      )
+    ) {
+      return;
+    }
+    this.bulkDeleting.set(true);
+    this.api.bulkDeleteCards(deckId, ids).subscribe({
+      next: () => {
+        const gone = new Set(ids);
+        this.cards.update((cards) => cards.filter((c) => !gone.has(c.id)));
+        this.bulkDeleting.set(false);
+        this.selecting.set(false);
+        this.selected.set(new Set());
+        this.refreshCounts(deckId);
+      },
+      error: (err) => {
+        this.bulkDeleting.set(false);
+        this.cardError.set(httpErrorMessage(err, $localize`Could not delete the selected cards.`));
       },
     });
   }

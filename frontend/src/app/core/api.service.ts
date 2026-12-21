@@ -131,6 +131,13 @@ export class ApiService {
     return this.http.delete<void>(`${API_URL}/cards/${id}/`);
   }
 
+  /** Delete several cards of a deck at once; ids of other decks' cards are ignored. */
+  bulkDeleteCards(deckId: number, ids: number[]): Observable<{ deleted: number }> {
+    return this.http.post<{ deleted: number }>(`${API_URL}/decks/${deckId}/cards/bulk-delete/`, {
+      ids,
+    });
+  }
+
   generateCards(deckId: number, notes: string): Observable<GenerateResult> {
     return this.http.post<GenerateResult>(`${API_URL}/decks/${deckId}/generate/`, { notes });
   }

@@ -510,6 +510,52 @@
   gap: var(--space-3);
 }
 
+.select-bar {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+}
+
+.select-bar .small,
+.select-toggle {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.select-count {
+  flex: 1;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.card-check {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+
+.cards.selecting > li:has(.card-text)::before {
+  display: none;
+}
+
+.cards > li.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
 .move-form {
   display: flex;
   flex-wrap: wrap;
