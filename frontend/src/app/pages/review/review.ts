@@ -16,6 +16,7 @@ import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { CardHint } from '../../shared/card-hint';
+import { CardImage } from '../../shared/card-image';
 import { Flashcard } from '../../shared/flashcard';
 import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
@@ -40,6 +41,7 @@ import { StarButton } from '../../shared/star-button';
     Icon,
     ReviewSummary,
     StarButton,
+    CardImage,
   ],
   templateUrl: './review.html',
   styleUrl: './review.css',

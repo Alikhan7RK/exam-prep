@@ -7,6 +7,7 @@ import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
 import { CardHint } from '../../shared/card-hint';
+import { CardImage } from '../../shared/card-image';
 import { Loading } from '../../shared/loading';
 import { Flashcard } from '../../shared/flashcard';
 import { ClozeText } from '../../shared/cloze-text';
@@ -30,6 +31,7 @@ const REVERSE_KEY = 'exam-prep.study-reverse';
     Flashcard,
     Icon,
     StarButton,
+    CardImage,
   ],
   templateUrl: './study.html',
   styleUrl: './study.css',

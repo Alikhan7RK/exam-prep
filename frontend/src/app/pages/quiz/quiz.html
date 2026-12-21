@@ -58,6 +58,7 @@
         i18n-backLabel
         [flipped]="selected() !== null"
       >
+        <app-card-image front [url]="item.image_url" />
         <h2 front class="card-question question"><app-cloze-text [text]="item.question" /></h2>
         <p back class="card-question-small">
           <app-cloze-text [text]="item.question" [answer]="item.answer" />

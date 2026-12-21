@@ -61,6 +61,9 @@
         [backLabel]="reversed() ? text.question : text.answer"
         (click)="onCardClick($event)"
       >
+        @if (!reversed()) {
+          <app-card-image front [url]="c.image_url" />
+        }
         <p front class="text card-question">
           @if (reversed()) {
             {{ c.answer }}
@@ -70,6 +73,9 @@
         </p>
         @if (!reversed()) {
           <app-card-hint front-foot [hint]="c.hint" [cardId]="c.id" />
+        }
+        @if (reversed()) {
+          <app-card-image back [url]="c.image_url" />
         }
         <p back class="card-question-small">
           @if (reversed()) {

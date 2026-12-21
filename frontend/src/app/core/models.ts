@@ -61,6 +61,8 @@ export interface Card {
   answer: string;
   /** Optional hint shown on request while studying; empty when not set. */
   hint: string;
+  /** Optional https picture shown with the question; empty when not set. */
+  image_url?: string;
   /** The user starred the card (stars are personal). */
   starred?: boolean;
 }
@@ -73,6 +75,8 @@ export interface GenerateResult {
 export interface QuizQuestion {
   card_id: number;
   question: string;
+  /** The card's picture, or empty. */
+  image_url?: string;
   options: string[];
   answer: string;
 }

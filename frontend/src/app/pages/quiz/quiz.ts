@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { QuizQuestion } from '../../core/models';
 import { ErrorMessage } from '../../shared/error-message';
+import { CardImage } from '../../shared/card-image';
 import { Flashcard } from '../../shared/flashcard';
 import { httpErrorMessage } from '../../shared/http-error';
 import { ClozeText } from '../../shared/cloze-text';
@@ -13,7 +14,7 @@ import { Loading } from '../../shared/loading';
 
 @Component({
   selector: 'app-quiz',
-  imports: [ClozeText, RouterLink, Loading, ErrorMessage, Flashcard, Icon],
+  imports: [ClozeText, RouterLink, Loading, ErrorMessage, Flashcard, Icon, CardImage],
   templateUrl: './quiz.html',
   styleUrl: './quiz.css',
 })

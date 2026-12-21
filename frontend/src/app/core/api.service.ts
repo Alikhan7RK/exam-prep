@@ -115,7 +115,7 @@ export class ApiService {
 
   updateCard(
     id: number,
-    changes: Partial<Pick<Card, 'question' | 'answer' | 'hint'>>,
+    changes: Partial<Pick<Card, 'question' | 'answer' | 'hint' | 'image_url'>>,
   ): Observable<Card> {
     return this.http.patch<Card>(`${API_URL}/cards/${id}/`, changes);
   }

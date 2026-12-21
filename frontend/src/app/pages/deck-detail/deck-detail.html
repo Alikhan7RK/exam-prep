@@ -343,6 +343,13 @@
               >
               <input formControlName="hint" maxlength="300" />
             </label>
+            <label>
+              <ng-container i18n>Image address <small>(optional, https://…)</small></ng-container>
+              <input formControlName="imageUrl" type="url" maxlength="500" inputmode="url" />
+            </label>
+            @if (editForm.controls.imageUrl.value.trim(); as preview) {
+              <app-card-image class="edit-preview" [url]="preview" />
+            }
             @if (cardError()) {
               <p class="error">{{ cardError() }}</p>
             }
@@ -361,6 +368,9 @@
       } @else {
         <li>
           <div class="card-text">
+            @if (card.image_url) {
+              <app-card-image class="thumb" [url]="card.image_url" />
+            }
             <strong><app-cloze-text [text]="card.question" /></strong>
             <p>{{ card.answer }}</p>
             @if (card.hint) {

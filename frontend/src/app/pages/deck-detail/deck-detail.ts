@@ -11,6 +11,7 @@ import { saveBlob, slugify } from '../../shared/download';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+import { CardImage } from '../../shared/card-image';
 import { ClozeText } from '../../shared/cloze-text';
 import { Icon } from '../../shared/icon';
 import { StarButton } from '../../shared/star-button';
@@ -31,6 +32,7 @@ import { DeckStats, DeckStatsPanel } from './deck-stats';
     Icon,
     StarButton,
     DeckStatsPanel,
+    CardImage,
   ],
   templateUrl: './deck-detail.html',
   styleUrls: ['./deck-detail.css', './deck-detail.print.css'],
@@ -92,6 +94,7 @@ export class DeckDetail {
     question: new FormControl('', { nonNullable: true }),
     answer: new FormControl('', { nonNullable: true }),
     hint: new FormControl('', { nonNullable: true }),
+    imageUrl: new FormControl('', { nonNullable: true }),
   });
   protected readonly saving = signal(false);
   protected readonly cardError = signal('');
@@ -283,7 +286,12 @@ export class DeckDetail {
 
   protected startEdit(card: Card): void {
     this.editingId.set(card.id);
-    this.editForm.setValue({ question: card.question, answer: card.answer, hint: card.hint });
+    this.editForm.setValue({
+      question: card.question,
+      answer: card.answer,
+      hint: card.hint,
+      imageUrl: card.image_url ?? '',
+    });
     this.cardError.set('');
   }
 
@@ -296,6 +304,7 @@ export class DeckDetail {
     const question = this.editForm.controls.question.value.trim();
     const answer = this.editForm.controls.answer.value.trim();
     const hint = this.editForm.controls.hint.value.trim();
+    const image_url = this.editForm.controls.imageUrl.value.trim();
     if (!question || !answer) {
       this.cardError.set($localize`Question and answer cannot be empty.`);
       return;
@@ -306,8 +315,12 @@ export class DeckDetail {
       );
       return;
     }
+    if (image_url && !/^https:\/\/\S+$/i.test(image_url)) {
+      this.cardError.set($localize`Use an https:// address for the image.`);
+      return;
+    }
     this.saving.set(true);
-    this.api.updateCard(card.id, { question, answer, hint }).subscribe({
+    this.api.updateCard(card.id, { question, answer, hint, image_url }).subscribe({
       next: (updated) => {
         this.cards.update((cards) => cards.map((c) => (c.id === updated.id ? updated : c)));
         this.saving.set(false);
@@ -316,7 +329,9 @@ export class DeckDetail {
       },
       error: (err) => {
         this.saving.set(false);
-        this.cardError.set(httpErrorMessage(err, $localize`Could not save the card.`));
+        this.cardError.set(
+          err.error?.image_url?.[0] ?? httpErrorMessage(err, $localize`Could not save the card.`),
+        );
       },
     });
   }

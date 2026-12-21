@@ -447,6 +447,17 @@
   min-width: 0;
 }
 
+.card-text .thumb {
+  --card-image-height: 5rem;
+  float: right;
+  margin: 0 0 var(--space-2) var(--space-3);
+}
+
+.edit-preview {
+  --card-image-height: 8rem;
+  justify-self: start;
+}
+
 .cards p,
 .cards strong {
   white-space: pre-wrap;

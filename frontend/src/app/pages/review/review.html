@@ -95,6 +95,7 @@
       }
       @for (c of [card]; track c.id) {
         <app-flashcard class="card-deal" [flipped]="revealed()">
+          <app-card-image front [url]="c.image_url" />
           <p front class="card-question"><app-cloze-text [text]="c.question" /></p>
           <app-card-hint front-foot [hint]="c.hint" [cardId]="c.id" />
           <p back class="card-question-small">
