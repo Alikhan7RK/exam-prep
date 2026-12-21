@@ -179,7 +179,7 @@ class DailyGoalTests(APITestCase):
     def test_default_goal_is_20(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.json(), {'daily_goal': 20, 'timezone': ''})
+        self.assertEqual(response.json(), {'daily_goal': 20, 'timezone': '', 'language': ''})
 
     def test_goal_can_be_changed_and_is_used_in_stats(self):
         response = self.client.patch(self.url, {'daily_goal': 35}, format='json')
@@ -223,7 +223,8 @@ class TimezoneSettingTests(APITestCase):
         self.client.patch(self.url, {'daily_goal': 7}, format='json')
         self.client.patch(self.url, {'timezone': 'Europe/Berlin'}, format='json')
         self.assertEqual(
-            self.client.get(self.url).json(), {'daily_goal': 7, 'timezone': 'Europe/Berlin'}
+            self.client.get(self.url).json(),
+            {'daily_goal': 7, 'timezone': 'Europe/Berlin', 'language': ''},
         )
 
     def test_unknown_timezones_are_rejected(self):
@@ -293,3 +294,41 @@ class ChangePasswordTests(AuthTestCase):
         for _ in range(2):
             self.assertEqual(self.change('wrong', self.NEW).status_code, 400)
         self.assertEqual(self.change('wrong', self.NEW).status_code, 429)
+
+
+class LanguageSettingTests(APITestCase):
+    url = '/api/auth/settings/'
+
+    def setUp(self):
+        self.user = User.objects.create_user('alice')
+        self.client.force_authenticate(self.user)
+
+    def test_language_is_blank_until_chosen(self):
+        self.assertEqual(self.client.get(self.url).json()['language'], '')
+
+    def test_each_ui_language_can_be_saved(self):
+        for code in ['ru', 'kk', 'en']:
+            response = self.client.patch(self.url, {'language': code}, format='json')
+            self.assertEqual(response.status_code, status.HTTP_200_OK, code)
+            self.assertEqual(response.json()['language'], code)
+            self.assertEqual(Profile.for_user(self.user).language, code)
+
+    def test_unknown_languages_are_rejected(self):
+        for value in ['de', 'RU', 'russian', 'k', None]:
+            response = self.client.patch(self.url, {'language': value}, format='json')
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, value)
+            self.assertIn('language', response.json())
+        self.assertEqual(Profile.for_user(self.user).language, '')
+
+    def test_saving_the_language_keeps_the_other_settings(self):
+        self.client.patch(self.url, {'daily_goal': 9, 'timezone': 'Asia/Almaty'}, format='json')
+        self.client.patch(self.url, {'language': 'kk'}, format='json')
+        self.assertEqual(
+            self.client.get(self.url).json(),
+            {'daily_goal': 9, 'timezone': 'Asia/Almaty', 'language': 'kk'},
+        )
+
+    def test_languages_are_per_user(self):
+        self.client.patch(self.url, {'language': 'ru'}, format='json')
+        self.client.force_authenticate(User.objects.create_user('bob'))
+        self.assertEqual(self.client.get(self.url).json()['language'], '')

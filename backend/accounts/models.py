@@ -20,6 +20,7 @@ class Profile(models.Model):
 
     DEFAULT_DAILY_GOAL = 20
     MAX_DAILY_GOAL = 500
+    LANGUAGES = [('en', 'English'), ('ru', 'Русский'), ('kk', 'Қазақша')]
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile'
@@ -34,6 +35,12 @@ class Profile(models.Model):
         blank=True,
         validators=[validate_timezone],
         help_text='IANA time zone that decides when a study day starts; blank means UTC.',
+    )
+    language = models.CharField(
+        max_length=2,
+        blank=True,
+        choices=LANGUAGES,
+        help_text='UI language; blank until the user picks one (the app then keeps its own).',
     )
 
     def __str__(self):

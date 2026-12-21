@@ -54,7 +54,7 @@ class UserSerializer(serializers.ModelSerializer):
 class SettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
-        fields = ['daily_goal', 'timezone']
+        fields = ['daily_goal', 'timezone', 'language']
 
 
 class ChangePasswordSerializer(serializers.Serializer):

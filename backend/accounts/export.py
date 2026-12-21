@@ -23,7 +23,11 @@ def user_export(user):
             'email': user.email,
             'date_joined': user.date_joined.isoformat(),
         },
-        'settings': {'daily_goal': profile.daily_goal, 'timezone': profile.timezone},
+        'settings': {
+            'daily_goal': profile.daily_goal,
+            'timezone': profile.timezone,
+            'language': profile.language,
+        },
         'decks': [
             {
                 'title': deck.title,
