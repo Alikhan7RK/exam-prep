@@ -59,6 +59,27 @@ class TranslatedMessageTests(APITestCase):
         )
         self.assertEqual(response.json()['file'], ['1-карточканың сұрағы не жауабы бос.'])
 
+    def test_long_messages_are_translated_once(self):
+        """Long messages span several lines in the .po files; each must come back whole."""
+        notes = {'notes': 'Term - ' + 'x' * 2001}
+        url = f'/api/decks/{self.deck.pk}/generate/'
+        russian = self.client.post(url, notes, format='json', HTTP_ACCEPT_LANGUAGE='ru')
+        self.assertEqual(
+            russian.json()['notes'],
+            [
+                'Все найденные карточки слишком длинные '
+                '(вопрос — до 500, ответ — до 2000 символов).'
+            ],
+        )
+        kazakh = self.client.post(url, notes, format='json', HTTP_ACCEPT_LANGUAGE='kk')
+        self.assertEqual(
+            kazakh.json()['notes'],
+            [
+                'Табылған карточкалардың бәрі тым ұзын '
+                '(сұрақ ең көбі 500, жауап ең көбі 2000 таңба).'
+            ],
+        )
+
     def test_field_errors_from_serializers(self):
         response = self.client.patch(
             f'/api/decks/{self.deck.pk}/', {'title': '  '}, format='json',

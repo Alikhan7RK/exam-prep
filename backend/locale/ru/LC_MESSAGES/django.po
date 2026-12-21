@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:02+0500\n"
+"POT-Creation-Date: 2026-12-21 21:36+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,28 +58,28 @@ msgstr "Файл слишком большой (максимум 20 МБ)."
 msgid "Could not read the cards in this Anki file."
 msgstr "Не удалось прочитать карточки из этого файла Anki."
 
-#: .\decks\imports.py:73 .\decks\serializers.py:83
+#: .\decks\imports.py:74 .\decks\serializers.py:83
 msgid "This field may not be blank."
 msgstr "Это поле не может быть пустым."
 
-#: .\decks\imports.py:79
+#: .\decks\imports.py:80
 msgid "The two separators must be different."
 msgstr "Разделители должны отличаться."
 
-#: .\decks\imports.py:111
+#: .\decks\imports.py:116
 msgid "No cards found. Check the separators you chose."
 msgstr "Карточки не найдены. Проверьте выбранные разделители."
 
-#: .\decks\imports.py:116 .\decks\imports.py:168 .\decks\transfer.py:66
+#: .\decks\imports.py:121 .\decks\imports.py:175 .\decks\transfer.py:66
 #, python-format
 msgid "Too many cards (max %(max)d)."
 msgstr "Слишком много карточек (максимум %(max)d)."
 
-#: .\decks\imports.py:154
+#: .\decks\imports.py:160
 msgid "Choose an Anki deck package (.apkg)."
 msgstr "Выберите пакет колоды Anki (.apkg)."
 
-#: .\decks\imports.py:163
+#: .\decks\imports.py:170
 msgid "No basic cards with a front and a back were found in this deck."
 msgstr "В этой колоде не найдено простых карточек с лицевой и оборотной стороной."
 
@@ -120,8 +120,6 @@ msgstr "«cards» должно быть списком."
 #, python-format
 msgid "Card %(number)d must be an object with \"question\" and \"answer\"."
 msgstr "Карточка %(number)d должна быть объектом с полями «question» и «answer»."
-"Карточка %(number)d должна быть объектом с полями «question» и «answer»."
-"Карточка %(number)d должна быть объектом с полями «question» и «answer»."
 
 #: .\decks\transfer.py:77
 #, python-format
@@ -139,9 +137,6 @@ msgid ""
 "Card %(number)d is too long (question max %(question)d, answer max "
 "%(answer)d characters)."
 msgstr "Карточка %(number)d слишком длинная (вопрос — до %(question)d, ответ — до %(answer)d символов)."
-"Карточка %(number)d слишком длинная (вопрос — до %(question)d, ответ — до "
-"%(answer)d символов).Карточка %(number)d слишком длинная (вопрос — до "
-"%(question)d, ответ — до %(answer)d символов)."
 
 #: .\decks\transfer.py:103
 msgid "The JSON file must contain a deck object."
@@ -163,8 +158,6 @@ msgstr "«description» должно быть текстом."
 msgid ""
 "The CSV file needs a header row with \"question\" and \"answer\" columns."
 msgstr "В CSV-файле нужна строка заголовков со столбцами «question» и «answer»."
-"В CSV-файле нужна строка заголовков со столбцами «question» и «answer».В CSV-"
-"файле нужна строка заголовков со столбцами «question» и «answer»."
 
 #: .\decks\transfer.py:140
 msgid "Upload a .json or .csv file exported from exam-prep."
@@ -182,51 +175,40 @@ msgstr "Файл должен быть в кодировке UTF-8."
 msgid "The file is not valid JSON."
 msgstr "Файл не является корректным JSON."
 
-#: .\decks\views.py:115
+#: .\decks\views.py:117
 msgid ""
 "Paste some notes or upload a .txt, .md or .pdf file to generate cards from."
 msgstr "Вставьте конспект или загрузите файл .txt, .md или .pdf, чтобы создать карточки."
-"Вставьте конспект или загрузите файл .txt, .md или .pdf, чтобы создать "
-"карточки.Вставьте конспект или загрузите файл .txt, .md или .pdf, чтобы "
-"создать карточки."
 
-#: .\decks\views.py:130
+#: .\decks\views.py:132
 #, python-format
 msgid ""
 "All cards found were too long (question max %(question)d, answer max "
 "%(answer)d characters)."
 msgstr "Все найденные карточки слишком длинные (вопрос — до %(question)d, ответ — до %(answer)d символов)."
-"Все найденные карточки слишком длинные (вопрос — до %(question)d, ответ — до "
-"%(answer)d символов).Все найденные карточки слишком длинные (вопрос — до "
-"%(question)d, ответ — до %(answer)d символов)."
 
-#: .\decks\views.py:140
+#: .\decks\views.py:142
 msgid ""
 "No cards found. Use lines like \"Term - definition\", \"Term: definition\", "
 "\"Q: ...\" followed by \"A: ...\" or \"The {{hidden word}} in a sentence\"."
 msgstr "Карточки не найдены. Используйте строки вида «Термин - определение», «Термин: определение», «Q: ...» и следующую за ней «A: ...» или «Предложение со {{скрытым словом}}»."
-"Карточки не найдены. Используйте строки вида «Термин - определение», "
-"«Термин: определение», «Q: ...» и следующую за ней «A: ...» или «Предложение "
-"со {{скрытым словом}}».Карточки не найдены. Используйте строки вида «Термин "
-"- определение», «Термин: определение», «Q: ...» и следующую за ней «A: ...» "
-"или «Предложение со {{скрытым словом}}»."
 
-#: .\decks\views.py:170
+#: .\decks\views.py:175
 msgid "Must be a whole number."
 msgstr "Должно быть целым числом."
 
-#: .\decks\views.py:178
+#: .\decks\views.py:183
 msgid "A quiz needs at least 2 cards in the deck."
 msgstr "Для теста в колоде нужно хотя бы 2 карточки."
 
-#: .\decks\views.py:225
+#: .\decks\views.py:227
 msgid "Upload a .json or .csv file to import."
 msgstr "Загрузите файл .json или .csv для импорта."
 
-#: .\decks\views.py:249
+#: .\decks\views.py:251
 msgid "Use \"json\" or \"csv\"."
 msgstr "Укажите «json» или «csv»."
 
-#: .\decks\views.py:305
+#: .\decks\views.py:313
 msgid "There is no answer on this card to undo."
 msgstr "На этой карточке нет ответа, который можно отменить."

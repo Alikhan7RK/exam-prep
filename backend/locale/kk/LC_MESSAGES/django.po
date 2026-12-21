@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:02+0500\n"
+"POT-Creation-Date: 2026-12-21 21:36+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -56,28 +56,28 @@ msgstr "Файл тым үлкен (ең көбі 20 МБ)."
 msgid "Could not read the cards in this Anki file."
 msgstr "Бұл Anki файлындағы карточкаларды оқу мүмкін болмады."
 
-#: .\decks\imports.py:73 .\decks\serializers.py:83
+#: .\decks\imports.py:74 .\decks\serializers.py:83
 msgid "This field may not be blank."
 msgstr "Бұл өріс бос болмауы керек."
 
-#: .\decks\imports.py:79
+#: .\decks\imports.py:80
 msgid "The two separators must be different."
 msgstr "Екі бөлгіш әртүрлі болуы керек."
 
-#: .\decks\imports.py:111
+#: .\decks\imports.py:116
 msgid "No cards found. Check the separators you chose."
 msgstr "Карточкалар табылмады. Таңдаған бөлгіштеріңізді тексеріңіз."
 
-#: .\decks\imports.py:116 .\decks\imports.py:168 .\decks\transfer.py:66
+#: .\decks\imports.py:121 .\decks\imports.py:175 .\decks\transfer.py:66
 #, python-format
 msgid "Too many cards (max %(max)d)."
 msgstr "Карточка тым көп (ең көбі %(max)d)."
 
-#: .\decks\imports.py:154
+#: .\decks\imports.py:160
 msgid "Choose an Anki deck package (.apkg)."
 msgstr "Anki колода пакетін (.apkg) таңдаңыз."
 
-#: .\decks\imports.py:163
+#: .\decks\imports.py:170
 msgid "No basic cards with a front and a back were found in this deck."
 msgstr "Бұл колодадан алдыңғы және артқы жағы бар қарапайым карточкалар табылмады."
 
@@ -118,8 +118,6 @@ msgstr "«cards» тізім болуы керек."
 #, python-format
 msgid "Card %(number)d must be an object with \"question\" and \"answer\"."
 msgstr "%(number)d-карточка «question» және «answer» өрістері бар объект болуы керек."
-"%(number)d-карточка «question» және «answer» өрістері бар объект болуы керек."
-"%(number)d-карточка «question» және «answer» өрістері бар объект болуы керек."
 
 #: .\decks\transfer.py:77
 #, python-format
@@ -137,9 +135,6 @@ msgid ""
 "Card %(number)d is too long (question max %(question)d, answer max "
 "%(answer)d characters)."
 msgstr "%(number)d-карточка тым ұзын (сұрақ ең көбі %(question)d, жауап ең көбі %(answer)d таңба)."
-"%(number)d-карточка тым ұзын (сұрақ ең көбі %(question)d, жауап ең көбі "
-"%(answer)d таңба).%(number)d-карточка тым ұзын (сұрақ ең көбі %(question)d, "
-"жауап ең көбі %(answer)d таңба)."
 
 #: .\decks\transfer.py:103
 msgid "The JSON file must contain a deck object."
@@ -161,8 +156,6 @@ msgstr "«description» мәтін болуы керек."
 msgid ""
 "The CSV file needs a header row with \"question\" and \"answer\" columns."
 msgstr "CSV файлында «question» және «answer» бағандары бар тақырып жолы болуы керек."
-"CSV файлында «question» және «answer» бағандары бар тақырып жолы болуы керек."
-"CSV файлында «question» және «answer» бағандары бар тақырып жолы болуы керек."
 
 #: .\decks\transfer.py:140
 msgid "Upload a .json or .csv file exported from exam-prep."
@@ -180,51 +173,40 @@ msgstr "Файл UTF-8 кодтауында болуы керек."
 msgid "The file is not valid JSON."
 msgstr "Файл дұрыс JSON емес."
 
-#: .\decks\views.py:115
+#: .\decks\views.py:117
 msgid ""
 "Paste some notes or upload a .txt, .md or .pdf file to generate cards from."
 msgstr "Карточкалар жасау үшін конспект қойыңыз немесе .txt, .md не .pdf файлын жүктеңіз."
-"Карточкалар жасау үшін конспект қойыңыз немесе .txt, .md не .pdf файлын "
-"жүктеңіз.Карточкалар жасау үшін конспект қойыңыз немесе .txt, .md не .pdf "
-"файлын жүктеңіз."
 
-#: .\decks\views.py:130
+#: .\decks\views.py:132
 #, python-format
 msgid ""
 "All cards found were too long (question max %(question)d, answer max "
 "%(answer)d characters)."
 msgstr "Табылған карточкалардың бәрі тым ұзын (сұрақ ең көбі %(question)d, жауап ең көбі %(answer)d таңба)."
-"Табылған карточкалардың бәрі тым ұзын (сұрақ ең көбі %(question)d, жауап ең "
-"көбі %(answer)d таңба).Табылған карточкалардың бәрі тым ұзын (сұрақ ең көбі "
-"%(question)d, жауап ең көбі %(answer)d таңба)."
 
-#: .\decks\views.py:140
+#: .\decks\views.py:142
 msgid ""
 "No cards found. Use lines like \"Term - definition\", \"Term: definition\", "
 "\"Q: ...\" followed by \"A: ...\" or \"The {{hidden word}} in a sentence\"."
 msgstr "Карточка табылмады. «Термин - анықтама», «Термин: анықтама», «Q: ...» және одан кейінгі «A: ...» немесе «{{Жасырын сөзі}} бар сөйлем» түріндегі жолдарды пайдаланыңыз."
-"Карточка табылмады. «Термин - анықтама», «Термин: анықтама», «Q: ...» және "
-"одан кейінгі «A: ...» немесе «{{Жасырын сөзі}} бар сөйлем» түріндегі "
-"жолдарды пайдаланыңыз.Карточка табылмады. «Термин - анықтама», «Термин: "
-"анықтама», «Q: ...» және одан кейінгі «A: ...» немесе «{{Жасырын сөзі}} бар "
-"сөйлем» түріндегі жолдарды пайдаланыңыз."
 
-#: .\decks\views.py:170
+#: .\decks\views.py:175
 msgid "Must be a whole number."
 msgstr "Бүтін сан болуы керек."
 
-#: .\decks\views.py:178
+#: .\decks\views.py:183
 msgid "A quiz needs at least 2 cards in the deck."
 msgstr "Тест үшін колодада кемінде 2 карточка болуы керек."
 
-#: .\decks\views.py:225
+#: .\decks\views.py:227
 msgid "Upload a .json or .csv file to import."
 msgstr "Импорттау үшін .json немесе .csv файлын жүктеңіз."
 
-#: .\decks\views.py:249
+#: .\decks\views.py:251
 msgid "Use \"json\" or \"csv\"."
 msgstr "«json» немесе «csv» көрсетіңіз."
 
-#: .\decks\views.py:305
+#: .\decks\views.py:313
 msgid "There is no answer on this card to undo."
 msgstr "Бұл карточкада болдырмайтын жауап жоқ."
