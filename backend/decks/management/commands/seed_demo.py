@@ -14,7 +14,7 @@ from django.db import transaction
 
 from accounts.models import Profile
 from decks.leitner import REVIEW_INTERVAL_DAYS
-from decks.models import Card, CardProgress, Deck, StudySession, Tag
+from decks.models import Card, CardProgress, Deck, DeckStudyDay, StudySession, Tag
 
 DEFAULT_USERNAME = 'demo'
 DEFAULT_PASSWORD = 'exam-prep-demo'
@@ -128,6 +128,7 @@ class Command(BaseCommand):
         profile = Profile.for_user(user)
         today = profile.today()
 
+        reviewed_decks = []
         for index, (title, description, tag_names, cards) in enumerate(DEMO_DECKS):
             deck = Deck.objects.create(owner=user, title=title, description=description)
             deck.tags.set(Tag.objects.create(owner=user, name=name) for name in tag_names)
@@ -137,6 +138,7 @@ class Command(BaseCommand):
             # The last deck is left untouched, so the demo also shows new cards.
             if index < len(DEMO_DECKS) - 1:
                 self._add_progress(user, created, today)
+                reviewed_decks.append(deck)
 
         StudySession.objects.bulk_create(
             StudySession(
@@ -147,6 +149,7 @@ class Command(BaseCommand):
             )
             for days_ago, answers in STUDY_HISTORY.items()
         )
+        self._add_deck_days(user, reviewed_decks, today)
 
         card_count = sum(len(cards) for *_, cards in DEMO_DECKS)
         self.stdout.write(
@@ -155,6 +158,31 @@ class Command(BaseCommand):
                 f'and {card_count} cards.'
             )
         )
+
+    @staticmethod
+    def _add_deck_days(user, decks, today):
+        """Split each study day's answers over the reviewed decks, so each deck's accuracy
+        chart has a history; the decks' days add up to the day's study session."""
+        days = []
+        for days_ago, answers in STUDY_HISTORY.items():
+            correct = round(answers * 0.8)
+            first = answers // 2
+            # The first deck gets a little more or less right than the day's average.
+            first_correct = min(first, round(first * (0.65 + 0.03 * (days_ago % 10))))
+            for deck, reviewed, right in (
+                (decks[0], first, first_correct),
+                (decks[1], answers - first, max(0, min(answers - first, correct - first_correct))),
+            ):
+                days.append(
+                    DeckStudyDay(
+                        user=user,
+                        deck=deck,
+                        date=today - timedelta(days=days_ago),
+                        cards_reviewed=reviewed,
+                        correct=right,
+                    )
+                )
+        DeckStudyDay.objects.bulk_create(days)
 
     @staticmethod
     def _add_progress(user, cards, today):

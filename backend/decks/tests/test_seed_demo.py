@@ -8,7 +8,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import Profile
 from decks.management.commands.seed_demo import DEFAULT_PASSWORD, DEMO_DECKS
-from decks.models import Card, CardProgress, Deck, StudySession
+from decks.models import Card, CardProgress, Deck, DeckStudyDay, StudySession
 
 
 def seed(**options):
@@ -46,6 +46,19 @@ class SeedDemoTests(TestCase):
         python = Deck.objects.get(owner=user, title='Python basics')
         self.assertFalse(CardProgress.objects.filter(card__deck=python).exists())
         self.assertTrue(StudySession.objects.filter(user=user, date=today).exists())
+
+    def test_the_reviewed_decks_have_a_daily_history_that_adds_up(self):
+        seed()
+        user = User.objects.get(username='demo')
+        for session in StudySession.objects.filter(user=user):
+            days = DeckStudyDay.objects.filter(user=user, date=session.date)
+            self.assertEqual(days.count(), 2)
+            self.assertEqual(sum(d.cards_reviewed for d in days), session.cards_reviewed)
+            self.assertTrue(all(0 <= d.correct <= d.cards_reviewed for d in days))
+        client = APIClient()
+        client.force_authenticate(user)
+        stats = client.get(f'/api/decks/{days.first().deck_id}/stats/').json()
+        self.assertIsNotNone(stats['accuracy_30d'])
 
     def test_the_demo_user_can_log_in_and_see_the_decks(self):
         seed()
