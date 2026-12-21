@@ -90,6 +90,15 @@ class ActivityDaySerializer(serializers.Serializer):
     correct = serializers.IntegerField()
 
 
+class WeekSummarySerializer(serializers.Serializer):
+    start = serializers.DateField(help_text='First day of this week: 6 days before today.')
+    reviewed = serializers.IntegerField(help_text='Review answers in the last 7 days.')
+    correct = serializers.IntegerField()
+    last_week_reviewed = serializers.IntegerField(help_text='Review answers in the 7 days before.')
+    last_week_correct = serializers.IntegerField()
+    change = serializers.IntegerField(help_text='reviewed - last_week_reviewed')
+
+
 class StatsResponseSerializer(serializers.Serializer):
     total_decks = serializers.IntegerField()
     total_cards = serializers.IntegerField()
@@ -110,6 +119,7 @@ class StatsResponseSerializer(serializers.Serializer):
     decks = DeckAccuracySerializer(
         many=True, help_text='Review answers per deck, newest deck first.'
     )
+    week = WeekSummarySerializer(help_text='This week (the last 7 days) against the week before.')
 
 
 class AnswerRequestSerializer(serializers.Serializer):

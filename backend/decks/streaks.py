@@ -43,6 +43,29 @@ def reviewed_on(user, day=None):
     return session.cards_reviewed if session else 0
 
 
+def weekly_summary(user, today=None):
+    """Review answers in the last 7 days (today included) and in the 7 days before."""
+    today = today or timezone.localdate()
+    this_start = today - timedelta(days=6)
+    last_start = this_start - timedelta(days=7)
+    totals = {'this_week': [0, 0], 'last_week': [0, 0]}
+    for session in StudySession.objects.filter(
+        user=user, date__gte=last_start, date__lte=today
+    ):
+        week = totals['this_week' if session.date >= this_start else 'last_week']
+        week[0] += session.cards_reviewed
+        week[1] += session.correct
+    (reviewed, correct), (last_reviewed, last_correct) = totals.values()
+    return {
+        'start': this_start.isoformat(),
+        'reviewed': reviewed,
+        'correct': correct,
+        'last_week_reviewed': last_reviewed,
+        'last_week_correct': last_correct,
+        'change': reviewed - last_reviewed,
+    }
+
+
 ACTIVITY_DAYS = 30
 
 

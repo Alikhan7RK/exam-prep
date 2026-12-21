@@ -55,7 +55,7 @@ from .serializers import (
     StarSerializer,
     set_deck_tags,
 )
-from .streaks import recent_activity, reviewed_on, study_streaks
+from .streaks import recent_activity, reviewed_on, study_streaks, weekly_summary
 from .transfer import (
     MAX_TITLE_LENGTH,
     deck_from_dict,
@@ -438,6 +438,7 @@ class StatsView(APIView):
             'reviewed_today': reviewed_on(user, today),
             'daily_goal': profile.daily_goal,
             'activity': recent_activity(user, today=today),
+            'week': weekly_summary(user, today=today),
             'decks': [
                 {
                     'deck': deck.pk,

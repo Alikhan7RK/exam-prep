@@ -63,6 +63,14 @@ class StatsApiTests(APITestCase):
                     {'deck': self.first.pk, 'title': 'First', 'correct': 0, 'wrong': 0,
                      'accuracy': None},
                 ],
+                'week': {
+                    'start': (TODAY - timedelta(days=6)).isoformat(),
+                    'reviewed': 0,
+                    'correct': 0,
+                    'last_week_reviewed': 0,
+                    'last_week_correct': 0,
+                    'change': 0,
+                },
             },
         )
 
