@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:27+0500\n"
+"POT-Creation-Date: 2026-12-21 19:56+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -35,6 +35,23 @@ msgstr "Новый пароль должен отличаться от теку�
 #: .\accounts\serializers.py:96
 msgid "Your password is not correct."
 msgstr "Пароль указан неверно."
+
+#: .\decks\imports.py:69 .\decks\serializers.py:83
+msgid "This field may not be blank."
+msgstr "Это поле не может быть пустым."
+
+#: .\decks\imports.py:75
+msgid "The two separators must be different."
+msgstr "Разделители должны отличаться."
+
+#: .\decks\imports.py:107
+msgid "No cards found. Check the separators you chose."
+msgstr "Карточки не найдены. Проверьте выбранные разделители."
+
+#: .\decks\imports.py:112 .\decks\transfer.py:66
+#, python-format
+msgid "Too many cards (max %(max)d)."
+msgstr "Слишком много карточек (максимум %(max)d)."
 
 #: .\decks\parser.py:104
 msgid "Only .txt, .md and .pdf files are supported."
@@ -65,23 +82,14 @@ msgstr "Не удалось прочитать этот PDF-файл."
 msgid "A card cannot be moved to another deck."
 msgstr "Карточку нельзя перенести в другую колоду."
 
-#: .\decks\serializers.py:83
-msgid "This field may not be blank."
-msgstr "Это поле не может быть пустым."
-
 #: .\decks\transfer.py:64
 msgid "\"cards\" must be a list."
 msgstr "«cards» должно быть списком."
 
-#: .\decks\transfer.py:66
-#, python-format
-msgid "Too many cards (max %(max)d)."
-msgstr "Слишком много карточек (максимум %(max)d)."
-
 #: .\decks\transfer.py:71
 #, python-format
 msgid "Card %(number)d must be an object with \"question\" and \"answer\"."
-msgstr ""
+msgstr "Карточка %(number)d должна быть объектом с полями «question» и «answer»."
 "Карточка %(number)d должна быть объектом с полями «question» и «answer»."
 
 #: .\decks\transfer.py:77
@@ -99,7 +107,7 @@ msgstr "У карточки %(number)d пустой вопрос или отве
 msgid ""
 "Card %(number)d is too long (question max %(question)d, answer max "
 "%(answer)d characters)."
-msgstr ""
+msgstr "Карточка %(number)d слишком длинная (вопрос — до %(question)d, ответ — до %(answer)d символов)."
 "Карточка %(number)d слишком длинная (вопрос — до %(question)d, ответ — до "
 "%(answer)d символов)."
 
@@ -122,7 +130,7 @@ msgstr "«description» должно быть текстом."
 #: .\decks\transfer.py:120
 msgid ""
 "The CSV file needs a header row with \"question\" and \"answer\" columns."
-msgstr ""
+msgstr "В CSV-файле нужна строка заголовков со столбцами «question» и «answer»."
 "В CSV-файле нужна строка заголовков со столбцами «question» и «answer»."
 
 #: .\decks\transfer.py:140
@@ -144,7 +152,7 @@ msgstr "Файл не является корректным JSON."
 #: .\decks\views.py:115
 msgid ""
 "Paste some notes or upload a .txt, .md or .pdf file to generate cards from."
-msgstr ""
+msgstr "Вставьте конспект или загрузите файл .txt, .md или .pdf, чтобы создать карточки."
 "Вставьте конспект или загрузите файл .txt, .md или .pdf, чтобы создать "
 "карточки."
 
@@ -153,7 +161,7 @@ msgstr ""
 msgid ""
 "All cards found were too long (question max %(question)d, answer max "
 "%(answer)d characters)."
-msgstr ""
+msgstr "Все найденные карточки слишком длинные (вопрос — до %(question)d, ответ — до %(answer)d символов)."
 "Все найденные карточки слишком длинные (вопрос — до %(question)d, ответ — до "
 "%(answer)d символов)."
 
@@ -161,7 +169,7 @@ msgstr ""
 msgid ""
 "No cards found. Use lines like \"Term - definition\", \"Term: definition\", "
 "\"Q: ...\" followed by \"A: ...\" or \"The {{hidden word}} in a sentence\"."
-msgstr ""
+msgstr "Карточки не найдены. Используйте строки вида «Термин - определение», «Термин: определение», «Q: ...» и следующую за ней «A: ...» или «Предложение со {{скрытым словом}}»."
 "Карточки не найдены. Используйте строки вида «Термин - определение», "
 "«Термин: определение», «Q: ...» и следующую за ней «A: ...» или «Предложение "
 "со {{скрытым словом}}»."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:27+0500\n"
+"POT-Creation-Date: 2026-12-21 19:56+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,6 +33,23 @@ msgstr "Жаңа құпиясөз қазіргісінен өзгеше болу
 #: .\accounts\serializers.py:96
 msgid "Your password is not correct."
 msgstr "Құпиясөз қате."
+
+#: .\decks\imports.py:69 .\decks\serializers.py:83
+msgid "This field may not be blank."
+msgstr "Бұл өріс бос болмауы керек."
+
+#: .\decks\imports.py:75
+msgid "The two separators must be different."
+msgstr "Екі бөлгіш әртүрлі болуы керек."
+
+#: .\decks\imports.py:107
+msgid "No cards found. Check the separators you chose."
+msgstr "Карточкалар табылмады. Таңдаған бөлгіштеріңізді тексеріңіз."
+
+#: .\decks\imports.py:112 .\decks\transfer.py:66
+#, python-format
+msgid "Too many cards (max %(max)d)."
+msgstr "Карточка тым көп (ең көбі %(max)d)."
 
 #: .\decks\parser.py:104
 msgid "Only .txt, .md and .pdf files are supported."
@@ -63,23 +80,14 @@ msgstr "Бұл PDF файлын оқу мүмкін болмады."
 msgid "A card cannot be moved to another deck."
 msgstr "Карточканы басқа колодаға ауыстыруға болмайды."
 
-#: .\decks\serializers.py:83
-msgid "This field may not be blank."
-msgstr "Бұл өріс бос болмауы керек."
-
 #: .\decks\transfer.py:64
 msgid "\"cards\" must be a list."
 msgstr "«cards» тізім болуы керек."
 
-#: .\decks\transfer.py:66
-#, python-format
-msgid "Too many cards (max %(max)d)."
-msgstr "Карточка тым көп (ең көбі %(max)d)."
-
 #: .\decks\transfer.py:71
 #, python-format
 msgid "Card %(number)d must be an object with \"question\" and \"answer\"."
-msgstr ""
+msgstr "%(number)d-карточка «question» және «answer» өрістері бар объект болуы керек."
 "%(number)d-карточка «question» және «answer» өрістері бар объект болуы керек."
 
 #: .\decks\transfer.py:77
@@ -97,7 +105,7 @@ msgstr "%(number)d-карточканың сұрағы не жауабы бос.
 msgid ""
 "Card %(number)d is too long (question max %(question)d, answer max "
 "%(answer)d characters)."
-msgstr ""
+msgstr "%(number)d-карточка тым ұзын (сұрақ ең көбі %(question)d, жауап ең көбі %(answer)d таңба)."
 "%(number)d-карточка тым ұзын (сұрақ ең көбі %(question)d, жауап ең көбі "
 "%(answer)d таңба)."
 
@@ -120,7 +128,7 @@ msgstr "«description» мәтін болуы керек."
 #: .\decks\transfer.py:120
 msgid ""
 "The CSV file needs a header row with \"question\" and \"answer\" columns."
-msgstr ""
+msgstr "CSV файлында «question» және «answer» бағандары бар тақырып жолы болуы керек."
 "CSV файлында «question» және «answer» бағандары бар тақырып жолы болуы керек."
 
 #: .\decks\transfer.py:140
@@ -142,7 +150,7 @@ msgstr "Файл дұрыс JSON емес."
 #: .\decks\views.py:115
 msgid ""
 "Paste some notes or upload a .txt, .md or .pdf file to generate cards from."
-msgstr ""
+msgstr "Карточкалар жасау үшін конспект қойыңыз немесе .txt, .md не .pdf файлын жүктеңіз."
 "Карточкалар жасау үшін конспект қойыңыз немесе .txt, .md не .pdf файлын "
 "жүктеңіз."
 
@@ -151,7 +159,7 @@ msgstr ""
 msgid ""
 "All cards found were too long (question max %(question)d, answer max "
 "%(answer)d characters)."
-msgstr ""
+msgstr "Табылған карточкалардың бәрі тым ұзын (сұрақ ең көбі %(question)d, жауап ең көбі %(answer)d таңба)."
 "Табылған карточкалардың бәрі тым ұзын (сұрақ ең көбі %(question)d, жауап ең "
 "көбі %(answer)d таңба)."
 
@@ -159,7 +167,7 @@ msgstr ""
 msgid ""
 "No cards found. Use lines like \"Term - definition\", \"Term: definition\", "
 "\"Q: ...\" followed by \"A: ...\" or \"The {{hidden word}} in a sentence\"."
-msgstr ""
+msgstr "Карточка табылмады. «Термин - анықтама», «Термин: анықтама», «Q: ...» және одан кейінгі «A: ...» немесе «{{Жасырын сөзі}} бар сөйлем» түріндегі жолдарды пайдаланыңыз."
 "Карточка табылмады. «Термин - анықтама», «Термин: анықтама», «Q: ...» және "
 "одан кейінгі «A: ...» немесе «{{Жасырын сөзі}} бар сөйлем» түріндегі "
 "жолдарды пайдаланыңыз."
