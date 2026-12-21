@@ -129,6 +129,32 @@
     </section>
   </div>
 
+  @if (weekChange(); as change) {
+    <div class="week-row">
+      <section class="panel week" aria-labelledby="week-heading">
+        <h2 id="week-heading" i18n>This week</h2>
+        <p class="caption" i18n>Cards reviewed in the last 7 days, against the 7 days before.</p>
+        <div class="week-figures">
+          <span class="value">{{ s.week.reviewed }}</span>
+          <span class="change {{ change.direction }}">
+            @if (change.direction === 'up') {
+              <span aria-hidden="true">▲</span>
+            } @else if (change.direction === 'down') {
+              <span aria-hidden="true">▼</span>
+            }
+            {{ change.text }}
+          </span>
+        </div>
+        <p class="week-detail">
+          <ng-container i18n>Last week: {{ change.lastWeek }}</ng-container>
+          @if (change.accuracy !== null) {
+            · <ng-container i18n>{{ change.accuracy | percent }} right this week</ng-container>
+          }
+        </p>
+      </section>
+    </div>
+  }
+
   <section class="panel">
     <h2 i18n>Reviewed cards per Leitner box</h2>
     <p class="caption" i18n>

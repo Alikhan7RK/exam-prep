@@ -129,6 +129,19 @@ export interface Stats {
   activity: ActivityDay[];
   /** Review answers per deck, newest deck first. */
   decks: DeckAccuracy[];
+  /** The last 7 days (today included) against the 7 days before. */
+  week: WeekSummary;
+}
+
+export interface WeekSummary {
+  /** First day of this week (YYYY-MM-DD): 6 days before today. */
+  start: string;
+  reviewed: number;
+  correct: number;
+  last_week_reviewed: number;
+  last_week_correct: number;
+  /** reviewed - last_week_reviewed */
+  change: number;
 }
 
 export interface UserSettings {

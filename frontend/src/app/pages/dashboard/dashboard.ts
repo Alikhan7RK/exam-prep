@@ -1,3 +1,4 @@
+import { PercentPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -14,7 +15,7 @@ const INTERVAL_DAYS: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14 };
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, ErrorMessage, EmptyState, ActivityHeatmap, Icon],
+  imports: [RouterLink, ErrorMessage, EmptyState, ActivityHeatmap, Icon, PercentPipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -46,6 +47,22 @@ export class Dashboard implements OnInit {
     });
     return $localize`Box ${row.box}:box:: ${cards}:cards:, reviewed every ${row.days}:days: days`;
   }
+
+  /** This week's change against last week, as an arrow, a signed number and a sentence. */
+  protected readonly weekChange = computed(() => {
+    const week = this.stats()?.week;
+    if (!week) return null;
+    const direction = week.change > 0 ? 'up' : week.change < 0 ? 'down' : 'same';
+    const amount = Math.abs(week.change);
+    const text =
+      direction === 'up'
+        ? $localize`${amount}:amount: more than last week`
+        : direction === 'down'
+          ? $localize`${amount}:amount: fewer than last week`
+          : $localize`Same as last week`;
+    const accuracy = week.reviewed ? week.correct / week.reviewed : null;
+    return { direction, text, accuracy, lastWeek: week.last_week_reviewed };
+  });
 
   /** Reviews today counted towards the daily goal (capped at the goal). */
   protected readonly goalValue = computed(() => {
