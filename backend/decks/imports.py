@@ -1,11 +1,15 @@
 """Importing cards made in other flashcard apps."""
+import os
+
 from django.db import transaction
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import permissions, serializers, status
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .anki import read_apkg
 from .models import Card, Deck
 from .serializers import DeckSerializer
 from .transfer import MAX_IMPORT_CARDS, MAX_TITLE_LENGTH
@@ -114,6 +118,60 @@ class QuizletImportView(APIView):
             )
         with transaction.atomic():
             deck = Deck.objects.create(owner=request.user, title=data['title'])
+            Card.objects.bulk_create(Card(deck=deck, question=q, answer=a) for q, a in cards)
+        body = DeckSerializer(deck, context={'request': request}).data
+        return Response(
+            {**body, 'imported': len(cards), 'skipped': skipped}, status=status.HTTP_201_CREATED
+        )
+
+
+class AnkiImportSerializer(serializers.Serializer):
+    file = serializers.FileField(help_text='An Anki deck package (.apkg).')
+    title = serializers.CharField(
+        max_length=MAX_TITLE_LENGTH, required=False, help_text='Defaults to the file name.'
+    )
+
+
+class AnkiImportView(APIView):
+    """POST /api/decks/import/anki/: a new deck from the basic notes of an Anki .apkg."""
+
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        request={'multipart/form-data': AnkiImportSerializer},
+        responses={
+            201: ImportResultSerializer,
+            400: OpenApiResponse(description='Not a readable .apkg, or no basic notes in it.'),
+        },
+    )
+    def post(self, request):
+        params = AnkiImportSerializer(data=request.data)
+        params.is_valid(raise_exception=True)
+        upload = params.validated_data['file']
+        if not (upload.name or '').lower().endswith('.apkg'):
+            return Response(
+                {'file': [_('Choose an Anki deck package (.apkg).')]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            cards, skipped = read_apkg(upload)
+        except ValueError as exc:
+            return Response({'file': [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
+        if not cards:
+            return Response(
+                {'file': [_('No basic cards with a front and a back were found in this deck.')]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(cards) > MAX_IMPORT_CARDS:
+            return Response(
+                {'file': [_('Too many cards (max %(max)d).') % {'max': MAX_IMPORT_CARDS}]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        title = params.validated_data.get('title', '').strip()
+        title = title or os.path.splitext(os.path.basename(upload.name))[0].strip() or 'Anki deck'
+        with transaction.atomic():
+            deck = Deck.objects.create(owner=request.user, title=title[:MAX_TITLE_LENGTH])
             Card.objects.bulk_create(Card(deck=deck, question=q, answer=a) for q, a in cards)
         body = DeckSerializer(deck, context={'request': request}).data
         return Response(

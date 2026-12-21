@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:56+0500\n"
+"POT-Creation-Date: 2026-12-21 21:02+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,22 +34,52 @@ msgstr "Жаңа құпиясөз қазіргісінен өзгеше болу
 msgid "Your password is not correct."
 msgstr "Құпиясөз қате."
 
-#: .\decks\imports.py:69 .\decks\serializers.py:83
+#: .\decks\anki.py:49 .\decks\anki.py:61
+msgid "This is not an Anki .apkg file."
+msgstr "Бұл Anki .apkg файлы емес."
+
+#: .\decks\anki.py:57
+msgid ""
+"This deck was exported by a newer Anki. Export it again with \"Support older "
+"Anki versions\" ticked."
+msgstr "Бұл колода Anki-дің жаңарақ нұсқасынан экспортталған. Оны «Support older Anki versions» белгісін қойып, қайта экспорттаңыз."
+
+#: .\decks\anki.py:63
+msgid "This Anki collection is too large to import."
+msgstr "Бұл Anki жинағы импорттау үшін тым үлкен."
+
+#: .\decks\anki.py:75
+msgid "File is too large (max 20 MB)."
+msgstr "Файл тым үлкен (ең көбі 20 МБ)."
+
+#: .\decks\anki.py:84
+msgid "Could not read the cards in this Anki file."
+msgstr "Бұл Anki файлындағы карточкаларды оқу мүмкін болмады."
+
+#: .\decks\imports.py:73 .\decks\serializers.py:83
 msgid "This field may not be blank."
 msgstr "Бұл өріс бос болмауы керек."
 
-#: .\decks\imports.py:75
+#: .\decks\imports.py:79
 msgid "The two separators must be different."
 msgstr "Екі бөлгіш әртүрлі болуы керек."
 
-#: .\decks\imports.py:107
+#: .\decks\imports.py:111
 msgid "No cards found. Check the separators you chose."
 msgstr "Карточкалар табылмады. Таңдаған бөлгіштеріңізді тексеріңіз."
 
-#: .\decks\imports.py:112 .\decks\transfer.py:66
+#: .\decks\imports.py:116 .\decks\imports.py:168 .\decks\transfer.py:66
 #, python-format
 msgid "Too many cards (max %(max)d)."
 msgstr "Карточка тым көп (ең көбі %(max)d)."
+
+#: .\decks\imports.py:154
+msgid "Choose an Anki deck package (.apkg)."
+msgstr "Anki колода пакетін (.apkg) таңдаңыз."
+
+#: .\decks\imports.py:163
+msgid "No basic cards with a front and a back were found in this deck."
+msgstr "Бұл колодадан алдыңғы және артқы жағы бар қарапайым карточкалар табылмады."
 
 #: .\decks\parser.py:104
 msgid "Only .txt, .md and .pdf files are supported."
@@ -89,6 +119,7 @@ msgstr "«cards» тізім болуы керек."
 msgid "Card %(number)d must be an object with \"question\" and \"answer\"."
 msgstr "%(number)d-карточка «question» және «answer» өрістері бар объект болуы керек."
 "%(number)d-карточка «question» және «answer» өрістері бар объект болуы керек."
+"%(number)d-карточка «question» және «answer» өрістері бар объект болуы керек."
 
 #: .\decks\transfer.py:77
 #, python-format
@@ -107,7 +138,8 @@ msgid ""
 "%(answer)d characters)."
 msgstr "%(number)d-карточка тым ұзын (сұрақ ең көбі %(question)d, жауап ең көбі %(answer)d таңба)."
 "%(number)d-карточка тым ұзын (сұрақ ең көбі %(question)d, жауап ең көбі "
-"%(answer)d таңба)."
+"%(answer)d таңба).%(number)d-карточка тым ұзын (сұрақ ең көбі %(question)d, "
+"жауап ең көбі %(answer)d таңба)."
 
 #: .\decks\transfer.py:103
 msgid "The JSON file must contain a deck object."
@@ -129,6 +161,7 @@ msgstr "«description» мәтін болуы керек."
 msgid ""
 "The CSV file needs a header row with \"question\" and \"answer\" columns."
 msgstr "CSV файлында «question» және «answer» бағандары бар тақырып жолы болуы керек."
+"CSV файлында «question» және «answer» бағандары бар тақырып жолы болуы керек."
 "CSV файлында «question» және «answer» бағандары бар тақырып жолы болуы керек."
 
 #: .\decks\transfer.py:140
@@ -152,7 +185,8 @@ msgid ""
 "Paste some notes or upload a .txt, .md or .pdf file to generate cards from."
 msgstr "Карточкалар жасау үшін конспект қойыңыз немесе .txt, .md не .pdf файлын жүктеңіз."
 "Карточкалар жасау үшін конспект қойыңыз немесе .txt, .md не .pdf файлын "
-"жүктеңіз."
+"жүктеңіз.Карточкалар жасау үшін конспект қойыңыз немесе .txt, .md не .pdf "
+"файлын жүктеңіз."
 
 #: .\decks\views.py:130
 #, python-format
@@ -161,7 +195,8 @@ msgid ""
 "%(answer)d characters)."
 msgstr "Табылған карточкалардың бәрі тым ұзын (сұрақ ең көбі %(question)d, жауап ең көбі %(answer)d таңба)."
 "Табылған карточкалардың бәрі тым ұзын (сұрақ ең көбі %(question)d, жауап ең "
-"көбі %(answer)d таңба)."
+"көбі %(answer)d таңба).Табылған карточкалардың бәрі тым ұзын (сұрақ ең көбі "
+"%(question)d, жауап ең көбі %(answer)d таңба)."
 
 #: .\decks\views.py:140
 msgid ""
@@ -170,7 +205,9 @@ msgid ""
 msgstr "Карточка табылмады. «Термин - анықтама», «Термин: анықтама», «Q: ...» және одан кейінгі «A: ...» немесе «{{Жасырын сөзі}} бар сөйлем» түріндегі жолдарды пайдаланыңыз."
 "Карточка табылмады. «Термин - анықтама», «Термин: анықтама», «Q: ...» және "
 "одан кейінгі «A: ...» немесе «{{Жасырын сөзі}} бар сөйлем» түріндегі "
-"жолдарды пайдаланыңыз."
+"жолдарды пайдаланыңыз.Карточка табылмады. «Термин - анықтама», «Термин: "
+"анықтама», «Q: ...» және одан кейінгі «A: ...» немесе «{{Жасырын сөзі}} бар "
+"сөйлем» түріндегі жолдарды пайдаланыңыз."
 
 #: .\decks\views.py:170
 msgid "Must be a whole number."
