@@ -197,10 +197,7 @@ class DeckViewSet(viewsets.ModelViewSet):
                 owner=request.user, title=title, description=original.description
             )
             copy.tags.set(original.tags.all())
-            Card.objects.bulk_create(
-                Card(deck=copy, question=card.question, answer=card.answer, hint=card.hint)
-                for card in original.cards.all()
-            )
+            Card.objects.bulk_create(card.copy_to(copy) for card in original.cards.all())
         return Response(self.get_serializer(copy).data, status=status.HTTP_201_CREATED)
 
     @regenerate_share_schema
@@ -370,10 +367,7 @@ class SharedDeckCopyView(APIView):
             )
             # Tags belong to a user, so the copy gets the same names as the copier's own tags.
             set_deck_tags(copy, [tag.name for tag in original.tags.all()])
-            Card.objects.bulk_create(
-                Card(deck=copy, question=card.question, answer=card.answer, hint=card.hint)
-                for card in original.cards.all()
-            )
+            Card.objects.bulk_create(card.copy_to(copy) for card in original.cards.all())
         data = DeckSerializer(copy, context={'request': request}).data
         return Response(data, status=status.HTTP_201_CREATED)
 

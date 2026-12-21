@@ -23,6 +23,7 @@ def build_quiz(cards, n, rng=random):
         questions.append({
             'card_id': card.pk,
             'question': card.question,
+            'image_url': card.image_url,
             'options': options,
             'answer': card.answer,
         })

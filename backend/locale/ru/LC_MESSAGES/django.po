@@ -83,6 +83,10 @@ msgstr "Выберите пакет колоды Anki (.apkg)."
 msgid "No basic cards with a front and a back were found in this deck."
 msgstr "В этой колоде не найдено простых карточек с лицевой и оборотной стороной."
 
+#: .\decks\models.py:69
+msgid "Use an https:// address for the image."
+msgstr "Укажите адрес изображения, начинающийся с https://."
+
 #: .\decks\parser.py:104
 msgid "Only .txt, .md and .pdf files are supported."
 msgstr "Поддерживаются только файлы .txt, .md и .pdf."

@@ -157,8 +157,8 @@ class SharedDeckViewTests(APITestCase):
         self.assertEqual(
             body['cards'],
             [
-                {'question': 'Cell', 'answer': 'unit of life', 'hint': 'small'},
-                {'question': 'DNA', 'answer': 'genetic code', 'hint': ''},
+                {'question': 'Cell', 'answer': 'unit of life', 'hint': 'small', 'image_url': ''},
+                {'question': 'DNA', 'answer': 'genetic code', 'hint': '', 'image_url': ''},
             ],
         )
 
@@ -173,7 +173,8 @@ class SharedDeckViewTests(APITestCase):
         self.assertNotIn('id', body)
         self.assertNotIn('is_public', body)
         self.assertNotIn('due_count', body)
-        self.assertTrue(all(set(card) == {'question', 'answer', 'hint'} for card in body['cards']))
+        card_fields = {'question', 'answer', 'hint', 'image_url'}
+        self.assertTrue(all(set(card) == card_fields for card in body['cards']))
 
     def test_private_deck_is_not_found(self):
         Deck.objects.filter(pk=self.deck.pk).update(is_public=False)

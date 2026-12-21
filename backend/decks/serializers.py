@@ -21,7 +21,7 @@ class CardSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Card
-        fields = ['id', 'deck', 'question', 'answer', 'hint', 'starred']
+        fields = ['id', 'deck', 'question', 'answer', 'hint', 'image_url', 'starred']
         extra_kwargs = {
             'question': {'max_length': Card.MAX_QUESTION_LENGTH},
             'answer': {'max_length': Card.MAX_ANSWER_LENGTH},
@@ -117,7 +117,7 @@ def set_deck_tags(deck, names):
 class SharedCardSerializer(serializers.ModelSerializer):
     class Meta:
         model = Card
-        fields = ['question', 'answer', 'hint']
+        fields = ['question', 'answer', 'hint', 'image_url']
 
 
 class SharedDeckSerializer(serializers.ModelSerializer):
@@ -157,7 +157,10 @@ class ReviewCardSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Card
-        fields = ['id', 'deck', 'question', 'answer', 'hint', 'starred', 'box', 'next_review']
+        fields = [
+            'id', 'deck', 'question', 'answer', 'hint', 'image_url', 'starred', 'box',
+            'next_review',
+        ]
 
     def _progress(self, card):
         return self.context.get('progress', {}).get(card.pk)

@@ -81,6 +81,10 @@ msgstr "Anki колода пакетін (.apkg) таңдаңыз."
 msgid "No basic cards with a front and a back were found in this deck."
 msgstr "Бұл колодадан алдыңғы және артқы жағы бар қарапайым карточкалар табылмады."
 
+#: .\decks\models.py:69
+msgid "Use an https:// address for the image."
+msgstr "Сурет үшін https:// мекенжайын көрсетіңіз."
+
 #: .\decks\parser.py:104
 msgid "Only .txt, .md and .pdf files are supported."
 msgstr "Тек .txt, .md және .pdf файлдарына қолдау көрсетіледі."

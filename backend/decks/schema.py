@@ -41,6 +41,7 @@ class GenerateResponseSerializer(serializers.Serializer):
 class QuizQuestionSerializer(serializers.Serializer):
     card_id = serializers.IntegerField()
     question = serializers.CharField()
+    image_url = serializers.CharField(help_text="The card's picture, or blank.")
     options = serializers.ListField(child=serializers.CharField())
     answer = serializers.CharField()
 

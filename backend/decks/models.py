@@ -1,9 +1,11 @@
 import secrets
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class Tag(models.Model):
@@ -61,6 +63,12 @@ class Deck(models.Model):
         return self.title
 
 
+def validate_https_url(value):
+    """Card pictures load inside the app's https pages, so only https addresses work."""
+    if value and not value.lower().startswith('https://'):
+        raise ValidationError(_('Use an https:// address for the image.'))
+
+
 class Card(models.Model):
     MAX_QUESTION_LENGTH = 500
     MAX_ANSWER_LENGTH = 2000
@@ -69,12 +77,29 @@ class Card(models.Model):
     question = models.TextField()
     answer = models.TextField()
     hint = models.CharField(max_length=300, blank=True, default='')
+    image_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default='',
+        validators=[validate_https_url],
+        help_text='An optional picture shown with the question (https only).',
+    )
 
     class Meta:
         ordering = ['id']
 
     def __str__(self):
         return self.question[:50]
+
+    def copy_to(self, deck):
+        """An unsaved copy of this card's content in ``deck``, without anyone's progress."""
+        return Card(
+            deck=deck,
+            question=self.question,
+            answer=self.answer,
+            hint=self.hint,
+            image_url=self.image_url,
+        )
 
 
 class CardProgress(models.Model):
