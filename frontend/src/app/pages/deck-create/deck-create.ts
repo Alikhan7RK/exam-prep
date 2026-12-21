@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
+import { ImportResult } from '../../core/models';
 import { httpErrorMessage } from '../../shared/http-error';
 import { parseTags, tagsProblem } from '../../shared/tags';
 import { QuizletImport } from './quizlet-import';
@@ -19,6 +20,9 @@ export const SUPPORTED_FILE_TYPES = [
     maxBytes: 10 * 1024 * 1024,
   },
 ];
+
+/** The largest .apkg the API reads (must match the API). */
+const MAX_ANKI_BYTES = 20 * 1024 * 1024;
 
 const EXAMPLE_NOTES = $localize`Photosynthesis - process plants use to turn light into energy
 Mitochondria: powerhouse of the cell
@@ -42,7 +46,8 @@ export class DeckCreate {
     tags: new FormControl('', { nonNullable: true }),
     notes: new FormControl('', { nonNullable: true }),
   });
-  protected readonly source = signal<'paste' | 'file' | 'quizlet'>('paste');
+  protected readonly source = signal<'paste' | 'file' | 'quizlet' | 'anki'>('paste');
+  protected readonly ankiFile = signal<File | null>(null);
   protected readonly quizletText = signal('');
   protected readonly separator = signal('\t');
   protected readonly rowSeparator = signal('\n');
@@ -79,9 +84,29 @@ export class DeckCreate {
     this.file.set(file);
   }
 
+  protected onAnkiSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.error.set('');
+    if (file && !file.name.toLowerCase().endsWith('.apkg')) {
+      this.error.set($localize`Choose an Anki deck package (.apkg).`);
+      input.value = '';
+      this.ankiFile.set(null);
+      return;
+    }
+    if (file && file.size > MAX_ANKI_BYTES) {
+      this.error.set($localize`File is too large (max 20 MB).`);
+      input.value = '';
+      this.ankiFile.set(null);
+      return;
+    }
+    this.ankiFile.set(file);
+  }
+
   protected submit(): void {
     const { title, description, tags: tagText, notes } = this.form.getRawValue();
-    if (!title.trim()) {
+    // An Anki deck can be named after its file.
+    if (!title.trim() && this.source() !== 'anki') {
       this.error.set($localize`Give your deck a title.`);
       return;
     }
@@ -89,6 +114,10 @@ export class DeckCreate {
     const tagError = tagsProblem(tags);
     if (tagError) {
       this.error.set(tagError);
+      return;
+    }
+    if (this.source() === 'anki') {
+      this.importAnki(title.trim(), description.trim(), tags);
       return;
     }
     if (this.source() === 'quizlet') {
@@ -142,6 +171,50 @@ export class DeckCreate {
       });
   }
 
+  /** The .apkg's basic notes become the deck; description and tags are saved afterwards. */
+  private importAnki(title: string, description: string, tags: string[]): void {
+    const file = this.ankiFile();
+    if (!file) {
+      this.error.set($localize`Choose an Anki deck package (.apkg).`);
+      return;
+    }
+    this.saving.set(true);
+    this.error.set('');
+    this.api
+      .importAnki(file, title)
+      .pipe(switchMap((deck) => this.withDetails(deck, description, tags)))
+      .subscribe({
+        next: (deck) => {
+          this.saving.set(false);
+          const skipped = deck.skipped ?? 0;
+          this.router.navigate(['/decks', deck.id], {
+            state: {
+              warning: skipped
+                ? $localize`Cards imported from Anki: ${deck.imported}:imported:. Notes skipped: ${skipped}:skipped: (not basic front-and-back cards, or with an empty or too long side).`
+                : $localize`Cards imported from Anki: ${deck.imported}:imported:.`,
+            },
+          });
+        },
+        error: (err: HttpErrorResponse) => {
+          this.saving.set(false);
+          this.error.set(
+            err.error?.file?.[0] ??
+              err.error?.title?.[0] ??
+              httpErrorMessage(err, $localize`Could not import the Anki deck.`),
+          );
+        },
+      });
+  }
+
+  /** Save the description and tags typed on this page on an imported deck (best effort). */
+  private withDetails(deck: ImportResult, description: string, tags: string[]) {
+    if (!description && !tags.length) return of(deck);
+    return this.api.updateDeck(deck.id, { description, tags }).pipe(
+      map(() => deck),
+      catchError(() => of(deck)),
+    );
+  }
+
   /** Quizlet's export becomes the deck; description and tags are saved on it afterwards. */
   private importQuizlet(title: string, description: string, tags: string[]): void {
     const text = this.quizletText();
@@ -158,16 +231,7 @@ export class DeckCreate {
         separator: this.separator(),
         row_separator: this.rowSeparator(),
       })
-      .pipe(
-        switchMap((deck) =>
-          description || tags.length
-            ? this.api.updateDeck(deck.id, { description, tags }).pipe(
-                map(() => deck),
-                catchError(() => of(deck)),
-              )
-            : of(deck),
-        ),
-      )
+      .pipe(switchMap((deck) => this.withDetails(deck, description, tags)))
       .subscribe({
         next: (deck) => {
           this.saving.set(false);

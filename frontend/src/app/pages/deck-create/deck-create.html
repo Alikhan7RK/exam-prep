@@ -53,9 +53,33 @@
       />
       <ng-container i18n>Import from Quizlet</ng-container>
     </label>
+    <label class="choice">
+      <input
+        type="radio"
+        name="source"
+        value="anki"
+        [checked]="source() === 'anki'"
+        (change)="source.set('anki')"
+      />
+      <ng-container i18n>Import an Anki deck</ng-container>
+    </label>
   </fieldset>
 
-  @if (source() === 'quizlet') {
+  @if (source() === 'anki') {
+    <label>
+      <ng-container i18n>Anki deck package (.apkg)</ng-container>
+      <input type="file" accept=".apkg" (change)="onAnkiSelected($event)" />
+      @if (ankiFile(); as f) {
+        <small class="file-info">{{ f.name }} · {{ (f.size / 1024).toFixed(1) }} KB</small>
+      }
+    </label>
+    <p class="hint" i18n>
+      In Anki, choose <strong>File › Export</strong>, pick <strong>Anki Deck Package</strong> and
+      tick <strong>Support older Anki versions</strong>. Basic notes become cards (front as the
+      question, back as the answer); formatting is removed and pictures and sounds are left out.
+      Leave the title empty to use the file name.
+    </p>
+  } @else if (source() === 'quizlet') {
     <app-quizlet-import
       [(text)]="quizletText"
       [(separator)]="separator"
@@ -86,7 +110,7 @@
       </ul>
     </div>
   }
-  @if (source() !== 'quizlet') {
+  @if (source() === 'paste' || source() === 'file') {
     <p class="hint" i18n>
       One card per line: <code>Term - definition</code>, <code>Term: definition</code>, or a
       <code>Q: …</code> line followed by an <code>A: …</code> line. For a fill-in-the-blank card,
@@ -105,7 +129,7 @@
     @if (saving()) {
       <ng-container i18n>Creating…</ng-container>
     } @else {
-      @if (source() === 'quizlet') {
+      @if (source() === 'quizlet' || source() === 'anki') {
         <ng-container i18n>Create deck &amp; import cards</ng-container>
       } @else {
         <ng-container i18n>Create deck &amp; generate cards</ng-container>

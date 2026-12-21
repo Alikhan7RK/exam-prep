@@ -76,6 +76,14 @@ export class ApiService {
     return this.http.post<ImportResult>(`${API_URL}/decks/import/`, body);
   }
 
+  /** A new deck from the basic notes of an Anki .apkg; the title defaults to the file name. */
+  importAnki(file: File, title = ''): Observable<ImportResult> {
+    const body = new FormData();
+    body.append('file', file);
+    if (title) body.append('title', title);
+    return this.http.post<ImportResult>(`${API_URL}/decks/import/anki/`, body);
+  }
+
   /** A new deck from text exported by Quizlet: one card per row. */
   importQuizlet(body: {
     title: string;
