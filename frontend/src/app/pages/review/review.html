@@ -5,7 +5,9 @@
       <ng-container i18n>Back to deck</ng-container>
     </a>
     <h1>
-      @if (starred()) {
+      @if (hardest()) {
+        <ng-container i18n>Practice hardest cards</ng-container>
+      } @else if (starred()) {
         <ng-container i18n>Review starred</ng-container>
       } @else {
         <ng-container i18n>Review</ng-container>
@@ -19,7 +21,9 @@
     <app-error-message [message]="error()" (retry)="load()" />
   } @else if (cards().length === 0) {
     <app-empty-state icon="sparkle" heading="All caught up" i18n-heading>
-      @if (starred()) {
+      @if (hardest()) {
+        <ng-container i18n>No missed cards to practise yet.</ng-container>
+      } @else if (starred()) {
         <ng-container i18n>No starred cards are due today.</ng-container>
       } @else {
         <ng-container i18n>No cards are due today.</ng-container>

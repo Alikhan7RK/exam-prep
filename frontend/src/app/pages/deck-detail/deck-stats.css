@@ -198,6 +198,13 @@ svg {
   overflow-wrap: anywhere;
 }
 
+.hardest .small {
+  display: inline-flex;
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
 .missed {
   color: var(--miss);
   font-size: var(--text-xs);

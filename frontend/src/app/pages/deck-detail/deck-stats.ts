@@ -1,5 +1,6 @@
 import { DatePipe, PercentPipe } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { ClozeText } from '../../shared/cloze-text';
 
@@ -40,7 +41,7 @@ const BOTTOM = 8;
  */
 @Component({
   selector: 'app-deck-stats',
-  imports: [ClozeText, DatePipe, PercentPipe],
+  imports: [ClozeText, DatePipe, PercentPipe, RouterLink],
   template: `
     <section class="deck-stats" aria-labelledby="deck-stats-heading">
       <h2 id="deck-stats-heading" i18n>Progress in this deck</h2>
@@ -175,6 +176,13 @@ const BOTTOM = 8;
                 </li>
               }
             </ol>
+            <a
+              class="button secondary small"
+              [routerLink]="['/decks', stats().deck, 'review']"
+              [queryParams]="{ hardest: 1 }"
+              i18n
+              >Practice hardest cards</a
+            >
           } @else {
             <p class="muted" i18n>
               No missed cards yet. Cards you get wrong in reviews show up here.

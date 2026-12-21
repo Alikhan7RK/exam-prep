@@ -52,6 +52,8 @@ export class Review implements OnInit {
   readonly id = input.required<string>();
   /** `?starred=1`: review only the due cards the user starred. */
   readonly starred = input(false, { transform: booleanAttribute });
+  /** `?hardest=1`: practise the deck's 10 most-missed cards, due or not. */
+  readonly hardest = input(false, { transform: booleanAttribute });
 
   protected readonly cards = signal<ReviewCard[]>([]);
   protected readonly index = signal(0);
@@ -93,9 +95,9 @@ export class Review implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getReview(Number(this.id()), this.starred()).subscribe({
+    this.api.getReview(Number(this.id()), this.starred(), this.hardest()).subscribe({
       next: (session) => {
-        this.cards.set(takeSession(session.cards, reviewSize()));
+        this.cards.set(this.hardest() ? session.cards : takeSession(session.cards, reviewSize()));
         this.index.set(0);
         this.knew.set(0);
         this.missed.set(0);

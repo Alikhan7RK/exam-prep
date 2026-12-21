@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from accounts.models import Profile
 from accounts.throttling import AuthRateThrottle
 
+from .deck_stats import hardest_cards
 from .duplicates import without_duplicates
 from .leitner import (
     due_cards,
@@ -259,13 +260,19 @@ class DeckViewSet(viewsets.ModelViewSet):
     @review_schema
     @action(detail=True, methods=['get'])
     def review(self, request, pk=None):
-        """Cards in this deck due for Leitner review today; ?starred=true for starred only."""
+        """Cards in this deck due for Leitner review today; ?starred=true for starred only,
+        ?hardest=true for the 10 most-missed cards, due or not, hardest first."""
         deck = self.get_object()
-        today = Profile.for_user(request.user).today()
-        cards = with_starred(due_cards(request.user, deck, today=today), request.user)
-        if request.query_params.get('starred', '').lower() in ('1', 'true'):
-            cards = cards.filter(is_starred=True)
-        cards = list(cards)
+        if request.query_params.get('hardest', '').lower() in ('1', 'true'):
+            order = [progress.card_id for progress in hardest_cards(request.user, deck)]
+            by_id = with_starred(Card.objects.filter(pk__in=order), request.user).in_bulk()
+            cards = [by_id[pk] for pk in order]
+        else:
+            today = Profile.for_user(request.user).today()
+            cards = with_starred(due_cards(request.user, deck, today=today), request.user)
+            if request.query_params.get('starred', '').lower() in ('1', 'true'):
+                cards = cards.filter(is_starred=True)
+            cards = list(cards)
         serializer = ReviewCardSerializer(
             cards, many=True, context={'progress': progress_by_card(request.user, cards)}
         )

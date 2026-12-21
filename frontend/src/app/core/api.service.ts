@@ -138,9 +138,14 @@ export class ApiService {
     return this.http.get<Quiz>(`${API_URL}/decks/${deckId}/quiz/`, { params: { n } });
   }
 
-  /** Due cards in a deck; `starredOnly` limits them to the cards the user starred. */
-  getReview(deckId: number, starredOnly = false): Observable<ReviewSession> {
-    const params = starredOnly ? { starred: 'true' } : undefined;
+  /**
+   * Due cards in a deck; `starredOnly` limits them to the cards the user starred, and
+   * `hardest` asks instead for the 10 cards missed most, due or not.
+   */
+  getReview(deckId: number, starredOnly = false, hardest = false): Observable<ReviewSession> {
+    const params: Record<string, string> = {};
+    if (hardest) params['hardest'] = 'true';
+    else if (starredOnly) params['starred'] = 'true';
     return this.http.get<ReviewSession>(`${API_URL}/decks/${deckId}/review/`, { params });
   }
 

@@ -104,6 +104,19 @@ describe('ApiService', () => {
     answer.flush({ card: 11, box: 1, next_review: '2026-12-18' });
   });
 
+  it('asks for starred or hardest cards in the review session', () => {
+    api.getReview(3, true).subscribe();
+    let req = http.expectOne((r) => r.url === `${API_URL}/decks/3/review/`);
+    expect(req.request.params.get('starred')).toBe('true');
+    req.flush({ deck: 3, due_count: 0, cards: [] });
+
+    api.getReview(3, false, true).subscribe();
+    req = http.expectOne((r) => r.url === `${API_URL}/decks/3/review/`);
+    expect(req.request.params.get('hardest')).toBe('true');
+    expect(req.request.params.has('starred')).toBe(false);
+    req.flush({ deck: 3, due_count: 0, cards: [] });
+  });
+
   it('updates and deletes cards', () => {
     api.updateCard(9, { hint: 'h' }).subscribe();
     const update = http.expectOne(`${API_URL}/cards/9/`);

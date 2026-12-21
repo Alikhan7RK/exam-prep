@@ -21,7 +21,7 @@ describe('Review', () => {
   let fixture: ComponentFixture<Review>;
   let api: {
     getReview: ReturnType<
-      typeof vi.fn<(id: number, starred?: boolean) => Observable<ReviewSession>>
+      typeof vi.fn<(id: number, starred?: boolean, hardest?: boolean) => Observable<ReviewSession>>
     >;
     answerCard: ReturnType<
       typeof vi.fn<(id: number, correct: boolean) => Observable<CardProgress>>
@@ -68,7 +68,7 @@ describe('Review', () => {
 
   it('loads the due cards of the deck from the route id', async () => {
     await render([card(1, 'France', 'Paris')]);
-    expect(api.getReview).toHaveBeenCalledWith(1, false);
+    expect(api.getReview).toHaveBeenCalledWith(1, false, false);
     expect(text()).toContain('Card 1 of 1');
     expect(text()).toContain('New card');
     expect(text()).toContain('France');
@@ -77,13 +77,28 @@ describe('Review', () => {
 
   it('reviews only starred cards with ?starred=1', async () => {
     await render([{ ...card(1, 'France', 'Paris'), starred: true }], '1');
-    expect(api.getReview).toHaveBeenCalledWith(1, true);
+    expect(api.getReview).toHaveBeenCalledWith(1, true, false);
     expect(text()).toContain('Review starred');
     expect(
       (fixture.nativeElement as HTMLElement)
         .querySelector('button[aria-label="Unstar card"]')
         ?.getAttribute('aria-pressed'),
     ).toBe('true');
+  });
+
+  it('practises the hardest cards with ?hardest=1, all of them in the order given', async () => {
+    localStorage.setItem('exam-prep.review-size', '10');
+    const cards = Array.from({ length: 12 }, (_, i) => card(i + 1, `Q${i + 1}`, `A${i + 1}`));
+    api.getReview.mockReturnValue(of({ deck: 1, due_count: cards.length, cards }));
+    fixture = TestBed.createComponent(Review);
+    fixture.componentRef.setInput('id', '1');
+    fixture.componentRef.setInput('hardest', '1');
+    await fixture.whenStable();
+    expect(api.getReview).toHaveBeenCalledWith(1, false, true);
+    expect(text()).toContain('Practice hardest cards');
+    expect(text()).toContain('Card 1 of 12');
+    expect(text()).toContain('Q1');
+    localStorage.removeItem('exam-prep.review-size');
   });
 
   it('says no starred cards are due when the starred review is empty', async () => {
