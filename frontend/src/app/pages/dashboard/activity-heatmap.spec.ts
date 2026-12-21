@@ -1,7 +1,10 @@
+import { registerLocaleData } from '@angular/common';
+import localeKk from '@angular/common/locales/kk';
+import localeRu from '@angular/common/locales/ru';
 import { TestBed } from '@angular/core/testing';
 
 import { ActivityDay } from '../../core/models';
-import { ActivityHeatmap, activityLevel } from './activity-heatmap';
+import { ActivityHeatmap, activityLevel, weekdayNames } from './activity-heatmap';
 
 function days(start: string, reviewed: number[]): ActivityDay[] {
   const [y, m, d] = start.split('-').map(Number);
@@ -47,5 +50,15 @@ describe('ActivityHeatmap', () => {
     expect(el.querySelector('.heatmap')!.getAttribute('aria-label')).toBe(
       'Review activity: 3 cards reviewed on 1 of the last 2 days.',
     );
+  });
+});
+
+describe('weekdayNames', () => {
+  it('names the weekdays Monday first in the UI language', () => {
+    registerLocaleData(localeRu, 'ru');
+    registerLocaleData(localeKk, 'kk');
+    expect(weekdayNames('en')).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    expect(weekdayNames('ru')[0]).toBe('пн');
+    expect(weekdayNames('kk')[0]).toBe('дс');
   });
 });

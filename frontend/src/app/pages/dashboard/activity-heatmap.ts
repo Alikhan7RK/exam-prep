@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 
 import { activeLanguage, plural } from '../../core/i18n';
@@ -18,10 +18,13 @@ interface Cell extends ActivityDay {
   label: string;
 }
 
-/** Short weekday names, Monday first, in the UI language (5 Jan 2026 was a Monday). */
-function weekdayNames(): string[] {
-  const format = new Intl.DateTimeFormat(activeLanguage(), { weekday: 'short' });
-  return Array.from({ length: 7 }, (_, i) => format.format(new Date(2026, 0, 5 + i)));
+/**
+ * Short weekday names, Monday first, in the UI language (5 Jan 2026 was a Monday). They come
+ * from Angular's locale data, like the month names, not from the browser's Intl, which may
+ * have no Russian or Kazakh names.
+ */
+export function weekdayNames(language: string = activeLanguage()): string[] {
+  return Array.from({ length: 7 }, (_, i) => formatDate(new Date(2026, 0, 5 + i), 'EEE', language));
 }
 
 /** A month-style calendar of review activity: one column per weekday, one row per week. */
