@@ -146,6 +146,30 @@ class DatabaseTests(SimpleTestCase):
         environ = {'DATABASE_URL': 'postgres://u:p@h/db', 'DATABASE_SSL_REQUIRE': '1'}
         self.assertEqual(database(BACKEND_DIR, environ)['OPTIONS']['sslmode'], 'require')
 
+    def test_neon_urls_keep_their_ssl_options(self):
+        url = (
+            'postgresql://neondb_owner:pw@ep-calm-sky-a1b2c3.eu-central-1.aws.neon.tech/neondb'
+            '?sslmode=require&channel_binding=require'
+        )
+        for flag in ('', '0', '1'):
+            db = database(BACKEND_DIR, {'DATABASE_URL': url, 'DATABASE_SSL_REQUIRE': flag})
+            self.assertEqual(db['OPTIONS'], {'sslmode': 'require', 'channel_binding': 'require'})
+            self.assertEqual(db['HOST'], 'ep-calm-sky-a1b2c3.eu-central-1.aws.neon.tech')
+            self.assertFalse(db['DISABLE_SERVER_SIDE_CURSORS'])
+
+    def test_ssl_require_keeps_a_stricter_sslmode(self):
+        environ = {
+            'DATABASE_URL': 'postgres://u:p@h/db?sslmode=verify-full',
+            'DATABASE_SSL_REQUIRE': '1',
+        }
+        self.assertEqual(database(BACKEND_DIR, environ)['OPTIONS']['sslmode'], 'verify-full')
+
+    def test_pooled_neon_host_turns_off_server_side_cursors(self):
+        url = 'postgresql://u:p@ep-calm-sky-a1b2c3-pooler.eu-central-1.aws.neon.tech/neondb'
+        self.assertTrue(database(BACKEND_DIR, {'DATABASE_URL': url})['DISABLE_SERVER_SIDE_CURSORS'])
+        environ = {'DATABASE_URL': url, 'DATABASE_DISABLE_SERVER_SIDE_CURSORS': '0'}
+        self.assertFalse(database(BACKEND_DIR, environ)['DISABLE_SERVER_SIDE_CURSORS'])
+
 
 class EnvIntTests(SimpleTestCase):
     def test_parses_whole_numbers(self):

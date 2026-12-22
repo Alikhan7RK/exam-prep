@@ -1,14 +1,23 @@
-# Render Blueprint: the Django API (Docker) and a free PostgreSQL database.
+# Render Blueprint: the Django API (Docker). The database is PostgreSQL from outside
+# Render (Neon), given to the service as DATABASE_URL.
 # Deploy it from the Render Dashboard with New > Blueprint (see DEPLOYMENT.md).
 # Spec: https://render.com/docs/blueprint-spec
-
-databases:
-  - name: exam-prep-db
-    plan: free # 1 GB; free databases expire 30 days after creation
-    region: frankfurt # must match the web service for the internal connection
-    postgresMajorVersion: "17"
-    databaseName: examprep
-    user: examprep
+#
+# Two ways to get the database:
+#   1. (used) An external database, e.g. Neon's free plan, which doesn't expire. Paste its
+#      connection string into DATABASE_URL when the Blueprint asks, or later under the
+#      service's Environment tab. See "Move to Neon" in DEPLOYMENT.md.
+#   2. A Render database: uncomment the block below and, under envVars, swap the
+#      DATABASE_URL entry for the fromDatabase one. Render's free databases expire
+#      30 days after they are created.
+#
+# databases:
+#   - name: exam-prep-db
+#     plan: free # 1 GB; expires 30 days after creation
+#     region: frankfurt # must match the web service for the internal connection
+#     postgresMajorVersion: "17"
+#     databaseName: examprep
+#     user: examprep
 
 services:
   - type: web
@@ -30,17 +39,22 @@ services:
         value: "0"
       - key: DJANGO_SECRET_KEY
         generateValue: true
+      # Set by hand (option 1 above): the database's connection string, e.g.
+      # postgresql://user:password@ep-....eu-central-1.aws.neon.tech/neondb?sslmode=require
+      # Neon's strings carry ?sslmode=require, so TLS needs no DATABASE_SSL_REQUIRE.
+      # For option 2 use instead:
+      #   fromDatabase:
+      #     name: exam-prep-db
+      #     property: connectionString
       - key: DATABASE_URL
-        fromDatabase:
-          name: exam-prep-db
-          property: connectionString
+        sync: false
       # Migrations run on every deploy when the container starts
       # (docker-entrypoint.sh); Render's preDeployCommand needs a paid plan.
       - key: DJANGO_MIGRATE_ON_START
         value: "1"
       - key: WEB_CONCURRENCY
         value: "2"
-      # The three below are asked for when the Blueprint is created.
+      # These three, like DATABASE_URL, are asked for when the Blueprint is created.
       # The service's own *.onrender.com host is always allowed, so this is only
       # for a custom domain (e.g. api.example.com); leave it empty otherwise.
       - key: DJANGO_ALLOWED_HOSTS

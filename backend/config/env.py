@@ -76,13 +76,27 @@ def database(base_dir, environ=os.environ):
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': environ.get('DJANGO_DB_NAME', base_dir / 'db.sqlite3'),
         }
-    return dj_database_url.parse(
+    config = dj_database_url.parse(
         url,
         # Reuse connections for 10 minutes, checking they are still alive first.
         conn_max_age=600,
         conn_health_checks=True,
-        ssl_require=env_bool('DATABASE_SSL_REQUIRE', False, environ),
     )
+    options = config.setdefault('OPTIONS', {})
+    # DATABASE_SSL_REQUIRE=1 asks for TLS, but keeps a stricter sslmode from the URL
+    # (verify-ca, verify-full). Neon's URLs already carry ?sslmode=require.
+    if env_bool('DATABASE_SSL_REQUIRE', False, environ) and options.get('sslmode') not in (
+        'verify-ca',
+        'verify-full',
+    ):
+        options['sslmode'] = 'require'
+    # Neon's pooled host (ep-...-pooler...) is PgBouncer in transaction mode, where a
+    # server-side cursor can't outlive its transaction; Django then needs them off.
+    pooled = '-pooler.' in (config.get('HOST') or '')
+    config['DISABLE_SERVER_SIDE_CURSORS'] = env_bool(
+        'DATABASE_DISABLE_SERVER_SIDE_CURSORS', pooled, environ
+    )
+    return config
 
 
 def env_int(name, default, environ=os.environ):
