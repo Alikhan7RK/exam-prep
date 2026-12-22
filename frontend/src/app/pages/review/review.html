@@ -49,7 +49,14 @@
     />
   } @else if (current(); as card) {
     <div class="mode-status">
-      <p class="mode-count" i18n>Card {{ index() + 1 }} of {{ cards().length }}</p>
+      <p class="mode-count">
+        <ng-container i18n>Card {{ index() + 1 }} of {{ cards().length }}</ng-container>
+        <span class="timer" title="Time spent in this session" i18n-title>
+          <app-icon name="clock" [size]="14" />
+          <span class="visually-hidden" i18n>Time spent in this session:</span>
+          {{ clock() }}
+        </span>
+      </p>
       <span class="status-end">
         @if (card.box) {
           <span class="badge box"

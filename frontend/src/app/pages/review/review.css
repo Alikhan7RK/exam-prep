@@ -190,6 +190,15 @@ button.easy {
   }
 }
 
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-3);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Undo sits under the answer buttons. */
 .undo {
   margin: var(--space-3) 0 0;

@@ -180,6 +180,14 @@ export class ApiService {
     return this.http.post<CardProgress>(`${API_URL}/cards/${cardId}/answer/`, body);
   }
 
+  /** Add time spent reviewing (seconds since the last report) to today's total. */
+  reportStudyTime(seconds: number): Observable<{ date: string; seconds: number; minutes: number }> {
+    return this.http.post<{ date: string; seconds: number; minutes: number }>(
+      `${API_URL}/stats/time/`,
+      { seconds },
+    );
+  }
+
   getStats(): Observable<Stats> {
     return this.http.get<Stats>(`${API_URL}/stats/`);
   }

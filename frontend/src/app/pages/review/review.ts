@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import {
   Component,
+  OnDestroy,
   OnInit,
   booleanAttribute,
   computed,
@@ -26,6 +27,17 @@ import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 import { ReviewSummary } from './review-summary';
 import { reviewSize, takeSession } from '../../core/review-size';
 import { StarButton } from '../../shared/star-button';
+
+/** Time is reported in pieces of at most 4 hours (the API's limit). */
+const MAX_REPORT_SECONDS = 4 * 60 * 60;
+
+/** 75 → "1:15", 3725 → "1:02:05". */
+export function formatClock(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = String(seconds % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
 
 /** The SM-2 answer buttons: their grade (0–5), key and label. */
 export const SM2_GRADES = [
@@ -57,7 +69,7 @@ export const SM2_GRADES = [
   styleUrl: './review.css',
   host: { '(window:keydown)': 'onKey($event)' },
 })
-export class Review implements OnInit {
+export class Review implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
 
   /** Bound from the `:id` route parameter. */
@@ -110,7 +122,15 @@ export class Review implements OnInit {
   protected readonly current = computed(() => this.cards()[this.index()]);
   protected readonly done = computed(() => !this.loading() && this.index() >= this.cards().length);
 
+  /** Seconds spent in this session (only while the tab is visible), and those not yet
+   * reported to the server. */
+  protected readonly elapsed = signal(0);
+  private unreported = 0;
+  private timer: ReturnType<typeof setInterval> | undefined;
+  protected readonly clock = computed(() => formatClock(this.elapsed()));
+
   ngOnInit(): void {
+    this.timer = setInterval(() => this.tick(), 1000);
     this.load();
     this.loadLanguage();
     // Leitner (right/wrong) until the settings say otherwise, also if they fail to load.
@@ -147,6 +167,25 @@ export class Review implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  private tick(): void {
+    if (this.loading() || this.done() || !this.current() || document.hidden) return;
+    this.elapsed.update((s) => s + 1);
+    this.unreported++;
+  }
+
+  /** Send the time not yet reported; called when the session ends and when leaving. */
+  private reportTime(): void {
+    const seconds = Math.min(this.unreported, MAX_REPORT_SECONDS);
+    if (seconds < 1) return;
+    this.unreported = 0;
+    this.api.reportStudyTime(seconds).subscribe({ error: () => undefined });
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.timer);
+    this.reportTime();
   }
 
   protected setStarred(card: ReviewCard, starred: boolean): void {
@@ -203,7 +242,10 @@ export class Review implements OnInit {
         this.sending.set(false);
         this.revealed.set(false);
         this.index.update((i) => i + 1);
-        if (this.done()) this.loadStreak();
+        if (this.done()) {
+          this.reportTime();
+          this.loadStreak();
+        }
       },
       error: (err) => {
         this.sending.set(false);

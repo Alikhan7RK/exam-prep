@@ -117,6 +117,7 @@
         <div class="tile">
           <span class="value">{{ s.reviewed_today }}</span>
           <span class="label" i18n>Reviewed today</span>
+          <span class="minutes" i18n>Studied today: {{ s.minutes_today ?? 0 }} min</span>
         </div>
         <p class="streak-note">{{ streakMessage() }}</p>
       </section>

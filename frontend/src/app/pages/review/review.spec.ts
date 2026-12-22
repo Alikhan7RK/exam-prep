@@ -5,7 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { ApiService } from '../../core/api.service';
 import { CardProgress, ReviewCard, ReviewSession, Stats } from '../../core/models';
-import { Review } from './review';
+import { Review, formatClock } from './review';
 
 const card = (id: number, question: string, answer: string): ReviewCard => ({
   id,
@@ -30,6 +30,7 @@ describe('Review', () => {
     undoAnswer: ReturnType<typeof vi.fn>;
     getSettings: ReturnType<typeof vi.fn>;
     getDeck: ReturnType<typeof vi.fn>;
+    reportStudyTime: ReturnType<typeof vi.fn>;
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -63,6 +64,7 @@ describe('Review', () => {
       undoAnswer: vi.fn((id: number) => of({ card: id, box: null, next_review: null })),
       getSettings: vi.fn(() => of({ algorithm: 'leitner' })),
       getDeck: vi.fn(() => of({ id: 1, language: 'kk' })),
+      reportStudyTime: vi.fn((seconds: number) => of({ date: '', seconds, minutes: 0 })),
     };
     TestBed.configureTestingModule({
       imports: [Review],
@@ -92,6 +94,44 @@ describe('Review', () => {
     expect(api.answerCard).toHaveBeenLastCalledWith(3, false, 1);
     expect(text()).toContain('Next review');
     expect(text()).not.toContain('Moved to box');
+  });
+
+  it('times the session and reports the time when it ends', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      await render([card(1, 'France', 'Paris')]);
+      expect(text()).toContain('0:00');
+      vi.advanceTimersByTime(75_000);
+      fixture.detectChanges();
+      expect(text()).toContain('1:15');
+      await press(' ');
+      await press('2');
+      expect(api.reportStudyTime).toHaveBeenCalledExactlyOnceWith(75);
+      // The summary doesn't count, and leaving reports nothing more.
+      vi.advanceTimersByTime(10_000);
+      fixture.destroy();
+      expect(api.reportStudyTime).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reports the time spent when the page is left mid-session', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      await render([card(1, 'France', 'Paris'), card(2, 'Spain', 'Madrid')]);
+      vi.advanceTimersByTime(30_000);
+      fixture.destroy();
+      expect(api.reportStudyTime).toHaveBeenCalledExactlyOnceWith(30);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('formats the clock', () => {
+    expect(formatClock(0)).toBe('0:00');
+    expect(formatClock(75)).toBe('1:15');
+    expect(formatClock(3725)).toBe('1:02:05');
   });
 
   it('loads the due cards of the deck from the route id', async () => {
