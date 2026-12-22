@@ -379,7 +379,10 @@ kbd {
 }
 
 .tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  /* At least 24px high, the minimum size for touch targets (WCAG 2.2, 2.5.8). */
+  min-height: 24px;
   padding: 0.1rem 0.6rem;
   font: inherit;
   font-size: var(--text-xs);
