@@ -129,7 +129,16 @@ class StatsResponseSerializer(serializers.Serializer):
 
 
 class AnswerRequestSerializer(serializers.Serializer):
-    correct = serializers.BooleanField()
+    correct = serializers.BooleanField(
+        required=False, help_text='Right or wrong (counts as SM-2 grade 4 or 1).'
+    )
+    grade = serializers.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=5,
+        help_text='SM-2 grade instead of correct: 0–2 forgotten, 3 hard, 4 good, 5 easy. '
+        'With Leitner boxes, 3 or more counts as right.',
+    )
 
 
 BAD_REQUEST = OpenApiResponse(description='Invalid input; the body explains which field.')

@@ -308,7 +308,7 @@ class CardViewSet(viewsets.ModelViewSet):
     @answer_schema
     @action(detail=True, methods=['post'])
     def answer(self, request, pk=None):
-        """Record a review answer: {"correct": true|false}."""
+        """Record a review answer: {"correct": true|false} or {"grade": 0-5}."""
         card = self.get_object()
         serializer = AnswerSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -318,6 +318,7 @@ class CardViewSet(viewsets.ModelViewSet):
             card,
             serializer.validated_data['correct'],
             today=profile.today(),
+            grade=serializer.validated_data.get('grade'),
             use_sm2=profile.algorithm == Profile.SM2,
         )
         return Response(CardProgressSerializer(progress).data)

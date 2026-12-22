@@ -180,7 +180,17 @@ class ReviewCardSerializer(serializers.ModelSerializer):
 
 
 class AnswerSerializer(serializers.Serializer):
-    correct = serializers.BooleanField()
+    """A review answer: right or wrong, or an SM-2 grade from 0 to 5 (3 or more is right)."""
+
+    correct = serializers.BooleanField(required=False)
+    grade = serializers.IntegerField(required=False, min_value=0, max_value=5)
+
+    def validate(self, attrs):
+        if ('correct' in attrs) == ('grade' in attrs):
+            raise serializers.ValidationError(_('Send either "correct" or "grade" (0–5).'))
+        if 'grade' in attrs:
+            attrs['correct'] = attrs['grade'] >= 3
+        return attrs
 
 
 class StarSerializer(serializers.Serializer):
