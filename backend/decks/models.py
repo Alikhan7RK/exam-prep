@@ -103,7 +103,10 @@ class Card(models.Model):
 
 
 class CardProgress(models.Model):
-    """Leitner-box progress of one user on one card."""
+    """Progress of one user on one card: its Leitner box and its SM-2 state.
+
+    Both are kept up to date on every answer; the user's chosen algorithm decides which
+    one sets ``next_review``."""
 
     MIN_BOX = 1
     MAX_BOX = 5
@@ -126,6 +129,15 @@ class CardProgress(models.Model):
     last_answered_on = models.DateField(null=True, blank=True)
     box_before = models.PositiveSmallIntegerField(null=True, blank=True)
     next_review_before = models.DateField(null=True, blank=True)
+    # SM-2 (see decks/sm2.py), and its values before the last answer for undo.
+    ease_factor = models.FloatField(default=2.5)
+    interval = models.PositiveIntegerField(default=0, help_text='SM-2 interval in days.')
+    repetitions = models.PositiveIntegerField(
+        default=0, help_text='Answers graded 3 or more in a row (SM-2).'
+    )
+    ease_factor_before = models.FloatField(null=True, blank=True)
+    interval_before = models.PositiveIntegerField(null=True, blank=True)
+    repetitions_before = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         verbose_name_plural = 'card progress'

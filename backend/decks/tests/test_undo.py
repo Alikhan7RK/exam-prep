@@ -48,7 +48,10 @@ class UndoAnswerTests(APITestCase):
         progress = CardProgress.objects.get()
         self.assertEqual((progress.box, progress.next_review), (4, TODAY + timedelta(days=7)))
         body = self.client.post(self.url).json()
-        self.assertEqual(body, {'card': self.card.pk, 'box': 3, 'next_review': TODAY.isoformat()})
+        self.assertEqual(
+            (body['card'], body['box'], body['next_review']),
+            (self.card.pk, 3, TODAY.isoformat()),
+        )
         progress.refresh_from_db()
         self.assertEqual((progress.correct_count, progress.wrong_count), (2, 1))
         self.assertEqual(self.session(), (0, 0))

@@ -23,6 +23,8 @@ class Profile(models.Model):
     DEFAULT_DAILY_GOAL = 20
     MAX_DAILY_GOAL = 500
     LANGUAGES = [('en', 'English'), ('ru', 'Русский'), ('kk', 'Қазақша')]
+    LEITNER, SM2 = 'leitner', 'sm2'
+    ALGORITHMS = [(LEITNER, 'Leitner boxes'), (SM2, 'SM-2')]
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile'
@@ -43,6 +45,12 @@ class Profile(models.Model):
         blank=True,
         choices=LANGUAGES,
         help_text='UI language; blank until the user picks one (the app then keeps its own).',
+    )
+    algorithm = models.CharField(
+        max_length=8,
+        choices=ALGORITHMS,
+        default=LEITNER,
+        help_text='How review dates are worked out: Leitner boxes or SM-2.',
     )
 
     def __str__(self):

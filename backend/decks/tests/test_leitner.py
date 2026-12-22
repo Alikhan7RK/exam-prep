@@ -128,7 +128,14 @@ class ReviewApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(
             response.json(),
-            {'card': self.card.pk, 'box': 2, 'next_review': '2026-03-12'},
+            {
+                'card': self.card.pk,
+                'box': 2,
+                'next_review': '2026-03-12',
+                'ease_factor': 2.5,
+                'interval': 1,
+                'repetitions': 1,
+            },
         )
         due = self.client.get(f'/api/decks/{self.deck.pk}/review/').json()
         self.assertEqual([c['id'] for c in due['cards']], [self.other.pk])

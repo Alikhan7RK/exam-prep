@@ -9,6 +9,7 @@ from datetime import timedelta
 from django.db.models import Count, Exists, F, OuterRef, Q
 from django.utils import timezone
 
+from . import sm2
 from .models import Card, CardProgress, DeckStudyDay, StarredCard, StudySession
 
 REVIEW_INTERVAL_DAYS = {1: 1, 2: 2, 3: 4, 4: 7, 5: 14}
@@ -20,9 +21,16 @@ def next_box(box, correct):
     return min(box + 1, CardProgress.MAX_BOX)
 
 
-def record_answer(user, card, correct, today=None):
-    """Update (or start) the user's progress on ``card`` and return it."""
+def record_answer(user, card, correct, today=None, *, grade=None, use_sm2=False):
+    """Update (or start) the user's progress on ``card`` and return it.
+
+    The Leitner box and the SM-2 state both move; ``use_sm2`` picks which one decides the
+    next review. ``grade`` (0–5) is the SM-2 grade; without one a right answer counts as
+    4 and a wrong one as 1.
+    """
     today = today or timezone.localdate()
+    if grade is None:
+        grade = sm2.RIGHT_GRADE if correct else sm2.WRONG_GRADE
     progress, created = CardProgress.objects.get_or_create(
         user=user, card=card, defaults={'next_review': today}
     )
@@ -30,9 +38,21 @@ def record_answer(user, card, correct, today=None):
     progress.last_answered_on = today
     progress.box_before = None if created else progress.box
     progress.next_review_before = None if created else progress.next_review
+    progress.ease_factor_before = progress.ease_factor
+    progress.interval_before = progress.interval
+    progress.repetitions_before = progress.repetitions
     # A brand-new card counts as sitting in box 1 before this first answer.
     progress.box = next_box(progress.box, correct)
-    progress.next_review = today + timedelta(days=REVIEW_INTERVAL_DAYS[progress.box])
+    state = sm2.review(
+        sm2.Sm2State(progress.ease_factor, progress.interval, progress.repetitions), grade
+    )
+    progress.ease_factor, progress.interval, progress.repetitions = (
+        state.ease_factor,
+        state.interval,
+        state.repetitions,
+    )
+    days = state.interval if use_sm2 else REVIEW_INTERVAL_DAYS[progress.box]
+    progress.next_review = today + timedelta(days=days)
     if correct:
         progress.correct_count += 1
     else:
@@ -68,8 +88,13 @@ def undo_answer(user, card):
         progress.wrong_count = max(progress.wrong_count - 1, 0)
     progress.box = progress.box_before
     progress.next_review = progress.next_review_before
+    if progress.ease_factor_before is not None:
+        progress.ease_factor = progress.ease_factor_before
+        progress.interval = progress.interval_before
+        progress.repetitions = progress.repetitions_before
     progress.last_correct = progress.last_answered_on = None
     progress.box_before = progress.next_review_before = None
+    progress.ease_factor_before = progress.interval_before = progress.repetitions_before = None
     progress.save()
     return progress
 

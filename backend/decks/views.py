@@ -312,11 +312,13 @@ class CardViewSet(viewsets.ModelViewSet):
         card = self.get_object()
         serializer = AnswerSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        profile = Profile.for_user(request.user)
         progress = record_answer(
             request.user,
             card,
             serializer.validated_data['correct'],
-            today=Profile.for_user(request.user).today(),
+            today=profile.today(),
+            use_sm2=profile.algorithm == Profile.SM2,
         )
         return Response(CardProgressSerializer(progress).data)
 

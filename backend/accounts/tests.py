@@ -179,7 +179,10 @@ class DailyGoalTests(APITestCase):
     def test_default_goal_is_20(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.json(), {'daily_goal': 20, 'timezone': '', 'language': ''})
+        self.assertEqual(
+            response.json(),
+            {'daily_goal': 20, 'timezone': '', 'language': '', 'algorithm': 'leitner'},
+        )
 
     def test_goal_can_be_changed_and_is_used_in_stats(self):
         response = self.client.patch(self.url, {'daily_goal': 35}, format='json')
@@ -224,7 +227,7 @@ class TimezoneSettingTests(APITestCase):
         self.client.patch(self.url, {'timezone': 'Europe/Berlin'}, format='json')
         self.assertEqual(
             self.client.get(self.url).json(),
-            {'daily_goal': 7, 'timezone': 'Europe/Berlin', 'language': ''},
+            {'daily_goal': 7, 'timezone': 'Europe/Berlin', 'language': '', 'algorithm': 'leitner'},
         )
 
     def test_unknown_timezones_are_rejected(self):
@@ -325,7 +328,7 @@ class LanguageSettingTests(APITestCase):
         self.client.patch(self.url, {'language': 'kk'}, format='json')
         self.assertEqual(
             self.client.get(self.url).json(),
-            {'daily_goal': 9, 'timezone': 'Asia/Almaty', 'language': 'kk'},
+            {'daily_goal': 9, 'timezone': 'Asia/Almaty', 'language': 'kk', 'algorithm': 'leitner'},
         )
 
     def test_languages_are_per_user(self):

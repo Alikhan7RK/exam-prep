@@ -27,6 +27,7 @@ def user_export(user):
             'daily_goal': profile.daily_goal,
             'timezone': profile.timezone,
             'language': profile.language,
+            'algorithm': profile.algorithm,
         },
         'decks': [
             {

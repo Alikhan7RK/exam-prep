@@ -43,7 +43,10 @@ class ExportTests(APITestCase):
         self.assertEqual(body['version'], 1)
         self.assertEqual(body['account']['username'], 'alice')
         self.assertEqual(body['account']['email'], 'a@example.com')
-        self.assertEqual(body['settings'], {'daily_goal': 20, 'timezone': '', 'language': ''})
+        self.assertEqual(
+            body['settings'],
+            {'daily_goal': 20, 'timezone': '', 'language': '', 'algorithm': 'leitner'},
+        )
         [deck] = body['decks']
         self.assertEqual((deck['title'], deck['description'], deck['tags']),
                          ('Biology', 'Cells', ['bio']))

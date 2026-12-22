@@ -192,4 +192,4 @@ class StarSerializer(serializers.Serializer):
 class CardProgressSerializer(serializers.ModelSerializer):
     class Meta:
         model = CardProgress
-        fields = ['card', 'box', 'next_review']
+        fields = ['card', 'box', 'next_review', 'ease_factor', 'interval', 'repetitions']
