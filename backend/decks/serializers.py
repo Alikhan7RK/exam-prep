@@ -77,7 +77,7 @@ class DeckSerializer(serializers.ModelSerializer):
     class Meta:
         model = Deck
         fields = [
-            'id', 'title', 'description', 'tags', 'owner', 'created_at',
+            'id', 'title', 'description', 'tags', 'language', 'owner', 'created_at',
             'card_count', 'due_count', 'is_public', 'show_owner', 'share_slug',
         ]
         read_only_fields = ['created_at', 'share_slug']
@@ -139,7 +139,8 @@ class SharedDeckSerializer(serializers.ModelSerializer):
     class Meta:
         model = Deck
         fields = [
-            'slug', 'title', 'description', 'tags', 'owner', 'created_at', 'card_count', 'cards',
+            'slug', 'title', 'description', 'tags', 'language', 'owner', 'created_at',
+            'card_count', 'cards',
         ]
         read_only_fields = fields
 

@@ -198,7 +198,10 @@ class DeckViewSet(viewsets.ModelViewSet):
         title = original.title[: MAX_TITLE_LENGTH - len(suffix)] + suffix
         with transaction.atomic():
             copy = Deck.objects.create(
-                owner=request.user, title=title, description=original.description
+                owner=request.user,
+                title=title,
+                description=original.description,
+                language=original.language,
             )
             copy.tags.set(original.tags.all())
             Card.objects.bulk_create(card.copy_to(copy) for card in original.cards.all())
@@ -386,7 +389,10 @@ class SharedDeckCopyView(APIView):
         original = shared_deck(slug)
         with transaction.atomic():
             copy = Deck.objects.create(
-                owner=request.user, title=original.title, description=original.description
+                owner=request.user,
+                title=original.title,
+                description=original.description,
+                language=original.language,
             )
             # Tags belong to a user, so the copy gets the same names as the copier's own tags.
             set_deck_tags(copy, [tag.name for tag in original.tags.all()])

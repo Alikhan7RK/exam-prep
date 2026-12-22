@@ -37,6 +37,7 @@ def new_share_slug():
 
 class Deck(models.Model):
     MAX_DESCRIPTION_LENGTH = 1000
+    LANGUAGES = [('en', 'English'), ('ru', 'Russian'), ('kk', 'Kazakh'), ('other', 'Other')]
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='decks'
@@ -44,6 +45,12 @@ class Deck(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name='decks')
+    language = models.CharField(
+        max_length=5,
+        blank=True,
+        choices=LANGUAGES,
+        help_text="The language of the deck's cards (for reading them aloud); blank if not set.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     is_public = models.BooleanField(
         default=False, help_text='Anyone with the share link can view and copy the deck.'

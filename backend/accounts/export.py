@@ -33,6 +33,7 @@ def user_export(user):
             {
                 'title': deck.title,
                 'description': deck.description,
+                'language': deck.language,
                 'tags': sorted(tag.name for tag in deck.tags.all()),
                 'created_at': deck.created_at.isoformat(),
                 'is_public': deck.is_public,
