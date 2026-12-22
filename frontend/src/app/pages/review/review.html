@@ -61,6 +61,7 @@
             ><app-icon name="sparkle" [size]="14" /><ng-container i18n>New card</ng-container></span
           >
         }
+        <app-speak-button [text]="spokenSide(card, revealed())" [language]="language()" />
         <app-star-button
           [cardId]="card.id"
           [starred]="!!card.starred"

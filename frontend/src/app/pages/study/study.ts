@@ -2,7 +2,8 @@ import { Component, OnInit, computed, inject, input, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
-import { Card } from '../../core/models';
+import { Card, DeckLanguage } from '../../core/models';
+import { SpeakButton, spokenSide } from '../../shared/speak-button';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
@@ -22,6 +23,7 @@ const REVERSE_KEY = 'exam-prep.study-reverse';
   selector: 'app-study',
   imports: [
     ClozeText,
+    SpeakButton,
     RouterLink,
     Loading,
     ErrorMessage,
@@ -61,10 +63,18 @@ export class Study implements OnInit {
     { keys: ['R'], label: $localize`reverse on/off` },
     { keys: ['?'], label: $localize`all shortcuts` },
   ];
+  /** The deck's language, for reading cards aloud. */
+  protected readonly language = signal<DeckLanguage>('');
+  protected readonly spokenSide = spokenSide;
   protected readonly current = computed(() => this.cards()[this.index()]);
 
   ngOnInit(): void {
     this.load();
+    // Best effort: without it cards are read in the browser's default voice.
+    this.api.getDeck(Number(this.id())).subscribe({
+      next: (deck) => this.language.set(deck.language ?? ''),
+      error: () => undefined,
+    });
   }
 
   protected load(): void {

@@ -13,7 +13,11 @@ const cards: Card[] = [
 
 describe('Study', () => {
   let fixture: ComponentFixture<Study>;
-  const api = { getDeckCards: vi.fn(() => of(cards)), starCard: vi.fn() };
+  const api = {
+    getDeckCards: vi.fn(() => of(cards)),
+    starCard: vi.fn(),
+    getDeck: vi.fn(() => of({ id: 1, language: 'ru' })),
+  };
   const el = () => fixture.nativeElement as HTMLElement;
   const front = () => el().querySelector('[front].card-question')?.textContent?.trim();
   const backMain = () => el().querySelector('.card-answer')?.textContent?.trim();

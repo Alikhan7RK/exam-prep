@@ -29,6 +29,7 @@ describe('Review', () => {
     getStats: ReturnType<typeof vi.fn<() => Observable<Stats>>>;
     undoAnswer: ReturnType<typeof vi.fn>;
     getSettings: ReturnType<typeof vi.fn>;
+    getDeck: ReturnType<typeof vi.fn>;
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -61,6 +62,7 @@ describe('Review', () => {
       getStats: vi.fn(() => of({ current_streak: 4 } as Stats)),
       undoAnswer: vi.fn((id: number) => of({ card: id, box: null, next_review: null })),
       getSettings: vi.fn(() => of({ algorithm: 'leitner' })),
+      getDeck: vi.fn(() => of({ id: 1, language: 'kk' })),
     };
     TestBed.configureTestingModule({
       imports: [Review],

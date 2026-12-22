@@ -11,7 +11,8 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
-import { CardProgress, ReviewAlgorithm, ReviewCard } from '../../core/models';
+import { CardProgress, DeckLanguage, ReviewAlgorithm, ReviewCard } from '../../core/models';
+import { SpeakButton, spokenSide } from '../../shared/speak-button';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
@@ -38,6 +39,7 @@ export const SM2_GRADES = [
   selector: 'app-review',
   imports: [
     ClozeText,
+    SpeakButton,
     RouterLink,
     DatePipe,
     Loading,
@@ -86,6 +88,9 @@ export class Review implements OnInit {
   /** The last answer given in this session, which can be undone. */
   protected readonly lastAnswer = signal<{ card: ReviewCard; correct: boolean } | null>(null);
 
+  /** The deck's language, for reading cards aloud. */
+  protected readonly language = signal<DeckLanguage>('');
+  protected readonly spokenSide = spokenSide;
   /** The user's review method; SM-2 asks for a grade instead of right/wrong. */
   protected readonly algorithm = signal<ReviewAlgorithm>('leitner');
   protected readonly grades = SM2_GRADES;
@@ -107,9 +112,18 @@ export class Review implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.loadLanguage();
     // Leitner (right/wrong) until the settings say otherwise, also if they fail to load.
     this.api.getSettings().subscribe({
       next: (settings) => this.algorithm.set(settings.algorithm ?? 'leitner'),
+      error: () => undefined,
+    });
+  }
+
+  /** Best effort: without it cards are read in the browser's default voice. */
+  private loadLanguage(): void {
+    this.api.getDeck(Number(this.id())).subscribe({
+      next: (deck) => this.language.set(deck.language ?? ''),
       error: () => undefined,
     });
   }
