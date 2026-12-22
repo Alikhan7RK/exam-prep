@@ -178,7 +178,10 @@ class StarredCard(models.Model):
 
 
 class StudySession(models.Model):
-    """How many review answers a user gave on one day, and how many were right."""
+    """How many review answers a user gave on one day, how many were right, and how long
+    they spent reviewing."""
+
+    MAX_SECONDS_PER_REPORT = 4 * 60 * 60
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='study_sessions'
@@ -186,6 +189,7 @@ class StudySession(models.Model):
     date = models.DateField(default=timezone.localdate)
     cards_reviewed = models.PositiveIntegerField(default=0)
     correct = models.PositiveIntegerField(default=0)
+    seconds = models.PositiveIntegerField(default=0, help_text='Time spent reviewing.')
 
     class Meta:
         ordering = ['-date']

@@ -63,7 +63,8 @@ class ExportTests(APITestCase):
         )
         self.assertEqual((dna['starred'], dna['progress']), (True, None))
         self.assertEqual(
-            body['study_sessions'], [{'date': '2026-12-20', 'cards_reviewed': 5, 'correct': 4}]
+            body['study_sessions'],
+            [{'date': '2026-12-20', 'cards_reviewed': 5, 'correct': 4, 'seconds': 0}],
         )
 
     def test_has_no_password_or_other_users_data(self):

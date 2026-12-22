@@ -45,7 +45,12 @@ def user_export(user):
             for deck in decks
         ],
         'study_sessions': [
-            {'date': s.date.isoformat(), 'cards_reviewed': s.cards_reviewed, 'correct': s.correct}
+            {
+                'date': s.date.isoformat(),
+                'cards_reviewed': s.cards_reviewed,
+                'correct': s.correct,
+                'seconds': s.seconds,
+            }
             for s in StudySession.objects.filter(user=user).order_by('date')
         ],
     }

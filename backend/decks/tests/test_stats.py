@@ -54,6 +54,7 @@ class StatsApiTests(APITestCase):
                 'current_streak': 0,
                 'longest_streak': 0,
                 'reviewed_today': 0,
+                'minutes_today': 0,
                 'daily_goal': 20,
                 'activity': [
                     {'date': (TODAY - timedelta(days=n)).isoformat(), 'reviewed': 0, 'correct': 0}

@@ -118,6 +118,7 @@ class StatsResponseSerializer(serializers.Serializer):
     )
     longest_streak = serializers.IntegerField(help_text='Longest run of study days ever.')
     reviewed_today = serializers.IntegerField(help_text='Review answers given today.')
+    minutes_today = serializers.IntegerField(help_text='Whole minutes spent reviewing today.')
     daily_goal = serializers.IntegerField(help_text='Cards the user wants to review per day.')
     activity = ActivityDaySerializer(
         many=True, help_text='Review answers per day for the last 30 days, oldest first.'
@@ -126,6 +127,14 @@ class StatsResponseSerializer(serializers.Serializer):
         many=True, help_text='Review answers per deck, newest deck first.'
     )
     week = WeekSummarySerializer(help_text='This week (the last 7 days) against the week before.')
+
+
+class StudyTimeRequestSerializer(serializers.Serializer):
+    seconds = serializers.IntegerField(
+        min_value=1,
+        max_value=4 * 60 * 60,
+        help_text='Seconds spent reviewing since the last report.',
+    )
 
 
 class AnswerRequestSerializer(serializers.Serializer):
@@ -250,6 +259,21 @@ star_schema = extend_schema(
 )
 
 stats_schema = extend_schema(summary='Study statistics', responses=StatsResponseSerializer)
+
+
+class StudyTimeResponseSerializer(serializers.Serializer):
+    date = serializers.DateField(help_text="Today, in the user's time zone.")
+    seconds = serializers.IntegerField(help_text='Seconds spent reviewing today, in all.')
+    minutes = serializers.IntegerField(help_text='The same, in whole minutes.')
+
+
+study_time_schema = extend_schema(
+    summary="Add time spent reviewing to today's total",
+    description='The review page reports the time since its last report when a session '
+    'ends or is left. At most 4 hours per report.',
+    request=StudyTimeRequestSerializer,
+    responses={200: StudyTimeResponseSerializer, 400: BAD_REQUEST},
+)
 
 NOT_SHARED = OpenApiResponse(description='No deck is shared under this link (or it is private).')
 

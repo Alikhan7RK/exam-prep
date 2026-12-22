@@ -4,7 +4,7 @@ from rest_framework import serializers
 from accounts.models import Profile
 
 from .leitner import due_cards
-from .models import Card, CardProgress, Deck, Tag
+from .models import Card, CardProgress, Deck, StudySession, Tag
 
 MAX_TAGS_PER_DECK = 10
 
@@ -192,6 +192,14 @@ class AnswerSerializer(serializers.Serializer):
         if 'grade' in attrs:
             attrs['correct'] = attrs['grade'] >= 3
         return attrs
+
+
+class StudyTimeSerializer(serializers.Serializer):
+    seconds = serializers.IntegerField(
+        min_value=1,
+        max_value=StudySession.MAX_SECONDS_PER_REPORT,
+        help_text='Seconds spent reviewing since the last report (at most 4 hours).',
+    )
 
 
 class StarSerializer(serializers.Serializer):

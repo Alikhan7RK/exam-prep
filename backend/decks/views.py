@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
@@ -25,7 +25,7 @@ from .leitner import (
     with_card_counts,
     with_starred,
 )
-from .models import Card, CardProgress, Deck, StarredCard, new_share_slug
+from .models import Card, CardProgress, Deck, StarredCard, StudySession, new_share_slug
 from .pagination import DeckPagination
 from .parser import parse_notes, read_notes_file
 from .quiz import build_quiz
@@ -44,6 +44,7 @@ from .schema import (
     shared_deck_schema,
     star_schema,
     stats_schema,
+    study_time_schema,
     undo_schema,
 )
 from .serializers import (
@@ -55,6 +56,7 @@ from .serializers import (
     ReviewCardSerializer,
     SharedDeckSerializer,
     StarSerializer,
+    StudyTimeSerializer,
     set_deck_tags,
 )
 from .streaks import recent_activity, reviewed_on, study_streaks, weekly_summary
@@ -414,6 +416,33 @@ def search_decks(decks, query):
     return decks
 
 
+def minutes_on(user, day):
+    """Whole minutes the user spent reviewing on ``day``."""
+    session = StudySession.objects.filter(user=user, date=day).first()
+    return session.seconds // 60 if session else 0
+
+
+class StudyTimeView(APIView):
+    """Add time spent reviewing to today's study session: {"seconds": n}."""
+
+    @study_time_schema
+    def post(self, request):
+        serializer = StudyTimeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        today = Profile.for_user(request.user).today()
+        session, _ = StudySession.objects.get_or_create(user=request.user, date=today)
+        # F() keeps the total right when two tabs report at the same time.
+        StudySession.objects.filter(pk=session.pk).update(
+            seconds=F('seconds') + serializer.validated_data['seconds']
+        )
+        session.refresh_from_db(fields=['seconds'])
+        return Response({
+            'date': today.isoformat(),
+            'seconds': session.seconds,
+            'minutes': session.seconds // 60,
+        })
+
+
 class StatsView(APIView):
     """Totals for the current user's dashboard."""
 
@@ -448,6 +477,7 @@ class StatsView(APIView):
             'current_streak': current_streak,
             'longest_streak': longest_streak,
             'reviewed_today': reviewed_on(user, today),
+            'minutes_today': minutes_on(user, today),
             'daily_goal': profile.daily_goal,
             'activity': recent_activity(user, today=today),
             'week': weekly_summary(user, today=today),
