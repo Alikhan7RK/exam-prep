@@ -5,15 +5,17 @@ This guide puts exam-prep online for free:
 | Part     | Where      | How                                                            |
 | -------- | ---------- | -------------------------------------------------------------- |
 | API      | Render     | `render.yaml` Blueprint builds `backend/Dockerfile` (gunicorn) |
-| Database | Render     | Free PostgreSQL, created by the same Blueprint                 |
+| Database | Neon       | Free PostgreSQL; its URL goes into `DATABASE_URL` on Render    |
 | Frontend | Vercel     | `frontend/vercel.json`, the API URL set at build time          |
 
 It takes about 15 minutes. You need a GitHub account with this repository, a
-[Render](https://render.com) account and a [Vercel](https://vercel.com) account.
-Both can be created with "Sign up with GitHub".
+[Neon](https://neon.tech), a [Render](https://render.com) and a
+[Vercel](https://vercel.com) account. All three can be created with "Sign up with
+GitHub". Create the Neon database first, as in [Move to Neon](#move-to-neon), step 1,
+and keep its connection string at hand.
 
-The names below are the ones in `render.yaml`: the API is `exam-prep-api` and
-the database `exam-prep-db`. The Vercel project is called `exam-prep`. If a name
+The names below are the ones in `render.yaml`: the API is `exam-prep-api`. (Earlier
+versions also created a Render database, `exam-prep-db`.) The Vercel project is called `exam-prep`. If a name
 is taken, the provider adds a suffix to the URL, so always copy URLs from the
 dashboards rather than typing them.
 
@@ -21,8 +23,9 @@ Dashboards change their wording from time to time. If a button is named slightly
 differently from what is written here, look for the closest match.
 
 > **Free tier limits:**
-> - **Render free database:** it expires 30 days after it is created, with 14
->   more days to upgrade before it is deleted with its data. It has no backups.
+> - **Neon free plan:** 0.5 GB of storage; the database sleeps after 5 minutes without
+>   queries and wakes up on the next one. (A Render free database would expire after
+>   30 days, which is why the app moved to Neon.)
 > - **Render free web service:** it sleeps after 15 minutes without traffic, and
 >   the first request after that takes about a minute.
 > - **Vercel's Hobby plan:** for personal, non-commercial projects.
@@ -39,12 +42,12 @@ differently from what is written here, look for the closest match.
    - **Blueprint Name**: `exam-prep`
    - **Branch**: `main`
    - **Blueprint Path**: leave the default, `render.yaml`
-6. Render lists what it will create: the database **exam-prep-db** (free) and the
-   web service **exam-prep-api** (free). It asks for the three values the
-   Blueprint leaves to you. Paste these:
+6. Render lists what it will create: the web service **exam-prep-api** (free). It
+   asks for the four values the Blueprint leaves to you. Paste these:
 
    | Variable | What to paste |
    | -------- | ------------- |
+   | `DATABASE_URL` | The Neon connection string (direct, not pooled). |
    | `DJANGO_ALLOWED_HOSTS` | Leave it **empty**. The API's `*.onrender.com` host is allowed automatically. Only add a custom domain here, such as `api.example.com`. |
    | `CORS_ALLOWED_ORIGINS` | `https://exam-prep.vercel.app` |
    | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://exam-prep.vercel.app` |
@@ -54,7 +57,6 @@ differently from what is written here, look for the closest match.
 
    You don't paste anything else. The Blueprint does the rest:
    - It generates `DJANGO_SECRET_KEY`.
-   - It fills in `DATABASE_URL` from the new database.
    - It sets `DJANGO_DEBUG=0`.
    - It sets the health check to `/api/health/`.
 7. Click **Deploy Blueprint** (on some accounts the button says **Apply**).
@@ -132,12 +134,11 @@ sample decks, card progress and a study streak. Running it again resets that
 account. Other users are never touched.
 
 Free Render services have no shell. Instead, run the command on your own computer
-against the database's external address:
+against the database:
 
-1. In Render, open **exam-prep-db**. Click **Connect** (top right), choose the
-   **External** tab, and copy the **External Database URL**. It starts with
-   `postgresql://` and ends with `.render.com/examprep`. It contains the database
-   password, so don't paste it anywhere public.
+1. Copy the Neon connection string (Neon → your project → **Connect**, pooling off,
+   **Show password**). It contains the database password, so don't paste it anywhere
+   public.
 2. In a terminal, from the repository, with the backend's virtualenv set up (see
    the README):
 
@@ -145,7 +146,7 @@ against the database's external address:
 
    ```powershell
    cd backend
-   $env:DATABASE_URL = "<External Database URL>"
+   $env:DATABASE_URL = "<Neon connection string>"
    $env:DATABASE_SSL_REQUIRE = "1"
    .venv\Scripts\python manage.py seed_demo
    Remove-Item Env:DATABASE_URL, Env:DATABASE_SSL_REQUIRE
@@ -155,7 +156,7 @@ against the database's external address:
 
    ```bash
    cd backend
-   DATABASE_URL="<External Database URL>" DATABASE_SSL_REQUIRE=1 \
+   DATABASE_URL="<Neon connection string>" DATABASE_SSL_REQUIRE=1 \
      .venv/bin/python manage.py seed_demo
    ```
 
@@ -181,6 +182,116 @@ in at `https://exam-prep-api.onrender.com/admin/`.
    - The first request may take up to a minute while the free API wakes up.
 3. Log out and log in as `demo` to see the sample decks and the dashboard.
 
+## Move to Neon
+
+Render's free database expires 30 days after it is created. Neon's free plan doesn't
+expire (0.5 GB of storage; the database sleeps after 5 minutes without queries and wakes
+up in well under a second). This section moves the data from **exam-prep-db** on Render
+to Neon, keeping every user, password, deck, card, progress and study history, then
+points the API at Neon. It takes about 15 minutes, and the app is down for a couple of
+them while the data is copied.
+
+### 1. Create the Neon database
+
+1. Go to <https://neon.tech> and click **Sign up** (top right). **Continue with GitHub**
+   is the quickest.
+2. Neon asks you to create a project (or click **New project** on the projects page):
+   - **Project name**: `exam-prep`
+   - **Postgres version**: `17` (the same as Render's)
+   - **Cloud service provider**: **AWS**
+   - **Region**: **AWS Europe Central 1 (Frankfurt)**. Render runs the API in Frankfurt,
+     so the database is a few milliseconds away instead of a continent.
+   - Click **Create project**.
+3. On the project's dashboard, click **Connect** (top right). The **Connect to your
+   database** dialog opens with **Branch** `production` (or `main`), **Database**
+   `neondb` and **Role** `neondb_owner`. Leave those.
+4. Turn **Connection pooling** **off**, click **Show password**, and copy the connection
+   string. It looks like
+
+   ```
+   postgresql://neondb_owner:<password>@ep-calm-sky-a1b2c3d4.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+   ```
+
+   The host has no `-pooler` in it. Keep the string somewhere private: it contains the
+   password.
+
+**Pooled or direct?** With pooling on, the host is `ep-...-pooler...` and connections go
+through PgBouncer, which lets thousands of short-lived connections (serverless
+functions) share a few database connections. exam-prep doesn't need that: it runs two
+gunicorn workers that keep their connections open for 10 minutes. And PgBouncer's
+transaction mode gets in the way of what this move does: Django's migrations (they run
+on every deploy) and `copy_database`, which reads big tables with server-side cursors.
+So use the **direct** string, both for the copy and on Render. If you ever use the pooled
+one, the app notices the `-pooler` host and turns server-side cursors off by itself.
+
+### 2. Get the old database's address
+
+In Render, open **exam-prep-db**, click **Connect** (top right), choose **External** and
+copy the **External Database URL** (it ends in `.render.com/examprep`). Add
+`?sslmode=require` to the end: Render only accepts encrypted connections from outside.
+
+### 3. Stop the API while copying
+
+So that nobody writes to the old database during the copy: open **exam-prep-api** in
+Render, go to **Settings**, scroll to the bottom and click **Suspend Web Service**
+(confirm). The site shows errors until you resume it in step 5.
+
+### 4. Copy the data (Windows PowerShell)
+
+From the repository, with the backend's virtualenv set up as for local development
+(see the README):
+
+```powershell
+cd backend
+$old = "postgresql://examprep:<password>@<host>.frankfurt-postgres.render.com/examprep?sslmode=require"
+$new = "postgresql://neondb_owner:<password>@ep-<name>.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+
+# What would be copied, without writing anything:
+.venv\Scripts\python manage.py copy_database --from $old --to $new --dry-run
+
+# Migrate Neon and copy everything (ids and password hashes stay the same):
+.venv\Scripts\python manage.py copy_database --from $old --to $new
+
+# Compare both sides: the row counts must match, and migrations must be applied.
+.venv\Scripts\python manage.py check_database --url $old
+.venv\Scripts\python manage.py check_database --url $new
+
+Remove-Variable old, new
+```
+
+Keep the double quotes around the URLs: the `&` in Neon's string means something else
+to PowerShell without them. `copy_database` refuses to write into a database that already
+has data; if a first attempt stopped halfway, run it again with `--force`, which
+replaces what is in Neon (never what is in Render).
+
+### 5. Point the API at Neon
+
+1. In Render, open **exam-prep-api** → **Environment**.
+2. Next to `DATABASE_URL`, click **Edit** (the pencil), paste the **Neon** string from
+   step 1 and click **Save, rebuild, and deploy** (on some accounts **Save changes**,
+   then **Manual Deploy → Deploy latest commit**).
+3. Go to **Settings** and click **Resume Web Service**.
+4. When the service shows **Live**, open `https://<your-api>.onrender.com/api/health/`.
+   It should say `{"status": "ok", "database": "ok"}`. Log in on the site and check that
+   your decks are there.
+
+`render.yaml` leaves `DATABASE_URL` to you (`sync: false`), so Blueprint syncs don't
+overwrite it. Removing the database from `render.yaml` doesn't delete **exam-prep-db**;
+it stays until it expires or you delete it. If a Blueprint sync ever leaves `DATABASE_URL`
+empty or still pointing at the old database, `/api/health/` shows it; set it again as in
+this step.
+
+### Rolling back
+
+Until you delete **exam-prep-db**, going back is one setting: in **exam-prep-api** →
+**Environment**, set `DATABASE_URL` back to the old database's **Internal Database URL**
+(**exam-prep-db** → **Connect** → **Internal**) and save. Anything written while the app
+used Neon stays only in Neon; to keep it, copy it back the other way with `--force`
+before switching (`--from $new --to $old --force`, with the API suspended).
+
+Once everything has worked on Neon for a few days, delete **exam-prep-db** in Render
+(**Settings → Delete Database**), or let it expire.
+
 ## Environment variables
 
 `backend/.env.example` describes every backend variable. These are the ones that
@@ -189,7 +300,7 @@ matter for this deployment:
 | Variable | Where | Set by | Notes |
 | -------- | ----- | ------ | ----- |
 | `DJANGO_SECRET_KEY` | Render | Blueprint (generated) | The app refuses to start without it when `DJANGO_DEBUG=0`. |
-| `DATABASE_URL` | Render | Blueprint (from `exam-prep-db`) | The internal address; no SSL needed. |
+| `DATABASE_URL` | Render | you | The Neon connection string (direct, not pooled), see [Move to Neon](#move-to-neon). |
 | `DJANGO_DEBUG` | Render | Blueprint (`0`) | Never `1` in production. |
 | `DJANGO_MIGRATE_ON_START` | Render | Blueprint (`1`) | Migrations run when the container starts. |
 | `WEB_CONCURRENCY` | Render | Blueprint (`2`) | gunicorn workers. |
@@ -210,8 +321,8 @@ matter for this deployment:
 | The frontend calls `http://localhost:8000/api` | `API_URL` wasn't set on Vercel when it built. Add it, then **Deployments → ⋯ → Redeploy**. |
 | Login takes a long time and then works | The free API was asleep. This is normal on the free plan. |
 | Reloading `/decks/3` gives Vercel's 404 page | The Root Directory isn't `frontend`, so `vercel.json` wasn't used. Fix it under **Settings → Build and Deployment**, then redeploy. |
-| `/api/health/` returns 503 | The database can't be reached. It may have expired (free plan, 30 days); check **exam-prep-db** in Render. |
-| `seed_demo` can't connect from your computer | Use the **External** URL with `DATABASE_SSL_REQUIRE=1`, not the internal one. |
+| `/api/health/` returns 503 | The database can't be reached. Check `DATABASE_URL` on Render and that the Neon project exists. A Render database may have expired (free plan, 30 days). |
+| `seed_demo` or `copy_database` can't connect from your computer | Use Neon's string with its `?sslmode=require` (for a Render database, the **External** URL plus `?sslmode=require`). Run `manage.py check_database --url "<url>"` to see what is wrong. |
 
 ## Other ways to deploy
 
@@ -242,7 +353,8 @@ Add `API_URL` under **Site configuration → Environment variables**.
 
 ### Neon or Supabase for the database
 
-Copy their connection string into `DATABASE_URL` and set `DATABASE_SSL_REQUIRE=1`.
+Copy their connection string into `DATABASE_URL` (see [Move to Neon](#move-to-neon)).
+If the string has no `sslmode` in it, also set `DATABASE_SSL_REQUIRE=1`.
 
 ### Your own server
 
