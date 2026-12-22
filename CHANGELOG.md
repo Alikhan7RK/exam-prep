@@ -2,6 +2,47 @@
 
 All notable changes to exam-prep, grouped by date. Entries are summarized from the git history.
 
+## 2026-12-22
+
+### Added
+- `manage.py copy_database --from <url> --to <url>`: copies all app data (users with
+  their password hashes, settings, decks, tags, cards, progress, stars, study history)
+  between two databases, keeping ids, in one transaction. It migrates the target first,
+  moves PostgreSQL's id sequences past the copied rows, and refuses a target that already
+  has data unless `--force` (which replaces it). `--dry-run` prints the rows per table
+  and writes nothing.
+- `manage.py check_database [--url <url>]`: the database host (never the password),
+  server version, migration status and rows per app table.
+- "Move to Neon" in DEPLOYMENT.md: creating the Neon project in Frankfurt, which
+  connection string to use (direct, not pooled) and why, the copy from PowerShell,
+  switching `DATABASE_URL` on Render, and rolling back.
+- SM-2 spaced repetition as an alternative to Leitner boxes, chosen per user
+  (`algorithm` in `/api/auth/settings/`, Leitner by default). Cards keep an ease
+  factor, interval and repetitions next to their box; undo restores them.
+- `/api/cards/<id>/answer/` accepts `{"grade": 0-5}` instead of `correct`.
+- Review method choice on the settings page, with a short explanation of both, and
+  **Again / Hard / Good / Easy** buttons (keys 1–4) on the review page in SM-2 mode.
+- Optional `language` on decks (`en`, `ru`, `kk`, `other`), kept by copies and the data
+  export, with a picker on the new-deck form and the deck page.
+- **Read aloud** on cards in review and study (browser speech synthesis, in the deck's
+  language).
+- Time spent reviewing: `POST /api/stats/time/` adds to today's study session (stored as
+  `seconds`), `/api/stats/` has `minutes_today`, the review page shows a session timer
+  and the dashboard the minutes studied today.
+- Lighthouse CI (`.github/workflows/lighthouse.yml`, `frontend/lighthouserc.cjs`):
+  performance ≥ 0.90 and accessibility ≥ 0.95 on the landing and decks pages of the
+  production build, median of 3 runs, with the reports kept as an artifact.
+
+### Changed
+- `render.yaml` no longer creates a Render database: `DATABASE_URL` is set by hand
+  (`sync: false`) to the Neon connection string. The old option is kept as a comment.
+- `DATABASE_SSL_REQUIRE=1` keeps a stricter `sslmode` from the URL (`verify-ca`,
+  `verify-full`), and Neon's pooled host (`-pooler`) turns off server-side cursors,
+  which PgBouncer's transaction mode can't keep (`DATABASE_DISABLE_SERVER_SIDE_CURSORS`
+  overrides it).
+- Each page is loaded lazily, in its own chunk: Lighthouse performance on `/decks`
+  went from 0.87 to 0.91.
+
 ## 2026-12-21
 
 ### Added

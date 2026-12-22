@@ -52,8 +52,8 @@ shots, to `docs/screenshots/`.
   show a 404 page.
 - **Accounts**: register and log in with JWT. Each user only sees their own decks.
   Login, register, token refresh and password changes are rate-limited per IP.
-- **Settings page**: change your daily review goal, review session size, time zone and
-  password, or delete your account (it asks for your password and a confirmation tick;
+- **Settings page**: change your daily review goal, review session size, review method
+  (Leitner boxes or SM-2), time zone and password, or delete your account (it asks for your password and a confirmation tick;
   everything is deleted). `GET /api/auth/export/` downloads all your data as JSON first
 - **Decks**: create, list, search, sort, duplicate and delete decks of flashcards.
   The list loads 20 decks at a time with a "Load more" button. Search runs on the
@@ -113,11 +113,17 @@ shots, to `docs/screenshots/`.
 - **Export and import**: download a deck as JSON or CSV, and import such a file as
   a new deck. CSV cells that start with `=`, `+`, `-` or `@` get a `'` prefix so
   spreadsheets don't run them as formulas. Import removes the prefix again.
-- **Review mode (Leitner boxes)**: see the cards due today, reveal the answer and press
-  "I knew it" or "I didn't". **Undo last answer** takes the last answer back (the
-  card returns to the box and date it had). A session takes 10, 20 or all due cards,
-  as chosen in settings (all by default; saved on the device). See
-  [Leitner review](#leitner-review) below.
+- **Review mode**: see the cards due today, reveal the answer and press "I knew it" or
+  "I didn't" (Leitner boxes), or rate it **Again / Hard / Good / Easy** (SM-2, chosen
+  in settings). **Undo last answer** takes the last answer back (the card returns to
+  the box, date and SM-2 state it had). A session takes 10, 20 or all due cards, as
+  chosen in settings (all by default; saved on the device). A timer shows the time
+  spent in the session, which is added to today's total when the session ends or you
+  leave. See [Leitner vs SM-2](#leitner-vs-sm-2) below.
+- **Read aloud**: a speaker button on the card in review and study reads the side on
+  screen with the browser's speech synthesis. The voice follows the deck's language
+  (English, Russian, Kazakh or other), set on the new-deck form or the deck page; a
+  browser without a voice for that language uses its default one.
 - **Study mode**: flip cards and move between them, with shuffle and **Reverse**
   (show the answer first and guess the question) options that are remembered
   between visits
@@ -125,7 +131,7 @@ shots, to `docs/screenshots/`.
 
   | Mode     | Keys                                                                          |
   | -------- | ----------------------------------------------------------------------------- |
-  | Review   | `Space` show answer · `1` I didn't · `2` I knew it · `U` undo                 |
+  | Review   | `Space` show answer · `1` I didn't · `2` I knew it · `U` undo (SM-2: `1`–`4` Again / Hard / Good / Easy) |
   | Study    | `Space` flip · `←` / `→` previous / next · `S` shuffle on/off · `R` reverse on/off |
   | Anywhere | `?` keyboard shortcuts · `Esc` close the dialog                               |
 
@@ -136,8 +142,8 @@ shots, to `docs/screenshots/`.
   - **Daily goal**: a progress bar towards your goal (20 cards a day by default,
     1–500, changed on the settings page)
   - **Study streak**: days in a row with at least one review (it stays alive until
-    the end of a day you haven't studied yet), your longest streak and cards
-    reviewed today
+    the end of a day you haven't studied yet), your longest streak, cards
+    reviewed today and minutes studied today
   - **Local study days**: a day starts at midnight in your own time zone (saved
     from the browser when you register, changeable in settings), so a review
     at 00:30 counts for the new day. Without a time zone the server uses UTC.
@@ -170,28 +176,37 @@ shots, to `docs/screenshots/`.
 - **Django admin** for editing decks, cards and review progress
 - **Tests and CI**: backend unit tests (on SQLite and PostgreSQL) with a coverage
   report, frontend unit tests (Vitest), Playwright end-to-end tests, the Angular
-  build, linting (ruff, ESLint, Prettier), `check --deploy` and the production
-  Docker images, all run by GitHub Actions
+  build, linting (ruff, ESLint, Prettier), `check --deploy`, the production
+  Docker images and Lighthouse CI (performance ≥ 90 and accessibility ≥ 95 on the
+  landing and decks pages, median of 3 runs), all run by GitHub Actions
 - **Production ready**: settings from environment variables, PostgreSQL via
   `DATABASE_URL`, gunicorn + WhiteNoise, HTTPS-only cookies and HSTS, JSON logs,
   a `/api/health/` endpoint, non-root Docker images and a
   [deployment guide](DEPLOYMENT.md)
-- **One-click hosting**: a Render Blueprint (`render.yaml`) for the API and a free
+- **One-click hosting**: a Render Blueprint (`render.yaml`) for the API, a free Neon
   PostgreSQL database, and `frontend/vercel.json` for the frontend. Favicon, a page
   title per route and Open Graph tags for link previews.
 - **Demo data**: `python manage.py seed_demo` creates the user `demo` (password
   `exam-prep-demo`) with three sample decks, card progress and a study streak
+- **Database tools**: `manage.py copy_database --from <url> --to <url>` copies all app
+  data (users with their password hashes, settings, decks, cards, progress, stars and
+  study history) to another database, keeping ids; it migrates the target first,
+  refuses a target that has data unless `--force`, and `--dry-run` only prints the row
+  counts. `manage.py check_database [--url <url>]` shows the host (never the
+  password), server version, migration status and rows per table. See
+  [Move to Neon](DEPLOYMENT.md#move-to-neon).
 
 ## Deploy
 
-**API and database on Render, frontend on Vercel.** [DEPLOYMENT.md](DEPLOYMENT.md)
+**API on Render, database on Neon, frontend on Vercel.** [DEPLOYMENT.md](DEPLOYMENT.md)
 walks through it click by click.
 
-1. Render: **New → Blueprint**, pick this repository, and paste the Vercel URL into
-   `CORS_ALLOWED_ORIGINS` and `DJANGO_CSRF_TRUSTED_ORIGINS`.
+1. Render: **New → Blueprint**, pick this repository, paste the Neon connection string
+   into `DATABASE_URL` and the Vercel URL into `CORS_ALLOWED_ORIGINS` and
+   `DJANGO_CSRF_TRUSTED_ORIGINS`.
 2. Vercel: import the repository with **Root Directory** `frontend`, and set
    `API_URL` to `https://<your-api>.onrender.com/api`.
-3. Run `seed_demo` once against the database's external URL for a demo account.
+3. Run `seed_demo` once against the Neon database for a demo account.
 
 ## Stack
 
@@ -374,10 +389,27 @@ curl -X POST localhost:8000/api/auth/login/ -H "Content-Type: application/json" 
 # {"refresh": "...", "access": "..."}
 ```
 
-## Leitner review
+## Leitner vs SM-2
 
-Each user has their own progress on each card (`CardProgress`: box 1–5 and a
-`next_review` date).
+Each user picks how review dates are worked out on the settings page. Both methods are
+spaced repetition: a card you know comes back after longer and longer breaks, a card
+you miss comes back soon. They differ in how much they adapt to each card.
+
+|                        | Leitner boxes (default)                          | SM-2                                                    |
+| ---------------------- | ------------------------------------------------ | ------------------------------------------------------- |
+| You answer             | I knew it / I didn't                             | Again / Hard / Good / Easy (grades 1, 3, 4, 5 of 0–5)   |
+| What a card remembers  | Its box, 1–5                                     | Its ease factor, interval and correct answers in a row  |
+| Breaks between reviews | Fixed per box: 1, 2, 4, 7, 14 days               | 1 day, 6 days, then the last interval × the ease factor  |
+| Good for               | Simple, predictable; a few weeks before an exam  | Long-term learning; easy cards drift months apart       |
+
+Each user has their own progress on each card (`CardProgress`). Both states are kept up
+to date on every answer, so switching methods never loses anything; the chosen method
+only decides the next review date. (A Leitner answer counts as SM-2 grade 4 when right
+and 1 when wrong.)
+
+### Leitner boxes
+
+Progress is a box 1–5 and a `next_review` date.
 
 - A card you have never reviewed is **new** and due right away.
 - **I knew it** moves the card up one box (box 5 stays in box 5).
@@ -395,6 +427,18 @@ Each user has their own progress on each card (`CardProgress`: box 1–5 and a
 A new card answered correctly goes to box 2 (due in 2 days). A new card answered
 wrong stays in box 1 (due tomorrow). The review page shows only the cards whose
 `next_review` is today or earlier.
+
+### SM-2
+
+SuperMemo 2 (Piotr Woźniak, 1987), in `backend/decks/sm2.py`. Each card starts with an
+ease factor of 2.5. An answer is graded 0–5, and 3 or more counts as remembered:
+
+- **Remembered**: the first interval is 1 day, the second 6 days, then the previous
+  interval times the ease factor (rounded). 6 days at ease 2.5 becomes 15, then 38.
+- **Forgotten** (0–2): the card starts over with a 1-day interval.
+- After every answer the ease factor changes by 0.1 − (5 − q) × (0.08 + (5 − q) × 0.02):
+  Easy (5) adds 0.1, Good (4) keeps it, Hard (3) takes 0.14 off and Again (1) 0.54. It
+  never drops below 1.3, so even the hardest card's breaks keep growing.
 
 ## API
 
@@ -424,12 +468,12 @@ title, so importing a CSV uses the file name unless you send `title`.
 | POST                    | `/api/auth/login/`           | –    | Get `access` + `refresh` tokens                                 |
 | POST                    | `/api/auth/refresh/`         | –    | Body `{"refresh": "..."}`: get a new `access` token             |
 | GET                     | `/api/auth/me/`              | ✓    | The current user                                                |
-| GET, PATCH              | `/api/auth/settings/`        | ✓    | Your settings: `{"daily_goal": 20, "timezone": "Asia/Qyzylorda", "language": "kk"}` (goal 1–500, IANA zone or `""` for UTC, language `en`, `ru`, `kk` or `""`) |
+| GET, PATCH              | `/api/auth/settings/`        | ✓    | Your settings: `{"daily_goal": 20, "timezone": "Asia/Qyzylorda", "language": "kk", "algorithm": "leitner"}` (goal 1–500, IANA zone or `""` for UTC, language `en`, `ru`, `kk` or `""`, algorithm `leitner` or `sm2`) |
 | POST                    | `/api/auth/password/`        | ✓    | `current_password`, `new_password`: change your password (`204`) |
 | GET                     | `/api/auth/export/`          | ✓    | Download all your data as JSON: account, settings, decks, cards, stars, progress, study history |
 | POST                    | `/api/auth/delete/`          | ✓    | Body `{"password": "..."}`: delete your account and all its data (`204`) |
 | GET                     | `/api/docs/`                 | –    | Swagger UI (OpenAPI schema at `/api/schema/`)                   |
-| GET, POST               | `/api/decks/`                | ✓    | List your decks, 20 per page (`?page=`, `?page_size=` up to 100, `?tag=`, `?search=`) / create one (`title`, `description`, `tags`) |
+| GET, POST               | `/api/decks/`                | ✓    | List your decks, 20 per page (`?page=`, `?page_size=` up to 100, `?tag=`, `?search=`) / create one (`title`, `description`, `tags`, optional `language`: `en`, `ru`, `kk`, `other` or `""`) |
 | GET, PUT, PATCH, DELETE | `/api/decks/<id>/`           | ✓    | Read, update or delete one of your decks (`{"is_public": true}` shares it) |
 | GET                     | `/api/decks/<id>/cards/`     | ✓    | List the cards in a deck                                        |
 | POST                    | `/api/decks/<id>/duplicate/` | ✓    | Copy a deck with its tags and cards (not review progress)       |
@@ -447,10 +491,11 @@ title, so importing a CSV uses the file name unless you send `title`.
 | POST                    | `/api/shared/<slug>/copy/`   | ✓    | Copy a shared deck and its cards into your decks (no progress)  |
 | GET, POST               | `/api/cards/`                | ✓    | List your cards / create one (`deck`, `question`, `answer`, optional `hint` and `image_url`) |
 | GET, PUT, PATCH, DELETE | `/api/cards/<id>/`           | ✓    | Read, edit or delete a card; PATCH `deck` moves it to another of your decks |
-| POST                    | `/api/cards/<id>/answer/`    | ✓    | Body `{"correct": true \| false}`: record a review answer     |
+| POST                    | `/api/cards/<id>/answer/`    | ✓    | Body `{"correct": true \| false}` or `{"grade": 0-5}` (SM-2): record a review answer; returns the box, `next_review` and SM-2 state |
 | POST                    | `/api/cards/<id>/undo/`      | ✓    | Take back the last answer on the card (`409` if there is none)  |
 | POST                    | `/api/cards/<id>/star/`      | ✓    | Body `{"starred": true \| false}`, or empty to toggle: star a card |
-| GET                     | `/api/stats/`                | ✓    | Totals, cards due today, tomorrow and this week, cards per box, streaks, daily goal, 30-day activity, this week against last week and accuracy per deck |
+| GET                     | `/api/stats/`                | ✓    | Totals, cards due today, tomorrow and this week, cards per box, streaks, daily goal, minutes studied today, 30-day activity, this week against last week and accuracy per deck |
+| POST                    | `/api/stats/time/`           | ✓    | Body `{"seconds": 90}` (1–14400): add time spent reviewing to today's total |
 
 API error messages follow the `Accept-Language` header: `ru` and `kk` get Russian and
 Kazakh, anything else English.
