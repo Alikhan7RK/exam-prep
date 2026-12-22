@@ -125,6 +125,41 @@ ul.error {
   margin: 0;
 }
 
+.methods {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.method {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.method:has(input:checked) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.method input {
+  width: auto;
+  margin: 0.3em 0 0;
+}
+
+.method-text {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--muted);
+}
+
+.method-text strong {
+  color: var(--text);
+}
+
 .danger-zone {
   border-color: color-mix(in srgb, var(--miss) 45%, var(--border));
 }

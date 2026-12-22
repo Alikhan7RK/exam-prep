@@ -155,7 +155,11 @@ export interface UserSettings {
   timezone: string;
   /** UI language saved on the account; '' until the user has one. */
   language: Language | '';
+  /** How review dates are worked out: Leitner boxes (the default) or SM-2. */
+  algorithm: ReviewAlgorithm;
 }
+
+export type ReviewAlgorithm = 'leitner' | 'sm2';
 
 export interface ActivityDay {
   /** YYYY-MM-DD */

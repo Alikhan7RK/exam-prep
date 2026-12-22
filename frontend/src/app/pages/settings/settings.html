@@ -65,6 +65,57 @@
     </div>
   </section>
 
+  <section class="panel" aria-labelledby="algorithm-heading">
+    <h2 id="algorithm-heading" i18n>Review method</h2>
+    <p class="caption" i18n>
+      How the app decides when each card comes back. Saved on your account.
+    </p>
+    <div class="methods" role="radiogroup" aria-labelledby="algorithm-heading">
+      <label class="method">
+        <input
+          type="radio"
+          name="algorithm"
+          value="leitner"
+          [checked]="algorithm() === 'leitner'"
+          [disabled]="savingAlgorithm()"
+          (change)="setAlgorithm('leitner')"
+        />
+        <span class="method-text">
+          <strong i18n>Leitner boxes (simple)</strong>
+          <span i18n>
+            You answer "I knew it" or "I didn't". A right answer moves the card up one of five
+            boxes, so it comes back after 1, 2, 4, 7 and then 14 days. A wrong answer sends it back
+            to box 1.
+          </span>
+        </span>
+      </label>
+      <label class="method">
+        <input
+          type="radio"
+          name="algorithm"
+          value="sm2"
+          [checked]="algorithm() === 'sm2'"
+          [disabled]="savingAlgorithm()"
+          (change)="setAlgorithm('sm2')"
+        />
+        <span class="method-text">
+          <strong i18n>SM-2 (adapts to each card)</strong>
+          <span i18n>
+            You rate each answer Again, Hard, Good or Easy. Every card learns its own pace: easy
+            cards wait longer and longer (1 day, 6 days, then about 2.5 times the last wait), hard
+            ones come back sooner.
+          </span>
+        </span>
+      </label>
+    </div>
+    @if (algorithmError()) {
+      <p class="error" role="alert">{{ algorithmError() }}</p>
+    }
+    @if (algorithmSaved()) {
+      <p class="saved" role="status" i18n>Saved ✓</p>
+    }
+  </section>
+
   <section class="panel" aria-labelledby="timezone-heading">
     <h2 id="timezone-heading" i18n>Time zone</h2>
     <p class="caption" i18n>

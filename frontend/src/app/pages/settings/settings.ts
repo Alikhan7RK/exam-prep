@@ -7,6 +7,7 @@ import { browserTimeZone } from '../../core/browser-time-zone';
 import { REVIEW_SIZES, ReviewSize, reviewSize, saveReviewSize } from '../../core/review-size';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
+import { ReviewAlgorithm } from '../../core/models';
 
 interface PasswordErrors {
   current_password?: string[];
@@ -55,6 +56,11 @@ export class Settings implements OnInit {
   protected readonly reviewSize = signal<ReviewSize>(reviewSize());
   protected readonly reviewSizeSaved = signal(false);
 
+  protected readonly algorithm = signal<ReviewAlgorithm>('leitner');
+  protected readonly savingAlgorithm = signal(false);
+  protected readonly algorithmSaved = signal(false);
+  protected readonly algorithmError = signal('');
+
   protected readonly browserZone = browserTimeZone();
   protected readonly zones = signal(timeZoneOptions(this.browserZone));
   protected readonly timezoneForm = new FormGroup({
@@ -90,6 +96,7 @@ export class Settings implements OnInit {
     this.api.getSettings().subscribe({
       next: (settings) => {
         this.goalForm.setValue({ dailyGoal: settings.daily_goal });
+        this.algorithm.set(settings.algorithm ?? 'leitner');
         this.showTimezone(settings.timezone);
         this.loading.set(false);
       },
@@ -105,6 +112,29 @@ export class Settings implements OnInit {
     saveReviewSize(size);
     this.reviewSize.set(size);
     this.reviewSizeSaved.set(true);
+  }
+
+  /** Saved on the account as soon as it is picked; the next answer uses it. */
+  protected setAlgorithm(algorithm: ReviewAlgorithm): void {
+    const previous = this.algorithm();
+    this.algorithm.set(algorithm);
+    this.algorithmSaved.set(false);
+    this.algorithmError.set('');
+    this.savingAlgorithm.set(true);
+    this.api.updateSettings({ algorithm }).subscribe({
+      next: (settings) => {
+        this.algorithm.set(settings.algorithm);
+        this.savingAlgorithm.set(false);
+        this.algorithmSaved.set(true);
+      },
+      error: (err) => {
+        this.algorithm.set(previous);
+        this.savingAlgorithm.set(false);
+        this.algorithmError.set(
+          httpErrorMessage(err, $localize`Could not save the review method.`),
+        );
+      },
+    });
   }
 
   protected saveGoal(): void {
