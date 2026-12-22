@@ -165,6 +165,31 @@ button.miss:hover:not(:disabled) {
   border-color: var(--miss);
 }
 
+/* SM-2: four grade buttons across both columns of the action row. */
+.grades {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+button.hard {
+  color: var(--text);
+  background-color: var(--surface);
+}
+
+button.easy {
+  color: var(--primary);
+  background-color: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+@media (max-width: 420px) {
+  .grades {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 /* Undo sits under the answer buttons. */
 .undo {
   margin: var(--space-3) 0 0;

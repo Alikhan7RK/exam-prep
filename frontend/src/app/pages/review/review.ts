@@ -11,7 +11,7 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { ApiService } from '../../core/api.service';
-import { CardProgress, ReviewCard } from '../../core/models';
+import { CardProgress, ReviewAlgorithm, ReviewCard } from '../../core/models';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
 import { httpErrorMessage } from '../../shared/http-error';
@@ -25,6 +25,14 @@ import { Shortcut, ShortcutHint, shouldIgnoreKey } from '../../shared/keyboard';
 import { ReviewSummary } from './review-summary';
 import { reviewSize, takeSession } from '../../core/review-size';
 import { StarButton } from '../../shared/star-button';
+
+/** The SM-2 answer buttons: their grade (0–5), key and label. */
+export const SM2_GRADES = [
+  { grade: 1, key: '1', label: $localize`Again`, style: 'miss' },
+  { grade: 3, key: '2', label: $localize`Hard`, style: 'hard' },
+  { grade: 4, key: '3', label: $localize`Good`, style: 'hit' },
+  { grade: 5, key: '4', label: $localize`Easy`, style: 'easy' },
+] as const;
 
 @Component({
   selector: 'app-review',
@@ -78,13 +86,20 @@ export class Review implements OnInit {
   /** The last answer given in this session, which can be undone. */
   protected readonly lastAnswer = signal<{ card: ReviewCard; correct: boolean } | null>(null);
 
-  protected readonly shortcuts: Shortcut[] = [
+  /** The user's review method; SM-2 asks for a grade instead of right/wrong. */
+  protected readonly algorithm = signal<ReviewAlgorithm>('leitner');
+  protected readonly grades = SM2_GRADES;
+  protected readonly shortcuts = computed<Shortcut[]>(() => [
     { keys: [$localize`Space`], label: $localize`show answer` },
-    { keys: ['1'], label: $localize`I didn't` },
-    { keys: ['2'], label: $localize`I knew it` },
+    ...(this.algorithm() === 'sm2'
+      ? SM2_GRADES.map((g) => ({ keys: [g.key], label: g.label }))
+      : [
+          { keys: ['1'], label: $localize`I didn't` },
+          { keys: ['2'], label: $localize`I knew it` },
+        ]),
     { keys: ['U'], label: $localize`undo` },
     { keys: ['?'], label: $localize`all shortcuts` },
-  ];
+  ]);
   /** Current study streak, fetched when the session ends. */
   protected readonly streak = signal<number | null>(null);
   protected readonly current = computed(() => this.cards()[this.index()]);
@@ -92,6 +107,11 @@ export class Review implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    // Leitner (right/wrong) until the settings say otherwise, also if they fail to load.
+    this.api.getSettings().subscribe({
+      next: (settings) => this.algorithm.set(settings.algorithm ?? 'leitner'),
+      error: () => undefined,
+    });
   }
 
   protected load(): void {
@@ -134,18 +154,33 @@ export class Review implements OnInit {
     if (event.key === ' ') {
       event.preventDefault();
       this.revealed.update((shown) => !shown);
+    } else if (this.revealed() && this.algorithm() === 'sm2') {
+      const grade = SM2_GRADES.find((g) => g.key === event.key);
+      if (grade) {
+        event.preventDefault();
+        this.grade(grade.grade);
+      }
     } else if (this.revealed() && (event.key === '1' || event.key === '2')) {
       event.preventDefault();
       this.answer(event.key === '2');
     }
   }
 
-  protected answer(correct: boolean): void {
+  /** An SM-2 answer: 3 or more counts as remembered. */
+  protected grade(grade: number): void {
+    this.answer(grade >= 3, grade);
+  }
+
+  protected answer(correct: boolean, grade?: number): void {
     const card = this.current();
     if (!card || this.sending()) return;
     this.sending.set(true);
     this.error.set('');
-    this.api.answerCard(card.id, correct).subscribe({
+    const request =
+      grade === undefined
+        ? this.api.answerCard(card.id, correct)
+        : this.api.answerCard(card.id, correct, grade);
+    request.subscribe({
       next: (progress) => {
         (correct ? this.knew : this.missed).update((n) => n + 1);
         this.lastAnswer.set({ card, correct });

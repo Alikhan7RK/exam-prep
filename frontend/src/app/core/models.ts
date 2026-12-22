@@ -102,6 +102,10 @@ export interface CardProgress {
   card: number;
   box: number;
   next_review: string;
+  /** SM-2 state, kept in both modes. */
+  ease_factor?: number;
+  interval?: number;
+  repetitions?: number;
 }
 
 /** Progress after an undone answer; box and next_review are null when the card is new again. */

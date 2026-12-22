@@ -111,6 +111,14 @@
         <button type="button" class="reveal" (click)="reveal()">
           <ng-container i18n>Show answer <kbd>Space</kbd></ng-container>
         </button>
+      } @else if (algorithm() === 'sm2') {
+        <div class="grades" role="group" aria-label="How well did you know it?" i18n-aria-label>
+          @for (g of grades; track g.grade) {
+            <button type="button" [class]="g.style" [disabled]="sending()" (click)="grade(g.grade)">
+              {{ g.label }} <kbd>{{ g.key }}</kbd>
+            </button>
+          }
+        </div>
       } @else {
         <button type="button" class="miss" [disabled]="sending()" (click)="answer(false)">
           <app-icon name="x" [size]="18" />
@@ -131,7 +139,7 @@
         </button>
       </p>
     }
-    <app-shortcut-hint [shortcuts]="shortcuts" />
+    <app-shortcut-hint [shortcuts]="shortcuts()" />
   }
 
   <div class="toast-region" role="status" aria-live="polite">
@@ -139,10 +147,16 @@
       @for (shown of [t]; track shown.key) {
         <p class="toast" [class.missed]="!shown.correct" (animationend)="toast.set(null)">
           <app-icon [name]="shown.correct ? 'check' : 'repeat'" [size]="18" />
-          <ng-container i18n
-            >Moved to box {{ shown.progress.box }}, next review
-            {{ shown.progress.next_review | date: 'mediumDate' }}</ng-container
-          >
+          @if (algorithm() === 'sm2') {
+            <ng-container i18n
+              >Next review {{ shown.progress.next_review | date: 'mediumDate' }}</ng-container
+            >
+          } @else {
+            <ng-container i18n
+              >Moved to box {{ shown.progress.box }}, next review
+              {{ shown.progress.next_review | date: 'mediumDate' }}</ng-container
+            >
+          }
         </p>
       }
     }

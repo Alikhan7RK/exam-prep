@@ -174,8 +174,10 @@ export class ApiService {
     });
   }
 
-  answerCard(cardId: number, correct: boolean): Observable<CardProgress> {
-    return this.http.post<CardProgress>(`${API_URL}/cards/${cardId}/answer/`, { correct });
+  /** Record a review answer; with an SM-2 `grade` (0–5) that is sent instead of right/wrong. */
+  answerCard(cardId: number, correct: boolean, grade?: number): Observable<CardProgress> {
+    const body = grade === undefined ? { correct } : { grade };
+    return this.http.post<CardProgress>(`${API_URL}/cards/${cardId}/answer/`, body);
   }
 
   getStats(): Observable<Stats> {

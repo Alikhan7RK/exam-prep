@@ -28,6 +28,7 @@ describe('Review', () => {
     >;
     getStats: ReturnType<typeof vi.fn<() => Observable<Stats>>>;
     undoAnswer: ReturnType<typeof vi.fn>;
+    getSettings: ReturnType<typeof vi.fn>;
   };
 
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -59,11 +60,36 @@ describe('Review', () => {
       ),
       getStats: vi.fn(() => of({ current_streak: 4 } as Stats)),
       undoAnswer: vi.fn((id: number) => of({ card: id, box: null, next_review: null })),
+      getSettings: vi.fn(() => of({ algorithm: 'leitner' })),
     };
     TestBed.configureTestingModule({
       imports: [Review],
       providers: [provideRouter([]), { provide: ApiService, useValue: api }],
     });
+  });
+
+  it('asks for a grade with Again / Hard / Good / Easy in SM-2 mode', async () => {
+    api.getSettings.mockReturnValue(of({ algorithm: 'sm2' }));
+    await render([card(1, 'France', 'Paris'), card(2, 'Spain', 'Madrid'), card(3, 'Peru', 'Lima')]);
+    await press(' ');
+    expect(button(/I knew it/)).toBeUndefined();
+    const grades = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.grades button'),
+    ).map((b) => b.textContent?.replace(/\s+/g, ' ').trim());
+    expect(grades).toEqual(['Again 1', 'Hard 2', 'Good 3', 'Easy 4']);
+
+    button(/Hard/)?.click();
+    await fixture.whenStable();
+    expect(api.answerCard).toHaveBeenLastCalledWith(1, true, 3);
+
+    await press(' ');
+    await press('4');
+    expect(api.answerCard).toHaveBeenLastCalledWith(2, true, 5);
+    await press(' ');
+    await press('1');
+    expect(api.answerCard).toHaveBeenLastCalledWith(3, false, 1);
+    expect(text()).toContain('Next review');
+    expect(text()).not.toContain('Moved to box');
   });
 
   it('loads the due cards of the deck from the route id', async () => {
