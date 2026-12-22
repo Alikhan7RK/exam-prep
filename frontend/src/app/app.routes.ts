@@ -1,59 +1,84 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard } from './core/auth.guard';
-import { Landing } from './pages/landing/landing';
-import { Dashboard } from './pages/dashboard/dashboard';
-import { DeckCreate } from './pages/deck-create/deck-create';
-import { DeckDetail } from './pages/deck-detail/deck-detail';
-import { DeckList } from './pages/deck-list/deck-list';
-import { NotFound } from './pages/not-found/not-found';
-import { Login } from './pages/login/login';
-import { Quiz } from './pages/quiz/quiz';
-import { Register } from './pages/register/register';
-import { Review } from './pages/review/review';
-import { Settings } from './pages/settings/settings';
-import { SharedDeckPage } from './pages/shared-deck/shared-deck';
-import { Study } from './pages/study/study';
 
+// Each page is its own chunk, loaded when it is first opened, so the first page shows
+// without the code of all the others.
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    component: Landing,
+    loadComponent: () => import('./pages/landing/landing').then((m) => m.Landing),
     canActivate: [guestGuard],
     title: 'exam-prep · ' + $localize`Flashcards from your lecture notes`,
   },
   {
     path: 'login',
-    component: Login,
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
     canActivate: [guestGuard],
     title: $localize`Log in` + ' · exam-prep',
   },
   {
     path: 'register',
-    component: Register,
+    loadComponent: () => import('./pages/register/register').then((m) => m.Register),
     canActivate: [guestGuard],
     title: $localize`Register` + ' · exam-prep',
   },
   // Public: anyone with the link can view a shared deck, logged in or not.
   {
     path: 'share/:slug',
-    component: SharedDeckPage,
+    loadComponent: () => import('./pages/shared-deck/shared-deck').then((m) => m.SharedDeckPage),
     title: $localize`Shared deck` + ' · exam-prep',
   },
   {
     path: '',
     canActivateChild: [authGuard],
     children: [
-      { path: 'decks', component: DeckList, title: $localize`Decks` + ' · exam-prep' },
-      { path: 'dashboard', component: Dashboard, title: $localize`Dashboard` + ' · exam-prep' },
-      { path: 'settings', component: Settings, title: $localize`Settings` + ' · exam-prep' },
-      { path: 'decks/new', component: DeckCreate, title: $localize`New deck` + ' · exam-prep' },
-      { path: 'decks/:id', component: DeckDetail, title: $localize`Deck` + ' · exam-prep' },
-      { path: 'decks/:id/study', component: Study, title: $localize`Study` + ' · exam-prep' },
-      { path: 'decks/:id/review', component: Review, title: $localize`Review` + ' · exam-prep' },
-      { path: 'decks/:id/quiz', component: Quiz, title: $localize`Quiz` + ' · exam-prep' },
+      {
+        path: 'decks',
+        loadComponent: () => import('./pages/deck-list/deck-list').then((m) => m.DeckList),
+        title: $localize`Decks` + ' · exam-prep',
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
+        title: $localize`Dashboard` + ' · exam-prep',
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./pages/settings/settings').then((m) => m.Settings),
+        title: $localize`Settings` + ' · exam-prep',
+      },
+      {
+        path: 'decks/new',
+        loadComponent: () => import('./pages/deck-create/deck-create').then((m) => m.DeckCreate),
+        title: $localize`New deck` + ' · exam-prep',
+      },
+      {
+        path: 'decks/:id',
+        loadComponent: () => import('./pages/deck-detail/deck-detail').then((m) => m.DeckDetail),
+        title: $localize`Deck` + ' · exam-prep',
+      },
+      {
+        path: 'decks/:id/study',
+        loadComponent: () => import('./pages/study/study').then((m) => m.Study),
+        title: $localize`Study` + ' · exam-prep',
+      },
+      {
+        path: 'decks/:id/review',
+        loadComponent: () => import('./pages/review/review').then((m) => m.Review),
+        title: $localize`Review` + ' · exam-prep',
+      },
+      {
+        path: 'decks/:id/quiz',
+        loadComponent: () => import('./pages/quiz/quiz').then((m) => m.Quiz),
+        title: $localize`Quiz` + ' · exam-prep',
+      },
     ],
   },
-  { path: '**', component: NotFound, title: $localize`Page not found` + ' · exam-prep' },
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+    title: $localize`Page not found` + ' · exam-prep',
+  },
 ];
