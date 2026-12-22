@@ -48,3 +48,7 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Lighthouse CI
+/.lighthouseci
+/lighthouse/reports
