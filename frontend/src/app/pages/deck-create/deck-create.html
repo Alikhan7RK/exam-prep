@@ -21,6 +21,15 @@
     <input formControlName="tags" placeholder="e.g. biology, midterm" i18n-placeholder />
   </label>
 
+  <label>
+    <span i18n>Language of the cards <small>(optional, for reading them aloud)</small></span>
+    <select formControlName="language">
+      @for (language of languages; track language.code) {
+        <option [value]="language.code">{{ language.label }}</option>
+      }
+    </select>
+  </label>
+
   <fieldset class="source">
     <legend i18n>Cards from</legend>
     <label class="choice">

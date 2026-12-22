@@ -186,6 +186,24 @@ describe('DeckDetail', () => {
     const toggle = () => el().querySelector<HTMLInputElement>('input[role="switch"]')!;
     const link = () => el().querySelector<HTMLInputElement>('input[aria-label="Share link"]');
 
+    it('saves the language of the cards as soon as it is picked', async () => {
+      api.updateDeck.mockReturnValue(of({ ...deck(2), language: 'kk' }));
+      await render(2);
+      const select = el().querySelector<HTMLSelectElement>('.deck-language select')!;
+      expect(Array.from(select.options).map((o) => o.textContent?.trim())).toEqual([
+        'Not set',
+        'English',
+        'Русский',
+        'Қазақша',
+        'Other',
+      ]);
+      select.value = 'kk';
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(api.updateDeck).toHaveBeenCalledWith(7, { language: 'kk' });
+      expect(select.value).toBe('kk');
+    });
+
     it('is off by default with no link shown', async () => {
       await render(2);
       expect(toggle().checked).toBe(false);

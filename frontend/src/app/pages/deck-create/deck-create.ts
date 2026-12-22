@@ -5,7 +5,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
-import { ImportResult } from '../../core/models';
+import { DeckLanguage, ImportResult } from '../../core/models';
+import { DECK_LANGUAGES } from '../../shared/deck-languages';
 import { httpErrorMessage } from '../../shared/http-error';
 import { parseTags, tagsProblem } from '../../shared/tags';
 import { QuizletImport } from './quizlet-import';
@@ -44,8 +45,10 @@ export class DeckCreate {
     title: new FormControl('', { nonNullable: true }),
     description: new FormControl('', { nonNullable: true }),
     tags: new FormControl('', { nonNullable: true }),
+    language: new FormControl<DeckLanguage>('', { nonNullable: true }),
     notes: new FormControl('', { nonNullable: true }),
   });
+  protected readonly languages = DECK_LANGUAGES;
   protected readonly source = signal<'paste' | 'file' | 'quizlet' | 'anki'>('paste');
   protected readonly ankiFile = signal<File | null>(null);
   protected readonly quizletText = signal('');
@@ -134,7 +137,12 @@ export class DeckCreate {
     this.error.set('');
 
     this.api
-      .createDeck({ title: title.trim(), description: description.trim(), tags })
+      .createDeck({
+        title: title.trim(),
+        description: description.trim(),
+        tags,
+        language: this.form.controls.language.value,
+      })
       .pipe(
         switchMap((deck) => {
           if (!useFile && !notes.trim()) {
@@ -206,10 +214,12 @@ export class DeckCreate {
       });
   }
 
-  /** Save the description and tags typed on this page on an imported deck (best effort). */
+  /** Save the description, tags and language chosen on this page on an imported deck
+   * (best effort). */
   private withDetails(deck: ImportResult, description: string, tags: string[]) {
-    if (!description && !tags.length) return of(deck);
-    return this.api.updateDeck(deck.id, { description, tags }).pipe(
+    const language = this.form.controls.language.value;
+    if (!description && !tags.length && !language) return of(deck);
+    return this.api.updateDeck(deck.id, { description, tags, language }).pipe(
       map(() => deck),
       catchError(() => of(deck)),
     );

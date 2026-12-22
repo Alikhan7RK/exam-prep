@@ -6,6 +6,8 @@ export interface Deck {
   description: string;
   /** Lowercase tag names, sorted. */
   tags: string[];
+  /** The language of the cards, for reading them aloud; '' when not set. */
+  language?: DeckLanguage;
   created_at: string;
   card_count: number;
   /** Cards due for review today, in the user's own time zone. */
@@ -46,10 +48,13 @@ export interface SharedDeck {
   cards: { question: string; answer: string; hint: string }[];
 }
 
+export type DeckLanguage = '' | 'en' | 'ru' | 'kk' | 'other';
+
 export interface NewDeck {
   title: string;
   description?: string;
   tags?: string[];
+  language?: DeckLanguage;
   is_public?: boolean;
   show_owner?: boolean;
 }

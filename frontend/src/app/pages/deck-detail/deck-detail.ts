@@ -6,7 +6,8 @@ import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { ApiService } from '../../core/api.service';
-import { Card, Deck, DeckAccuracy, ExportFormat } from '../../core/models';
+import { Card, Deck, DeckAccuracy, DeckLanguage, ExportFormat } from '../../core/models';
+import { DECK_LANGUAGES } from '../../shared/deck-languages';
 import { saveBlob, slugify } from '../../shared/download';
 import { EmptyState } from '../../shared/empty-state';
 import { ErrorMessage } from '../../shared/error-message';
@@ -116,6 +117,9 @@ export class DeckDetail {
   /** The card just moved away, for the confirmation line. */
   protected readonly moved = signal<{ question: string; deck: Deck } | null>(null);
 
+  protected readonly languages = DECK_LANGUAGES;
+  protected readonly savingLanguage = signal(false);
+  protected readonly languageError = signal('');
   protected readonly editingTags = signal(false);
   protected readonly tagsForm = new FormGroup({
     tags: new FormControl('', { nonNullable: true }),
@@ -271,6 +275,22 @@ export class DeckDetail {
       error: (err) => {
         this.duplicating.set(false);
         this.cardError.set(httpErrorMessage(err, $localize`Could not duplicate this deck.`));
+      },
+    });
+  }
+
+  /** Saved as soon as it is picked; it sets the voice for reading cards aloud. */
+  protected saveLanguage(deck: Deck, language: DeckLanguage): void {
+    this.savingLanguage.set(true);
+    this.languageError.set('');
+    this.api.updateDeck(deck.id, { language }).subscribe({
+      next: (updated) => {
+        this.deck.set(updated);
+        this.savingLanguage.set(false);
+      },
+      error: (err) => {
+        this.languageError.set(httpErrorMessage(err, $localize`Could not save the language.`));
+        this.savingLanguage.set(false);
       },
     });
   }

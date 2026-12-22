@@ -50,6 +50,23 @@
         </button>
       </div>
     }
+    <label class="deck-language">
+      <ng-container i18n>Language of the cards</ng-container>
+      <select
+        [value]="deck.language ?? ''"
+        [disabled]="savingLanguage()"
+        (change)="saveLanguage(deck, $any($event.target).value)"
+      >
+        @for (language of languages; track language.code) {
+          <option [value]="language.code" [selected]="(deck.language ?? '') === language.code">
+            {{ language.label }}
+          </option>
+        }
+      </select>
+    </label>
+    @if (languageError()) {
+      <app-error-message [message]="languageError()" [retryable]="false" />
+    }
   </header>
 
   <div class="overview">
