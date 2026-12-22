@@ -216,6 +216,11 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,
+    # Two fields are called "language" with different choices: name their enums.
+    'ENUM_NAME_OVERRIDES': {
+        'UiLanguageEnum': 'accounts.models.Profile.LANGUAGES',
+        'DeckLanguageEnum': 'decks.models.Deck.LANGUAGES',
+    },
 }
 
 # Console logging; DJANGO_LOG_LEVEL and DJANGO_LOG_FORMAT (json|plain), see config/logging.py.

@@ -1,3 +1,7 @@
+from io import StringIO
+
+import yaml
+from django.core.management import call_command
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -25,3 +29,11 @@ class ApiDocsTests(APITestCase):
         response = self.client.get('/api/docs/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn(b'swagger', response.content.lower())
+
+    def test_schema_builds_without_warnings(self):
+        # check --deploy --fail-level WARNING in CI fails on drf-spectacular warnings.
+        out = StringIO()
+        call_command('spectacular', '--fail-on-warn', '--validate', stdout=out, stderr=out)
+        schemas = yaml.safe_load(out.getvalue())['components']['schemas']
+        self.assertEqual(schemas['UiLanguageEnum']['enum'], ['en', 'ru', 'kk'])
+        self.assertEqual(schemas['DeckLanguageEnum']['enum'], ['en', 'ru', 'kk', 'other'])
