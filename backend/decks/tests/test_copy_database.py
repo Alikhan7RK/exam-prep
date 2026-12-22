@@ -147,3 +147,14 @@ class CopyDatabaseTests(unittest.TestCase):
     def test_copying_into_itself_is_refused(self):
         with self.assertRaisesRegex(CommandError, 'same database'):
             self.copy(self.source_url)
+
+    def test_dry_run_prints_row_counts_and_writes_nothing(self):
+        target = self.new_target('dry.sqlite3', migrated=False)
+        output = self.copy(target, '--dry-run')
+        self.assertRegex(output, r'auth_user\s+1\n')
+        self.assertRegex(output, r'decks_card\s+1\n')
+        self.assertRegex(output, r'decks_deck_tags\s+1\n')
+        self.assertIn('Nothing was written.', output)
+        self.assertNotIn('Running migrations', output)
+        # The target was not even migrated.
+        self.assertFalse(Path(target.removeprefix('sqlite:///')).exists())
